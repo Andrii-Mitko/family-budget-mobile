@@ -43,6 +43,19 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="income"
+        options={{
+          title: "Доходи",
+          headerTitle: "Додати доходи",
+          tabBarIcon: ({ color }) => (
+            <TabIcon
+              name={{ ios: "banknote.fill", android: "payments" }}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="month"
         options={{
           title: "Місяць",

@@ -74,10 +74,17 @@ export default function HomeScreen() {
         )}
 
         {data && (
-          <Button
-            title="Додати витрату"
-            onPress={() => router.push("/expenses")}
-          />
+          <View style={styles.actions}>
+            <Button
+              title="Додати витрату"
+              onPress={() => router.push("/expenses")}
+            />
+            <Button
+              title="Додати дохід"
+              variant="secondary"
+              onPress={() => router.push("/income")}
+            />
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -123,6 +130,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 18,
     fontWeight: "600",
+  },
+  actions: {
+    gap: 12,
   },
   cardText: {
     color: colors.textSecondary,

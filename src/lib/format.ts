@@ -42,3 +42,14 @@ export function shiftMonth(month: string, delta: number): string {
 
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
+
+// "понеділок, 7 грудня" — підпис дня, як на сторінках вебу
+const dayFormatter = new Intl.DateTimeFormat(LOCALE, {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+export const formatDayLabel = (isoDate: string): string =>
+  dayFormatter.format(new Date(`${isoDate}T12:00:00Z`));

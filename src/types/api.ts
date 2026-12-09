@@ -79,3 +79,33 @@ export type MonthExpensesResponse = {
   // Чому місяць лише для перегляду: закритий або змінювати може тільки власник
   readOnly: "closed" | "ownerOnly" | null;
 };
+
+export type IncomeEntryRow = {
+  id: string;
+  title: string;
+  // Для переносу перевитрати сума від'ємна
+  amount: number;
+  // YYYY-MM-DD
+  date: string;
+  comment: string | null;
+  authorName: string;
+  canDelete: boolean;
+  // Перенос не редагується: суму рахує система
+  canEdit: boolean;
+  carryover: "surplus" | "deficit" | null;
+};
+
+export type IncomeOverview = {
+  entries: IncomeEntryRow[];
+  // Лише нові гроші, без переносу залишку
+  total: number;
+  count: number;
+  // Назви з усіх разових і постійних доходів, для підказок
+  suggestions: string[];
+};
+
+export type NewIncome = {
+  title: string;
+  amount: number;
+  comment?: string;
+};

@@ -9,6 +9,8 @@ const MESSAGES: Record<string, string> = {
   notAuthor: "Недостатньо прав для цієї дії",
   categoryNotFound: "Категорію не знайдено",
   expenseNotFound: "Витрату не знайдено",
+  incomeNotFound: "Дохід не знайдено",
+  carryoverReadonly: "Перенос залишку не редагується, його можна лише видалити",
   tooManyRequests: "Забагато спроб. Спробуйте пізніше",
   unknown: "Щось пішло не так. Спробуйте ще раз",
 };
