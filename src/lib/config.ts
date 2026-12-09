@@ -9,3 +9,10 @@ export const API_URL: string = apiUrl.replace(/\/$/, "");
 
 // Поки інтерфейс лише українською; мову для API підставимо з налаштувань пізніше
 export const LANGUAGE = "uk";
+
+// Сторінки вебу, які застосунок відкриває в браузері
+export const WEB_LINKS = {
+  forgotPassword: `${API_URL}/forgot-password`,
+  terms: `${API_URL}/terms`,
+  privacy: `${API_URL}/privacy`,
+} as const;

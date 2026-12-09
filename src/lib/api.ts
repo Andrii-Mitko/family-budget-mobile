@@ -2,17 +2,21 @@ import { authClient } from "@/lib/auth-client";
 import { API_URL, LANGUAGE } from "@/lib/config";
 import type { ApiErrorBody } from "@/types/api";
 
+export type FieldErrors = Record<string, string[] | undefined>;
+
 // Помилка з кодом від сервера: unauthorized, pending, validation тощо
 export class ApiRequestError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
+    // Для code === "validation": тексти помилок під кожним полем
+    public readonly fieldErrors: FieldErrors = {},
   ) {
     super(code);
   }
 }
 
-const isErrorBody = (value: unknown): value is ApiErrorBody =>
+export const isErrorBody = (value: unknown): value is ApiErrorBody =>
   typeof value === "object" &&
   value !== null &&
   typeof (value as { code?: unknown }).code === "string";
@@ -38,6 +42,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     throw new ApiRequestError(
       response.status,
       isErrorBody(body) ? body.code : "unknown",
+      isErrorBody(body) ? body.fieldErrors : undefined,
     );
   }
 

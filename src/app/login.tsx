@@ -1,6 +1,8 @@
+import { Link } from "expo-router";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -11,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { colors, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
+import { WEB_LINKS } from "@/lib/config";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -80,6 +83,22 @@ export default function LoginScreen() {
           {error && <Text style={styles.error}>{error}</Text>}
 
           <Button title="Увійти" onPress={handleSubmit} loading={loading} />
+
+          {/* Відновлення пароля поки працює через сайт: посилання з листа відкриває веб */}
+          <Text
+            style={styles.forgot}
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(WEB_LINKS.forgotPassword)}
+          >
+            Забули пароль?
+          </Text>
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Немає акаунта? </Text>
+          <Link href="/register" replace style={styles.footerLink}>
+            Зареєструватися
+          </Link>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -125,5 +144,25 @@ const styles = StyleSheet.create({
   error: {
     color: colors.danger,
     fontSize: 14,
+  },
+  forgot: {
+    color: colors.accent,
+    fontSize: 15,
+    textAlign: "center",
+    paddingVertical: 4,
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 32,
+  },
+  footerText: {
+    color: colors.textSecondary,
+    fontSize: 15,
+  },
+  footerLink: {
+    color: colors.accent,
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

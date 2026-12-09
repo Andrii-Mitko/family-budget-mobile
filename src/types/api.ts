@@ -109,3 +109,19 @@ export type NewIncome = {
   amount: number;
   comment?: string;
 };
+
+type RegisterAccount = {
+  displayName: string;
+  email: string;
+  password: string;
+};
+
+// Тіло POST /api/v1/register: створити сім'ю або приєднатися за кодом
+export type RegisterBody =
+  | (RegisterAccount & { mode: "create"; familyName: string })
+  | (RegisterAccount & { mode: "join"; inviteCode: string });
+
+export type RegisterResponse = {
+  // pending: приєднався за кодом і чекає підтвердження
+  status: "active" | "pending";
+};

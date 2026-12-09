@@ -50,6 +50,7 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />
+          <Stack.Screen name="register" />
         </Stack.Protected>
       </Stack>
     </QueryClientProvider>
