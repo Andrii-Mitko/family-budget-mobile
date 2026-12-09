@@ -15,6 +15,19 @@ import { colors, radius } from "@/constants/theme";
 import { authClient } from "@/lib/auth-client";
 import { WEB_LINKS } from "@/lib/config";
 
+// 401 — невірні дані, 429 — ліміт спроб, решта — проблема зі зв'язком чи сервером
+function getSignInErrorText(status: number): string {
+  if (status === 401) {
+    return "Невірна пошта або пароль";
+  }
+
+  if (status === 429) {
+    return "Забагато спроб. Спробуйте пізніше";
+  }
+
+  return "Немає зв’язку з сервером. Перевірте інтернет";
+}
+
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,20 +43,21 @@ export default function LoginScreen() {
     setError(null);
     setLoading(true);
 
-    const { error: signInError } = await authClient.signIn.email({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    try {
+      const { error: signInError } = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-    setLoading(false);
-
-    // Після успіху useSession оновиться сам, і router відкриє головний екран
-    if (signInError) {
-      setError(
-        signInError.status === 429
-          ? "Забагато спроб. Спробуйте пізніше"
-          : "Невірна пошта або пароль",
-      );
+      // Після успіху useSession оновиться сам, і router відкриє головний екран
+      if (signInError) {
+        setError(getSignInErrorText(signInError.status));
+      }
+    } catch {
+      // Мережа недоступна або вийшов тайм-аут
+      setError(getSignInErrorText(0));
+    } finally {
+      setLoading(false);
     }
   };
 
