@@ -1,0 +1,70 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors } from "@/constants/theme";
+import { formatCurrency } from "@/lib/format";
+import type { ExpenseListItem } from "@/types/api";
+
+type ExpenseRowProps = {
+  expense: ExpenseListItem;
+  onDelete?: () => void;
+};
+
+export function ExpenseRow({ expense, onDelete }: ExpenseRowProps) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.info}>
+        <Text style={styles.category}>{expense.categoryName}</Text>
+        <Text style={styles.meta}>
+          {expense.time} · {expense.authorName}
+          {expense.comment ? ` · ${expense.comment}` : ""}
+        </Text>
+      </View>
+      <Text style={styles.amount}>{formatCurrency(expense.amount)}</Text>
+      {onDelete && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Видалити витрату ${expense.categoryName}`}
+          onPress={onDelete}
+          hitSlop={12}
+          style={styles.delete}
+        >
+          <Text style={styles.deleteText}>✕</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  info: {
+    flex: 1,
+    gap: 2,
+  },
+  category: {
+    color: colors.text,
+    fontSize: 16,
+  },
+  meta: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  amount: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  delete: {
+    paddingHorizontal: 4,
+  },
+  deleteText: {
+    color: colors.textMuted,
+    fontSize: 16,
+  },
+});

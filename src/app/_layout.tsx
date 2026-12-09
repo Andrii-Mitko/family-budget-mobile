@@ -47,6 +47,16 @@ export default function RootLayout() {
         {/* Router сам перекидає на дозволений екран, коли сесія з'являється чи зникає */}
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="index" />
+          <Stack.Screen
+            name="expenses"
+            options={{
+              headerShown: true,
+              title: "Додати витрати",
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.text,
+              headerShadowVisible: false,
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />

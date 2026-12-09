@@ -1,0 +1,238 @@
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Button } from "@/components/button";
+import { CategoryPicker } from "@/components/category-picker";
+import { ExpenseRow } from "@/components/expense-row";
+import { colors, radius } from "@/constants/theme";
+import {
+  useAddExpense,
+  useDeleteExpense,
+  useTodayExpenses,
+} from "@/hooks/use-expenses";
+import { parseAmount } from "@/lib/amount";
+import { getErrorMessage } from "@/lib/errors";
+import { formatCurrency } from "@/lib/format";
+import type { ExpenseListItem } from "@/types/api";
+
+export default function ExpensesScreen() {
+  const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
+  const addExpense = useAddExpense();
+  const deleteExpense = useDeleteExpense();
+
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [amountInput, setAmountInput] = useState("");
+  const [comment, setComment] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const handleAdd = () => {
+    const amount = parseAmount(amountInput);
+
+    if (!amount) {
+      setFormError("Вкажіть суму більшу за нуль");
+      return;
+    }
+
+    if (!categoryId) {
+      setFormError("Оберіть категорію");
+      return;
+    }
+
+    setFormError(null);
+
+    addExpense.mutate(
+      { categoryId, amount, comment: comment.trim() || undefined },
+      {
+        onSuccess: () => {
+          setAmountInput("");
+          setComment("");
+          setCategoryId(null);
+        },
+        onError: (mutationError) =>
+          setFormError(getErrorMessage(mutationError)),
+      },
+    );
+  };
+
+  const confirmDelete = (expense: ExpenseListItem) => {
+    Alert.alert(
+      "Видалити витрату?",
+      `${expense.categoryName}: ${formatCurrency(expense.amount)}. Цю дію не можна скасувати.`,
+      [
+        { text: "Скасувати", style: "cancel" },
+        {
+          text: "Видалити",
+          style: "destructive",
+          onPress: () =>
+            deleteExpense.mutate(expense.id, {
+              onError: (mutationError) =>
+                Alert.alert("Не вдалося видалити", getErrorMessage(mutationError)),
+            }),
+        },
+      ],
+    );
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.accent}
+          />
+        }
+      >
+        {isPending && <ActivityIndicator color={colors.accent} />}
+
+        {error && (
+          <Text style={styles.error}>
+            {getErrorMessage(error)}. Потягніть екран вниз, щоб повторити.
+          </Text>
+        )}
+
+        {data && (
+          <>
+            <View style={styles.card}>
+              <TextInput
+                style={styles.amountInput}
+                placeholder="0 ₴"
+                placeholderTextColor={colors.textMuted}
+                value={amountInput}
+                onChangeText={setAmountInput}
+                keyboardType="decimal-pad"
+                accessibilityLabel="Сума, гривень"
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Коментар (необов’язково)"
+                placeholderTextColor={colors.textMuted}
+                value={comment}
+                onChangeText={setComment}
+                maxLength={200}
+              />
+            </View>
+
+            <CategoryPicker
+              groups={data.groups}
+              selectedId={categoryId}
+              onSelect={setCategoryId}
+            />
+
+            {formError && <Text style={styles.error}>{formError}</Text>}
+
+            <Button
+              title="Додати витрату"
+              onPress={handleAdd}
+              loading={addExpense.isPending}
+            />
+
+            <View style={styles.today}>
+              <View style={styles.todayHeader}>
+                <Text style={styles.todayTitle}>Сьогодні</Text>
+                <Text style={styles.todayTotal}>
+                  Разом: {formatCurrency(data.dayTotal)}
+                </Text>
+              </View>
+
+              {data.expenses.length === 0 ? (
+                <Text style={styles.empty}>Витрат ще немає</Text>
+              ) : (
+                data.expenses.map((expense) => (
+                  <ExpenseRow
+                    key={expense.id}
+                    expense={expense}
+                    onDelete={
+                      expense.canDelete
+                        ? () => confirmDelete(expense)
+                        : undefined
+                    }
+                  />
+                ))
+              )}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    padding: 20,
+    gap: 20,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    gap: 12,
+  },
+  amountInput: {
+    color: colors.text,
+    fontSize: 40,
+    fontWeight: "700",
+    textAlign: "center",
+    paddingVertical: 8,
+  },
+  input: {
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    color: colors.text,
+    fontSize: 15,
+    paddingHorizontal: 14,
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+  today: {
+    gap: 4,
+  },
+  todayHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  todayTitle: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  todayTotal: {
+    color: colors.textSecondary,
+    fontSize: 15,
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: 15,
+    paddingVertical: 12,
+  },
+});

@@ -19,3 +19,37 @@ export type HomeResponse = {
   overview: BudgetOverview;
   pendingCount: number;
 };
+
+export type PickerGroup = {
+  id: string;
+  name: string;
+  icon: string | null;
+  categories: { id: string; name: string }[];
+};
+
+export type ExpenseListItem = {
+  id: string;
+  categoryId: string;
+  categoryName: string;
+  amount: number;
+  // YYYY-MM-DD
+  date: string;
+  comment: string | null;
+  authorName: string;
+  // "14:32" — уже відформатовано сервером
+  time: string;
+  canDelete: boolean;
+  canEdit: boolean;
+};
+
+export type ExpensesTodayResponse = {
+  groups: PickerGroup[];
+  expenses: ExpenseListItem[];
+  dayTotal: number;
+};
+
+export type NewExpense = {
+  categoryId: string;
+  amount: number;
+  comment?: string;
+};

@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -17,6 +18,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 
 export default function HomeScreen() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { data: session } = authClient.useSession();
   const { data, error, isPending, isRefetching, refetch } = useHome();
 
@@ -77,6 +79,13 @@ export default function HomeScreen() {
               {formatDate(data.overview.endDate)}
             </Text>
           </View>
+        )}
+
+        {data && (
+          <Button
+            title="Додати витрату"
+            onPress={() => router.push("/expenses")}
+          />
         )}
 
         <View style={styles.footer}>
