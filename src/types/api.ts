@@ -125,3 +125,20 @@ export type RegisterResponse = {
   // pending: приєднався за кодом і чекає підтвердження
   status: "active" | "pending";
 };
+
+export type ExpenseUpdate = {
+  categoryId: string;
+  amount: number;
+  // YYYY-MM-DD
+  date: string;
+  // Без коментаря сервер його прибирає
+  comment?: string;
+};
+
+export type IncomeUpdate = {
+  title: string;
+  amount: number;
+  // YYYY-MM-DD
+  date: string;
+  comment?: string;
+};

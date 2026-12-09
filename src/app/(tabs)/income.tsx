@@ -16,6 +16,7 @@ import { Button } from "@/components/button";
 import { IncomeRow } from "@/components/income-row";
 import { colors, radius } from "@/constants/theme";
 import { useAddIncome, useDeleteIncome, useIncome } from "@/hooks/use-income";
+import { useOpenEditor } from "@/hooks/use-open-editor";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, formatDayLabel } from "@/lib/format";
@@ -57,6 +58,7 @@ export default function IncomeScreen() {
   const { data, error, isPending, isRefetching, refetch } = useIncome();
   const addIncome = useAddIncome();
   const deleteIncome = useDeleteIncome();
+  const { openIncome } = useOpenEditor();
 
   const [title, setTitle] = useState("");
   const [amountInput, setAmountInput] = useState("");
@@ -226,6 +228,9 @@ export default function IncomeScreen() {
                     <IncomeRow
                       key={entry.id}
                       entry={entry}
+                      onPress={
+                        entry.canEdit ? () => openIncome(entry) : undefined
+                      }
                       onDelete={
                         entry.canDelete ? () => confirmDelete(entry) : undefined
                       }

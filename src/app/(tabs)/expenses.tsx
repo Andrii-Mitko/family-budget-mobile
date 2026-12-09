@@ -16,6 +16,7 @@ import { ExpenseRow } from "@/components/expense-row";
 import { colors, radius } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
+import { useOpenEditor } from "@/hooks/use-open-editor";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
@@ -24,6 +25,7 @@ export default function ExpensesScreen() {
   const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
   const addExpense = useAddExpense();
   const confirmDelete = useConfirmDeleteExpense();
+  const { openExpense } = useOpenEditor();
 
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amountInput, setAmountInput] = useState("");
@@ -135,6 +137,9 @@ export default function ExpensesScreen() {
                   <ExpenseRow
                     key={expense.id}
                     expense={expense}
+                    onPress={
+                      expense.canEdit ? () => openExpense(expense) : undefined
+                    }
                     onDelete={
                       expense.canDelete
                         ? () => confirmDelete(expense)

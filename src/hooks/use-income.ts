@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
-import type { IncomeOverview, NewIncome } from "@/types/api";
+import type { IncomeOverview, IncomeUpdate, NewIncome } from "@/types/api";
 
 // Доходи поточного місяця з підказками назв
 export function useIncome() {
@@ -41,6 +41,20 @@ export function useDeleteIncome() {
   return useMutation({
     mutationFn: (id: string) =>
       apiFetch<{ id: string }>(`/income/${id}`, { method: "DELETE" }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateIncome(id: string) {
+  const invalidate = useInvalidateIncome();
+
+  return useMutation({
+    mutationFn: (income: IncomeUpdate) =>
+      apiFetch<{ id: string }>(`/income/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(income),
+      }),
     onSuccess: invalidate,
   });
 }

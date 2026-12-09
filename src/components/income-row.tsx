@@ -11,15 +11,23 @@ const CARRYOVER_TITLE = {
 type IncomeRowProps = {
   entry: IncomeEntryRow;
   onDelete?: () => void;
+  // Тап по запису відкриває редагування
+  onPress?: () => void;
 };
 
-export function IncomeRow({ entry, onDelete }: IncomeRowProps) {
+export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
   // Перенос створює система, тому замість назви й автора — пояснення
   const title = entry.carryover ? CARRYOVER_TITLE[entry.carryover] : entry.title;
   const author = entry.carryover ? "Автоматично" : entry.authorName;
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityHint={onPress ? "Відкриває редагування" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <View style={styles.info}>
         <Text style={[styles.title, entry.carryover && styles.carryover]}>
           {title}
@@ -45,7 +53,7 @@ export function IncomeRow({ entry, onDelete }: IncomeRowProps) {
           <Text style={styles.deleteText}>✕</Text>
         </Pressable>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -57,6 +65,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   info: {
     flex: 1,

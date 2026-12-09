@@ -53,3 +53,28 @@ const dayFormatter = new Intl.DateTimeFormat(LOCALE, {
 
 export const formatDayLabel = (isoDate: string): string =>
   dayFormatter.format(new Date(`${isoDate}T12:00:00Z`));
+
+// Сьогодні YYYY-MM-DD за київським часом, як на сервері
+export function getTodayIso(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Kyiv",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// YYYY-MM-DD → Date опівдні за місцевим часом (так день не "з'їде" через часовий пояс)
+export function fromIsoDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split("-").map(Number);
+
+  return new Date(year, month - 1, day, 12);
+}
+
+// Date → YYYY-MM-DD за місцевим часом
+export function toIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}

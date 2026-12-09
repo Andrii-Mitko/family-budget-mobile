@@ -6,11 +6,19 @@ import type { ExpenseListItem } from "@/types/api";
 type ExpenseRowProps = {
   expense: ExpenseListItem;
   onDelete?: () => void;
+  // Тап по запису відкриває редагування
+  onPress?: () => void;
 };
 
-export function ExpenseRow({ expense, onDelete }: ExpenseRowProps) {
+export function ExpenseRow({ expense, onDelete, onPress }: ExpenseRowProps) {
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityHint={onPress ? "Відкриває редагування" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <View style={styles.info}>
         <Text style={styles.category}>{expense.categoryName}</Text>
         <Text style={styles.meta}>
@@ -30,7 +38,7 @@ export function ExpenseRow({ expense, onDelete }: ExpenseRowProps) {
           <Text style={styles.deleteText}>✕</Text>
         </Pressable>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -42,6 +50,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   info: {
     flex: 1,

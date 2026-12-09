@@ -20,6 +20,15 @@ const queryClient = new QueryClient({
   },
 });
 
+// Форми редагування відкриваються знизу, поверх вкладок
+const editorOptions = {
+  headerShown: true,
+  presentation: "modal",
+  headerStyle: { backgroundColor: colors.background },
+  headerTintColor: colors.text,
+  headerShadowVisible: false,
+} as const;
+
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const isSignedIn = Boolean(session);
@@ -47,6 +56,14 @@ export default function RootLayout() {
         {/* Router сам перекидає на дозволений екран, коли сесія з'являється чи зникає */}
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="edit-expense"
+            options={{ ...editorOptions, title: "Редагувати витрату" }}
+          />
+          <Stack.Screen
+            name="edit-income"
+            options={{ ...editorOptions, title: "Редагувати дохід" }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />

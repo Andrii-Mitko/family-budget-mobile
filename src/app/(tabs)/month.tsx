@@ -13,6 +13,7 @@ import { TabIcon } from "@/components/tab-icon";
 import { colors, radius } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useMonthExpenses } from "@/hooks/use-expenses";
+import { useOpenEditor } from "@/hooks/use-open-editor";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, getCurrentMonth, shiftMonth } from "@/lib/format";
 
@@ -27,6 +28,7 @@ export default function MonthScreen() {
   const { data, error, isPending, isFetching, isRefetching, refetch } =
     useMonthExpenses(month);
   const confirmDelete = useConfirmDeleteExpense();
+  const { openExpense } = useOpenEditor();
 
   const isCurrent = month >= currentMonth;
 
@@ -115,6 +117,9 @@ export default function MonthScreen() {
                   <ExpenseRow
                     key={expense.id}
                     expense={expense}
+                    onPress={
+                      expense.canEdit ? () => openExpense(expense) : undefined
+                    }
                     onDelete={
                       expense.canDelete
                         ? () => confirmDelete(expense)

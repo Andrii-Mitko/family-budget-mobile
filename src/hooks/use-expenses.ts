@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import type {
+  ExpenseUpdate,
   ExpensesTodayResponse,
   MonthExpensesResponse,
   NewExpense,
@@ -63,6 +64,20 @@ export function useDeleteExpense() {
   return useMutation({
     mutationFn: (id: string) =>
       apiFetch<{ id: string }>(`/expenses/${id}`, { method: "DELETE" }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateExpense(id: string) {
+  const invalidate = useInvalidateBudget();
+
+  return useMutation({
+    mutationFn: (expense: ExpenseUpdate) =>
+      apiFetch<{ id: string }>(`/expenses/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(expense),
+      }),
     onSuccess: invalidate,
   });
 }
