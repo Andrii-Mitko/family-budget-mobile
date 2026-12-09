@@ -1,0 +1,129 @@
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Button } from "@/components/button";
+import { colors, radius } from "@/constants/theme";
+import { authClient } from "@/lib/auth-client";
+
+export default function LoginScreen() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!email.trim() || !password) {
+      setError("Введіть пошту й пароль");
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+
+    const { error: signInError } = await authClient.signIn.email({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+
+    setLoading(false);
+
+    // Після успіху useSession оновиться сам, і router відкриє головний екран
+    if (signInError) {
+      setError(
+        signInError.status === 429
+          ? "Забагато спроб. Спробуйте пізніше"
+          : "Невірна пошта або пароль",
+      );
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <Text style={styles.title}>Family Budget</Text>
+        <Text style={styles.subtitle}>Вхід</Text>
+
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            placeholder="Пошта"
+            placeholderTextColor={colors.textMuted}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Пароль"
+            placeholderTextColor={colors.textMuted}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="password"
+            textContentType="password"
+            onSubmitEditing={handleSubmit}
+          />
+
+          {error && <Text style={styles.error}>{error}</Text>}
+
+          <Button title="Увійти" onPress={handleSubmit} loading={loading} />
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+  },
+  title: {
+    color: colors.text,
+    fontSize: 32,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  subtitle: {
+    color: colors.textSecondary,
+    fontSize: 18,
+    textAlign: "center",
+    marginTop: 8,
+    marginBottom: 32,
+  },
+  form: {
+    gap: 12,
+  },
+  input: {
+    minHeight: 52,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 16,
+    paddingHorizontal: 16,
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+});
