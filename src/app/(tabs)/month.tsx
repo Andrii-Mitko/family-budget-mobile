@@ -1,0 +1,222 @@
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { ExpenseRow } from "@/components/expense-row";
+import { TabIcon } from "@/components/tab-icon";
+import { colors, radius } from "@/constants/theme";
+import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
+import { useMonthExpenses } from "@/hooks/use-expenses";
+import { getErrorMessage } from "@/lib/errors";
+import { formatCurrency, getCurrentMonth, shiftMonth } from "@/lib/format";
+
+const READ_ONLY_TEXT = {
+  closed: "Місяць закрито — лише перегляд",
+  ownerOnly: "Попередній місяць може змінювати лише глава сім’ї",
+} as const;
+
+export default function MonthScreen() {
+  const currentMonth = getCurrentMonth();
+  const [month, setMonth] = useState(currentMonth);
+  const { data, error, isPending, isFetching, isRefetching, refetch } =
+    useMonthExpenses(month);
+  const confirmDelete = useConfirmDeleteExpense();
+
+  const isCurrent = month >= currentMonth;
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefetching}
+          onRefresh={() => void refetch()}
+          tintColor={colors.accent}
+        />
+      }
+    >
+      <View style={styles.switcher}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Попередній місяць"
+          onPress={() => setMonth((value) => shiftMonth(value, -1))}
+          hitSlop={12}
+          style={styles.arrow}
+        >
+          <TabIcon
+            name={{ ios: "chevron.left", android: "chevron_left" }}
+            color={colors.text}
+          />
+        </Pressable>
+
+        <View style={styles.monthInfo}>
+          <Text style={styles.monthLabel}>{data?.monthLabel ?? " "}</Text>
+          {isFetching && !isRefetching && (
+            <ActivityIndicator size="small" color={colors.accent} />
+          )}
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Наступний місяць"
+          accessibilityState={{ disabled: isCurrent }}
+          disabled={isCurrent}
+          onPress={() => setMonth((value) => shiftMonth(value, 1))}
+          hitSlop={12}
+          style={[styles.arrow, isCurrent && styles.arrowDisabled]}
+        >
+          <TabIcon
+            name={{ ios: "chevron.right", android: "chevron_right" }}
+            color={colors.text}
+          />
+        </Pressable>
+      </View>
+
+      {isPending && <ActivityIndicator color={colors.accent} />}
+
+      {error && (
+        <Text style={styles.error}>
+          {getErrorMessage(error)}. Потягніть екран вниз, щоб повторити.
+        </Text>
+      )}
+
+      {data && (
+        <>
+          <View style={styles.summary}>
+            <Text style={styles.summaryTotal}>
+              {formatCurrency(data.monthTotal)}
+            </Text>
+            <Text style={styles.summaryCount}>Записів: {data.count}</Text>
+          </View>
+
+          {data.readOnly && (
+            <Text style={styles.notice}>{READ_ONLY_TEXT[data.readOnly]}</Text>
+          )}
+
+          {data.days.length === 0 ? (
+            <Text style={styles.empty}>Цього місяця витрат ще немає</Text>
+          ) : (
+            data.days.map((day) => (
+              <View key={day.date} style={styles.day}>
+                <View style={styles.dayHeader}>
+                  <Text style={styles.dayLabel}>{day.label}</Text>
+                  <Text style={styles.dayTotal}>
+                    {formatCurrency(day.total)}
+                  </Text>
+                </View>
+                {day.expenses.map((expense) => (
+                  <ExpenseRow
+                    key={expense.id}
+                    expense={expense}
+                    onDelete={
+                      expense.canDelete
+                        ? () => confirmDelete(expense)
+                        : undefined
+                    }
+                  />
+                ))}
+              </View>
+            ))
+          )}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    padding: 20,
+    gap: 16,
+  },
+  switcher: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  arrow: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  arrowDisabled: {
+    opacity: 0.3,
+  },
+  monthInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  monthLabel: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: "700",
+    textTransform: "capitalize",
+  },
+  summary: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 20,
+    alignItems: "center",
+    gap: 4,
+  },
+  summaryTotal: {
+    color: colors.text,
+    fontSize: 32,
+    fontWeight: "700",
+  },
+  summaryCount: {
+    color: colors.textSecondary,
+    fontSize: 15,
+  },
+  notice: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    textAlign: "center",
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: 15,
+    textAlign: "center",
+    paddingVertical: 24,
+  },
+  day: {
+    gap: 2,
+  },
+  dayHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    paddingTop: 8,
+  },
+  dayLabel: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    fontWeight: "600",
+    textTransform: "capitalize",
+  },
+  dayTotal: {
+    color: colors.textSecondary,
+    fontSize: 14,
+  },
+});

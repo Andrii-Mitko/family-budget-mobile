@@ -53,3 +53,29 @@ export type NewExpense = {
   amount: number;
   comment?: string;
 };
+
+export type MonthExpenseItem = ExpenseListItem & {
+  groupId: string | null;
+  icon: string | null;
+};
+
+export type MonthDay = {
+  // YYYY-MM-DD
+  date: string;
+  // "понеділок, 7 грудня" — уже відформатовано сервером
+  label: string;
+  total: number;
+  expenses: MonthExpenseItem[];
+};
+
+export type MonthExpensesResponse = {
+  // YYYY-MM
+  month: string;
+  monthLabel: string;
+  monthTotal: number;
+  count: number;
+  days: MonthDay[];
+  groups: PickerGroup[];
+  // Чому місяць лише для перегляду: закритий або змінювати може тільки власник
+  readOnly: "closed" | "ownerOnly" | null;
+};

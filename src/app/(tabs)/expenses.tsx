@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -15,20 +14,16 @@ import { Button } from "@/components/button";
 import { CategoryPicker } from "@/components/category-picker";
 import { ExpenseRow } from "@/components/expense-row";
 import { colors, radius } from "@/constants/theme";
-import {
-  useAddExpense,
-  useDeleteExpense,
-  useTodayExpenses,
-} from "@/hooks/use-expenses";
+import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
+import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
-import type { ExpenseListItem } from "@/types/api";
 
 export default function ExpensesScreen() {
   const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
   const addExpense = useAddExpense();
-  const deleteExpense = useDeleteExpense();
+  const confirmDelete = useConfirmDeleteExpense();
 
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amountInput, setAmountInput] = useState("");
@@ -61,25 +56,6 @@ export default function ExpensesScreen() {
         onError: (mutationError) =>
           setFormError(getErrorMessage(mutationError)),
       },
-    );
-  };
-
-  const confirmDelete = (expense: ExpenseListItem) => {
-    Alert.alert(
-      "Видалити витрату?",
-      `${expense.categoryName}: ${formatCurrency(expense.amount)}. Цю дію не можна скасувати.`,
-      [
-        { text: "Скасувати", style: "cancel" },
-        {
-          text: "Видалити",
-          style: "destructive",
-          onPress: () =>
-            deleteExpense.mutate(expense.id, {
-              onError: (mutationError) =>
-                Alert.alert("Не вдалося видалити", getErrorMessage(mutationError)),
-            }),
-        },
-      ],
     );
   };
 

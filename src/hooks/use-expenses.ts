@@ -1,6 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
-import type { ExpensesTodayResponse, NewExpense } from "@/types/api";
+import type {
+  ExpensesTodayResponse,
+  MonthExpensesResponse,
+  NewExpense,
+} from "@/types/api";
 
 const TODAY_KEY = ["expenses", "today"] as const;
 
@@ -9,6 +18,17 @@ export function useTodayExpenses() {
   return useQuery({
     queryKey: TODAY_KEY,
     queryFn: () => apiFetch<ExpensesTodayResponse>("/expenses/today"),
+  });
+}
+
+// Витрати за місяць по днях; month — YYYY-MM
+export function useMonthExpenses(month: string) {
+  return useQuery({
+    queryKey: ["expenses", "month", month],
+    queryFn: () =>
+      apiFetch<MonthExpensesResponse>(`/expenses/month?m=${month}`),
+    // Поки вантажиться новий місяць, лишаємо на екрані попередній
+    placeholderData: keepPreviousData,
   });
 }
 

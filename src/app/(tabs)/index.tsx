@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -17,22 +16,15 @@ import { authClient } from "@/lib/auth-client";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 export default function HomeScreen() {
-  const queryClient = useQueryClient();
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { data, error, isPending, isRefetching, refetch } = useHome();
-
-  const handleLogout = async () => {
-    await authClient.signOut();
-    // Дані попереднього акаунта не повинні з'явитися в наступного
-    queryClient.clear();
-  };
 
   const isPendingMember =
     error instanceof ApiRequestError && error.code === "pending";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.container}
         refreshControl={
@@ -87,10 +79,6 @@ export default function HomeScreen() {
             onPress={() => router.push("/expenses")}
           />
         )}
-
-        <View style={styles.footer}>
-          <Button title="Вийти" variant="secondary" onPress={handleLogout} />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -140,8 +128,5 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 15,
     lineHeight: 22,
-  },
-  footer: {
-    marginTop: "auto",
   },
 });
