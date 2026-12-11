@@ -18,6 +18,9 @@ const MESSAGES: Record<string, string> = {
   unauthorized: "Сесія завершилась. Увійдіть знову",
   forbidden: "Недостатньо прав для цієї дії",
   memberNotFound: "Заявку вже розглянули або її не існує",
+  invalidPassword: "Невірний пароль",
+  invalidImage: "Файл не є зображенням JPG, PNG або WebP",
+  fileTooLarge: "Файл більший за 4 МБ",
   unknown: "Щось пішло не так. Спробуйте ще раз",
 };
 

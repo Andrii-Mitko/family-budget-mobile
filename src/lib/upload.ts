@@ -1,0 +1,56 @@
+import { File, UploadType } from "expo-file-system";
+import { ApiRequestError, isErrorBody } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
+import { API_URL, LANGUAGE } from "@/lib/config";
+
+type UploadParams = {
+  // Шлях після /api/v1, наприклад "/profile/avatar"
+  path: string;
+  // uri файлу на телефоні (наприклад, з вибору фото)
+  fileUri: string;
+  fieldName: string;
+  mimeType: string;
+};
+
+const parseJson = (body: string): unknown => {
+  try {
+    return JSON.parse(body);
+  } catch {
+    return null;
+  }
+};
+
+// Файли відправляємо нативним завантаженням Expo: fetch з FormData на Android
+// обривається ще на телефоні й до сервера не доходить
+export async function uploadFile<T>({
+  path,
+  fileUri,
+  fieldName,
+  mimeType,
+}: UploadParams): Promise<T> {
+  const cookie = await authClient.getCookie();
+
+  const result = await new File(fileUri).upload(`${API_URL}/api/v1${path}`, {
+    httpMethod: "POST",
+    uploadType: UploadType.MULTIPART,
+    fieldName,
+    mimeType,
+    headers: {
+      Accept: "application/json",
+      "Accept-Language": LANGUAGE,
+      ...(cookie ? { cookie } : {}),
+    },
+  });
+
+  const body = parseJson(result.body);
+
+  if (result.status < 200 || result.status >= 300) {
+    throw new ApiRequestError(
+      result.status,
+      isErrorBody(body) ? body.code : "unknown",
+      isErrorBody(body) ? body.fieldErrors : undefined,
+    );
+  }
+
+  return body as T;
+}

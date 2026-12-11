@@ -68,6 +68,10 @@ export default function RootLayout() {
             name="requests"
             options={{ ...editorOptions, title: "Заявки на приєднання" }}
           />
+          <Stack.Screen
+            name="delete-account"
+            options={{ ...editorOptions, title: "Видалення" }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />

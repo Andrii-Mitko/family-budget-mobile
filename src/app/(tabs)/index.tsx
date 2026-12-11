@@ -9,9 +9,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { colors, radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
+import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -20,6 +22,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { data, error, isPending, isRefetching, refetch } = useHome();
+  // Ім'я в сім'ї й аватар; pending-учасник їх теж бачить
+  const { data: me } = useMe();
 
   const isPendingMember =
     error instanceof ApiRequestError && error.code === "pending";
@@ -36,7 +40,16 @@ export default function HomeScreen() {
           />
         }
       >
-        <Text style={styles.greeting}>Привіт, {session?.user.name} 👋</Text>
+        <View style={styles.greetingRow}>
+          <Avatar
+            name={me?.displayName ?? session?.user.name ?? ""}
+            avatar={me?.avatar}
+            size={44}
+          />
+          <Text style={styles.greeting}>
+            Привіт, {me?.displayName ?? session?.user.name} 👋
+          </Text>
+        </View>
 
         {isPending && (
           <ActivityIndicator color={colors.accent} style={styles.loader} />
@@ -119,7 +132,13 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 16,
   },
+  greetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   greeting: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: 24,
     fontWeight: "700",

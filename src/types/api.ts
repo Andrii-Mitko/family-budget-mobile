@@ -158,3 +158,25 @@ export type PendingMembersResponse = {
 
 // active — прийняти заявку, rejected — відхилити
 export type MemberDecision = "active" | "rejected";
+
+export type MemberRole = "owner" | "admin" | "member";
+
+// Відповідь GET /api/v1/me
+export type CurrentMember = {
+  userId: string;
+  familyId: string;
+  displayName: string;
+  // "preset:cat" або URL фото
+  avatar: string | null;
+  role: MemberRole;
+  status: "active" | "pending" | "rejected";
+};
+
+export type AvatarPreset =
+  | "cat"
+  | "dog"
+  | "bird"
+  | "fish"
+  | "rabbit"
+  | "squirrel"
+  | "turtle";
