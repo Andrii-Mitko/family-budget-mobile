@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/button";
 import { CategoryPicker } from "@/components/category-picker";
+import { DateField } from "@/components/date-field";
 import { ExpenseRow } from "@/components/expense-row";
 import { colors, radius } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
@@ -19,7 +20,13 @@ import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
-import { formatCurrency } from "@/lib/format";
+import {
+  formatCurrency,
+  formatDayLabel,
+  getCurrentMonth,
+  getTodayIso,
+  shiftMonth,
+} from "@/lib/format";
 
 export default function ExpensesScreen() {
   const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
@@ -30,7 +37,9 @@ export default function ExpensesScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amountInput, setAmountInput] = useState("");
   const [comment, setComment] = useState("");
+  const [date, setDate] = useState(getTodayIso);
   const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleAdd = () => {
     const amount = parseAmount(amountInput);
@@ -46,14 +55,23 @@ export default function ExpensesScreen() {
     }
 
     setFormError(null);
+    setNotice(null);
 
     addExpense.mutate(
-      { categoryId, amount, comment: comment.trim() || undefined },
+      { categoryId, amount, date, comment: comment.trim() || undefined },
       {
         onSuccess: () => {
+          // Витрата за інший день не з'явиться в "Сьогодні", тому підказуємо, де її шукати
+          if (date !== getTodayIso()) {
+            setNotice(
+              `Додано на ${formatDayLabel(date)}. Її видно у вкладці «Місяць».`,
+            );
+          }
+
           setAmountInput("");
           setComment("");
           setCategoryId(null);
+          setDate(getTodayIso());
         },
         onError: (mutationError) =>
           setFormError(getErrorMessage(mutationError)),
@@ -106,6 +124,12 @@ export default function ExpensesScreen() {
                 onChangeText={setComment}
                 maxLength={200}
               />
+              <DateField
+                value={date}
+                onChange={setDate}
+                minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
+                maximumDate={getTodayIso()}
+              />
             </View>
 
             <CategoryPicker
@@ -115,6 +139,7 @@ export default function ExpensesScreen() {
             />
 
             {formError && <Text style={styles.error}>{formError}</Text>}
+            {notice && <Text style={styles.notice}>{notice}</Text>}
 
             <Button
               title="Додати витрату"
@@ -192,6 +217,10 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.danger,
+    fontSize: 14,
+  },
+  notice: {
+    color: colors.textSecondary,
     fontSize: 14,
   },
   today: {

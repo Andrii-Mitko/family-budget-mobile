@@ -51,6 +51,8 @@ export type ExpensesTodayResponse = {
 export type NewExpense = {
   categoryId: string;
   amount: number;
+  // YYYY-MM-DD; без дати сервер ставить "сьогодні"
+  date?: string;
   comment?: string;
 };
 
@@ -107,6 +109,8 @@ export type IncomeOverview = {
 export type NewIncome = {
   title: string;
   amount: number;
+  // YYYY-MM-DD; без дати сервер ставить "сьогодні"
+  date?: string;
   comment?: string;
 };
 
@@ -142,3 +146,15 @@ export type IncomeUpdate = {
   date: string;
   comment?: string;
 };
+
+export type PendingMember = {
+  id: string;
+  displayName: string;
+};
+
+export type PendingMembersResponse = {
+  members: PendingMember[];
+};
+
+// active — прийняти заявку, rejected — відхилити
+export type MemberDecision = "active" | "rejected";

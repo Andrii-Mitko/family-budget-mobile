@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -73,6 +74,23 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {data && data.pendingCount > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/requests")}
+            style={({ pressed }) => [
+              styles.card,
+              styles.requests,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.cardTitle}>
+              Нові заявки на приєднання: {data.pendingCount}
+            </Text>
+            <Text style={styles.cardText}>Натисніть, щоб переглянути</Text>
+          </Pressable>
+        )}
+
         {data && (
           <View style={styles.actions}>
             <Button
@@ -133,6 +151,12 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: 12,
+  },
+  requests: {
+    borderColor: colors.accent,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   cardText: {
     color: colors.textSecondary,

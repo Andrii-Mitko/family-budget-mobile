@@ -13,13 +13,20 @@ import {
   View,
 } from "react-native";
 import { Button } from "@/components/button";
+import { DateField } from "@/components/date-field";
 import { IncomeRow } from "@/components/income-row";
 import { colors, radius } from "@/constants/theme";
 import { useAddIncome, useDeleteIncome, useIncome } from "@/hooks/use-income";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
-import { formatCurrency, formatDayLabel } from "@/lib/format";
+import {
+  formatCurrency,
+  formatDayLabel,
+  getCurrentMonth,
+  getTodayIso,
+  shiftMonth,
+} from "@/lib/format";
 import type { IncomeEntryRow } from "@/types/api";
 
 const MAX_SUGGESTIONS = 6;
@@ -63,7 +70,9 @@ export default function IncomeScreen() {
   const [title, setTitle] = useState("");
   const [amountInput, setAmountInput] = useState("");
   const [comment, setComment] = useState("");
+  const [date, setDate] = useState(getTodayIso);
   const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const query = title.trim().toLowerCase();
   const suggestions = (data?.suggestions ?? [])
@@ -88,14 +97,26 @@ export default function IncomeScreen() {
     }
 
     setFormError(null);
+    setNotice(null);
 
     addIncome.mutate(
-      { title: title.trim(), amount, comment: comment.trim() || undefined },
+      {
+        title: title.trim(),
+        amount,
+        date,
+        comment: comment.trim() || undefined,
+      },
       {
         onSuccess: () => {
+          // Список показує лише поточний місяць, тож дохід за минулий у ньому не з'явиться
+          if (!date.startsWith(getCurrentMonth())) {
+            setNotice(`Додано на ${formatDayLabel(date)} (минулий місяць).`);
+          }
+
           setTitle("");
           setAmountInput("");
           setComment("");
+          setDate(getTodayIso());
         },
         onError: (mutationError) =>
           setFormError(getErrorMessage(mutationError)),
@@ -194,9 +215,16 @@ export default function IncomeScreen() {
                 onChangeText={setComment}
                 maxLength={200}
               />
+              <DateField
+                value={date}
+                onChange={setDate}
+                minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
+                maximumDate={getTodayIso()}
+              />
             </View>
 
             {formError && <Text style={styles.error}>{formError}</Text>}
+            {notice && <Text style={styles.notice}>{notice}</Text>}
 
             <Button
               title="Додати дохід"
@@ -297,6 +325,10 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.danger,
+    fontSize: 14,
+  },
+  notice: {
+    color: colors.textSecondary,
     fontSize: 14,
   },
   summary: {

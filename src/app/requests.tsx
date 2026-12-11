@@ -1,0 +1,154 @@
+import {
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Button } from "@/components/button";
+import { colors, radius } from "@/constants/theme";
+import { usePendingMembers, useReviewMember } from "@/hooks/use-members";
+import { getErrorMessage } from "@/lib/errors";
+import type { PendingMember } from "@/types/api";
+
+export default function RequestsScreen() {
+  const { data, error, isPending, isRefetching, refetch } = usePendingMembers();
+  const reviewMember = useReviewMember();
+
+  const approve = (member: PendingMember) =>
+    reviewMember.mutate(
+      { id: member.id, status: "active" },
+      {
+        onError: (mutationError) =>
+          Alert.alert("Не вдалося прийняти", getErrorMessage(mutationError)),
+      },
+    );
+
+  // Відхилення не скасувати, тому питаємо підтвердження, як на сайті
+  const reject = (member: PendingMember) =>
+    Alert.alert("Відхилити заявку?", member.displayName, [
+      { text: "Скасувати", style: "cancel" },
+      {
+        text: "Відхилити",
+        style: "destructive",
+        onPress: () =>
+          reviewMember.mutate(
+            { id: member.id, status: "rejected" },
+            {
+              onError: (mutationError) =>
+                Alert.alert(
+                  "Не вдалося відхилити",
+                  getErrorMessage(mutationError),
+                ),
+            },
+          ),
+      },
+    ]);
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefetching}
+          onRefresh={() => void refetch()}
+          tintColor={colors.accent}
+        />
+      }
+    >
+      <Text style={styles.hint}>
+        Ці люди приєдналися за кодом вашої сім’ї. Після підтвердження вони
+        побачать бюджет і зможуть додавати витрати.
+      </Text>
+
+      {isPending && <ActivityIndicator color={colors.accent} />}
+
+      {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
+
+      {data?.members.length === 0 && (
+        <Text style={styles.empty}>Нових заявок немає</Text>
+      )}
+
+      {data?.members.map((member) => {
+        const isBusy =
+          reviewMember.isPending && reviewMember.variables?.id === member.id;
+
+        return (
+          <View key={member.id} style={styles.card}>
+            <Text style={styles.name}>{member.displayName}</Text>
+            <View style={styles.actions}>
+              <View style={styles.action}>
+                <Button
+                  title="Прийняти"
+                  onPress={() => approve(member)}
+                  loading={isBusy && reviewMember.variables?.status === "active"}
+                  disabled={isBusy}
+                />
+              </View>
+              <View style={styles.action}>
+                <Button
+                  title="Відхилити"
+                  variant="secondary"
+                  onPress={() => reject(member)}
+                  loading={
+                    isBusy && reviewMember.variables?.status === "rejected"
+                  }
+                  disabled={isBusy}
+                />
+              </View>
+            </View>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    padding: 20,
+    gap: 16,
+  },
+  hint: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: 15,
+    textAlign: "center",
+    paddingVertical: 24,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    gap: 12,
+  },
+  name: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: "600",
+  },
+  actions: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  action: {
+    flex: 1,
+  },
+});

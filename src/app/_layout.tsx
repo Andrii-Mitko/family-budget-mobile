@@ -64,6 +64,10 @@ export default function RootLayout() {
             name="edit-income"
             options={{ ...editorOptions, title: "Редагувати дохід" }}
           />
+          <Stack.Screen
+            name="requests"
+            options={{ ...editorOptions, title: "Заявки на приєднання" }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />
