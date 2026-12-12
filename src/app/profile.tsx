@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -36,7 +35,6 @@ const NAME_MAX_LENGTH = 50;
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const { data: me, isPending } = useMe();
 
@@ -109,12 +107,6 @@ export default function ProfileScreen() {
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const handleLogout = async () => {
-    await authClient.signOut();
-    // Дані попереднього акаунта не повинні з'явитися в наступного
-    queryClient.clear();
   };
 
   const isAvatarBusy =
@@ -220,8 +212,6 @@ export default function ProfileScreen() {
           loading={isExporting}
         />
       </View>
-
-      <Button title="Вийти" variant="secondary" onPress={handleLogout} />
 
       <Text
         style={styles.danger}

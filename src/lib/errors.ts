@@ -17,6 +17,7 @@ const MESSAGES: Record<string, string> = {
   pending: "Заявку ще не підтвердили. Зачекайте, поки керуючий сім’ї її прийме",
   unauthorized: "Сесія завершилась. Увійдіть знову",
   forbidden: "Недостатньо прав для цієї дії",
+  notFound: "Запис не знайдено. Можливо, його вже змінили на сайті",
   memberNotFound: "Заявку вже розглянули або її не існує",
   invalidPassword: "Невірний пароль",
   invalidImage: "Файл не є зображенням JPG, PNG або WebP",

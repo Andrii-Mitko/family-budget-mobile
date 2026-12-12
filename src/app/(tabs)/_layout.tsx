@@ -69,12 +69,12 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="menu"
         options={{
-          title: "Профіль",
+          title: "Меню",
           tabBarIcon: ({ color }) => (
             <TabIcon
-              name={{ ios: "person.crop.circle", android: "account_circle" }}
+              name={{ ios: "line.3.horizontal", android: "menu" }}
               color={color}
             />
           ),

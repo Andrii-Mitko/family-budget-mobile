@@ -78,3 +78,17 @@ export function toIsoDate(date: Date): string {
 
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+// ABCDEFGH → ABCD-EFGH, як код запрошення на сайті
+export const formatInviteCode = (code: string): string =>
+  `${code.slice(0, 4)}-${code.slice(4)}`;
+
+// "2026-11-01" → "листопад 2026"
+const monthFormatter = new Intl.DateTimeFormat(LOCALE, {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export const formatMonth = (isoDate: string): string =>
+  monthFormatter.format(new Date(`${isoDate}T12:00:00Z`));

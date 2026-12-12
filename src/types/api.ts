@@ -180,3 +180,51 @@ export type AvatarPreset =
   | "rabbit"
   | "squirrel"
   | "turtle";
+
+export type SettingsItem = {
+  id: string;
+  title: string;
+  amount: number;
+};
+
+export type SettingsMember = {
+  id: string;
+  displayName: string;
+  role: MemberRole;
+  status: "active" | "pending" | "rejected";
+};
+
+export type SettingsCategory = {
+  id: string;
+  name: string;
+  isHidden: boolean;
+  // Є витрати: категорію можна лише приховати
+  isUsed: boolean;
+};
+
+export type SettingsGroup = {
+  id: string;
+  name: string;
+  icon: string | null;
+  isHidden: boolean;
+  isUsed: boolean;
+  categories: SettingsCategory[];
+};
+
+// Відповідь GET /api/v1/settings; розділи порожні, якщо роль їх не бачить
+export type SettingsData = {
+  inviteCode: string | null;
+  income: SettingsItem[];
+  fixed: SettingsItem[];
+  groups: SettingsGroup[];
+  members: SettingsMember[];
+  // Лише для глави сім'ї; null, якщо попередній місяць ще не закрито
+  previous: {
+    // YYYY-MM-DD першого дня попереднього місяця
+    startDate: string;
+    income: SettingsItem[];
+    fixed: SettingsItem[];
+  } | null;
+};
+
+export type BudgetItemType = "income" | "fixed";

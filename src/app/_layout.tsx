@@ -20,6 +20,14 @@ const queryClient = new QueryClient({
   },
 });
 
+// Звичайні екрани з шапкою: Профіль, Налаштування, Постійні
+const screenOptions = {
+  headerShown: true,
+  headerStyle: { backgroundColor: colors.background },
+  headerTintColor: colors.text,
+  headerShadowVisible: false,
+} as const;
+
 // Форми редагування відкриваються знизу, поверх вкладок
 const editorOptions = {
   headerShown: true,
@@ -72,6 +80,31 @@ export default function RootLayout() {
             name="delete-account"
             options={{ ...editorOptions, title: "Видалення" }}
           />
+          <Stack.Screen
+            name="profile"
+            options={{ ...screenOptions, title: "Профіль" }}
+          />
+          <Stack.Screen
+            name="settings"
+            options={{ ...screenOptions, title: "Учасники й запрошення" }}
+          />
+          <Stack.Screen
+            name="budget"
+            options={{ ...screenOptions, title: "Постійні доходи й витрати" }}
+          />
+          <Stack.Screen
+            name="categories"
+            options={{ ...screenOptions, title: "Розділи й категорії" }}
+          />
+          <Stack.Screen
+            name="previous-month"
+            options={{ ...screenOptions, title: "Минулий місяць" }}
+          />
+          <Stack.Screen
+            name="guide"
+            options={{ ...screenOptions, title: "Інструкція" }}
+          />
+          <Stack.Screen name="budget-item" options={editorOptions} />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />
