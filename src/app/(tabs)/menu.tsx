@@ -1,8 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, type Href } from "expo-router";
-import type { ComponentProps } from "react";
+import * as Updates from "expo-updates";
+import { useState, type ComponentProps } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,6 +18,8 @@ import { colors, radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useMe } from "@/hooks/use-profile";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/lib/errors";
+import { exportCsv } from "@/lib/export";
 import type { MemberRole } from "@/types/api";
 
 const ROLE_LABEL: Record<MemberRole, string> = {
@@ -30,14 +34,24 @@ type MenuItemProps = {
   icon: ComponentProps<typeof TabIcon>["name"];
   // Число в кружечку, наприклад нові заявки
   badge?: number;
+  // Дія виконується на місці, без переходу на екран
+  loading?: boolean;
   onPress: () => void;
 };
 
-function MenuItem({ title, description, icon, badge, onPress }: MenuItemProps) {
+function MenuItem({
+  title,
+  description,
+  icon,
+  badge,
+  loading,
+  onPress,
+}: MenuItemProps) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
+      disabled={loading}
       style={({ pressed }) => [styles.item, pressed && styles.pressed]}
     >
       <View style={styles.itemIcon}>
@@ -52,9 +66,31 @@ function MenuItem({ title, description, icon, badge, onPress }: MenuItemProps) {
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
       )}
-      <Text style={styles.chevron}>›</Text>
+      {loading ? (
+        <ActivityIndicator color={colors.accent} />
+      ) : (
+        <Text style={styles.chevron}>›</Text>
+      )}
     </Pressable>
   );
+}
+
+// Яка версія JS-коду зараз працює: вбудована в APK чи завантажене оновлення
+function getVersionLabel(): string {
+  const runtime = Updates.runtimeVersion?.slice(0, 8) ?? "dev";
+
+  if (Updates.isEmbeddedLaunch || !Updates.createdAt) {
+    return `Версія ${runtime} · вбудована`;
+  }
+
+  const date = Updates.createdAt.toLocaleString("uk-UA", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return `Версія ${runtime} · оновлення від ${date}`;
 }
 
 export default function MenuScreen() {
@@ -68,7 +104,21 @@ export default function MenuScreen() {
   const isAdmin = me?.role === "owner" || me?.role === "admin";
   const isOwner = me?.role === "owner";
 
+  const [isExporting, setIsExporting] = useState(false);
+
   const open = (href: Href) => () => router.push(href);
+
+  const handleExport = async () => {
+    setIsExporting(true);
+
+    try {
+      await exportCsv();
+    } catch (error) {
+      Alert.alert("Не вдалося експортувати дані", getErrorMessage(error));
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleLogout = async () => {
     await authClient.signOut();
@@ -139,6 +189,20 @@ export default function MenuScreen() {
         )}
 
         <MenuItem
+          title="Експорт даних"
+          description={
+            isOwner
+              ? "Усі дані сім’ї у файл CSV для Excel"
+              : isAdmin
+                ? "Усі витрати сім’ї у файл CSV для Excel"
+                : "Ваші витрати у файл CSV для Excel"
+          }
+          icon={{ ios: "square.and.arrow.down", android: "download" }}
+          loading={isExporting}
+          onPress={() => void handleExport()}
+        />
+
+        <MenuItem
           title="Інструкція"
           description="Як користуватися застосунком"
           icon={{ ios: "questionmark.circle", android: "help" }}
@@ -147,6 +211,8 @@ export default function MenuScreen() {
       </View>
 
       <Button title="Вийти" variant="secondary" onPress={handleLogout} />
+
+      <Text style={styles.version}>{getVersionLabel()}</Text>
     </ScrollView>
   );
 }
@@ -238,5 +304,10 @@ const styles = StyleSheet.create({
   chevron: {
     color: colors.textMuted,
     fontSize: 22,
+  },
+  version: {
+    color: colors.textMuted,
+    fontSize: 12,
+    textAlign: "center",
   },
 });

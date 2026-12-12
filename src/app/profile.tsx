@@ -29,7 +29,6 @@ import {
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
-import { exportCsv } from "@/lib/export";
 
 const NAME_MAX_LENGTH = 50;
 
@@ -47,7 +46,6 @@ export default function ProfileScreen() {
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameSaved, setNameSaved] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
 
   const showError = (title: string) => (error: unknown) =>
     Alert.alert(title, getErrorMessage(error));
@@ -95,18 +93,6 @@ export default function ProfileScreen() {
       { uri: asset.uri, mimeType: asset.mimeType ?? "image/jpeg" },
       { onError: showError("Не вдалося завантажити фото") },
     );
-  };
-
-  const handleExport = async () => {
-    setIsExporting(true);
-
-    try {
-      await exportCsv();
-    } catch (error) {
-      showError("Не вдалося експортувати дані")(error);
-    } finally {
-      setIsExporting(false);
-    }
   };
 
   const isAvatarBusy =
@@ -199,20 +185,6 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Експорт даних</Text>
-        <Text style={styles.cardText}>
-          Файл CSV для Excel чи Google Таблиць. Власник отримує всі дані сім’ї,
-          керуючий — усі витрати, учасник — свої витрати.
-        </Text>
-        <Button
-          title="Завантажити CSV"
-          variant="secondary"
-          onPress={() => void handleExport()}
-          loading={isExporting}
-        />
-      </View>
-
       <Text
         style={styles.danger}
         accessibilityRole="button"
@@ -260,11 +232,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 17,
     fontWeight: "600",
-  },
-  cardText: {
-    color: colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
   },
   presets: {
     flexDirection: "row",
