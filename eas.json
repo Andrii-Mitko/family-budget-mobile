@@ -5,21 +5,18 @@
   },
   "build": {
     "preview": {
+      "channel": "preview",
+      "autoIncrement": true,
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://family-budget-gamma-lilac.vercel.app"
       }
     },
     "production": {
+      "channel": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://family-budget-gamma-lilac.vercel.app"
       }
     }
   }

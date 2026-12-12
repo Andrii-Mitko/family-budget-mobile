@@ -1,10 +1,15 @@
-const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+// Сайт у продакшні: APK і оновлення EAS Update завжди ходять сюди
+const PRODUCTION_API_URL = "https://family-budget-gamma-lilac.vercel.app";
+
+// У розробці (Expo Go) — адреса комп'ютера з .env.local. У зібраних версіях
+// беремо лише продакшн, щоб локальна адреса не потрапила в оновлення
+const apiUrl = __DEV__ ? process.env.EXPO_PUBLIC_API_URL : PRODUCTION_API_URL;
 
 if (!apiUrl) {
   throw new Error("Не задано EXPO_PUBLIC_API_URL у .env.local");
 }
 
-// Адреса вебзастосунку без слеша в кінці, наприклад http://192.168.1.10:3000
+// Адреса вебзастосунку без слеша в кінці
 export const API_URL: string = apiUrl.replace(/\/$/, "");
 
 // Скільки чекати відповіді сервера, перш ніж показати "немає зв'язку"

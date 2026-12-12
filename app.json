@@ -54,6 +54,12 @@
         "projectId": "0cefc82b-9ab2-41e3-9b30-85d5af64b6a7"
       }
     },
-    "owner": "andrii-mitko"
+    "owner": "andrii-mitko",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0cefc82b-9ab2-41e3-9b30-85d5af64b6a7"
+    }
   }
 }
