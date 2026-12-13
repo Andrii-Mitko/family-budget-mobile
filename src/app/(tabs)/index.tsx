@@ -10,9 +10,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
-import { Button } from "@/components/button";
+import { TabIcon } from "@/components/tab-icon";
+import { ActionRow } from "@/components/action-row";
 import { colors, radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
+import { useHomeView } from "@/hooks/use-home-view";
 import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -24,6 +26,9 @@ export default function HomeScreen() {
   const { data, error, isPending, isRefetching, refetch } = useHome();
   // Ім'я в сім'ї й аватар; pending-учасник їх теж бачить
   const { data: me } = useMe();
+  // Великими цифрами: ліміт на сьогодні або залишок до кінця місяця
+  const { view, toggle: toggleView } = useHomeView();
+  const isLimitView = view === "limit";
 
   const isPendingMember =
     error instanceof ApiRequestError && error.code === "pending";
@@ -75,16 +80,42 @@ export default function HomeScreen() {
         )}
 
         {data && (
-          <View style={styles.card}>
-            <Text style={styles.label}>Ліміт на сьогодні</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Перемикає ліміт на сьогодні й залишок до кінця місяця"
+            onPress={toggleView}
+            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+          >
+            <View style={styles.cardTop}>
+              <Text style={styles.label}>
+                {isLimitView
+                  ? "Ліміт на сьогодні"
+                  : `Залишилось до ${formatDate(data.overview.endDate)}`}
+              </Text>
+              <View style={styles.switch}>
+                <TabIcon
+                  name={{
+                    ios: "arrow.left.arrow.right",
+                    android: "swap_horiz",
+                  }}
+                  color={colors.text}
+                  size={18}
+                />
+              </View>
+            </View>
             <Text style={styles.amount}>
-              {formatCurrency(data.overview.dailyLimit)}
+              {formatCurrency(
+                isLimitView
+                  ? data.overview.dailyLimit
+                  : data.overview.remaining,
+              )}
             </Text>
             <Text style={styles.cardText}>
-              Залишилось {formatCurrency(data.overview.remaining)} до{" "}
-              {formatDate(data.overview.endDate)}
+              {isLimitView
+                ? `Залишилось ${formatCurrency(data.overview.remaining)} до ${formatDate(data.overview.endDate)}`
+                : `Ліміт на сьогодні: ${formatCurrency(data.overview.dailyLimit)}`}
             </Text>
-          </View>
+          </Pressable>
         )}
 
         {data && data.pendingCount > 0 && (
@@ -106,14 +137,26 @@ export default function HomeScreen() {
 
         {data && (
           <View style={styles.actions}>
-            <Button
+            <ActionRow
               title="Додати витрату"
+              description="Сума, категорія — кілька секунд"
+              icon={{ ios: "cart.fill", android: "shopping_cart" }}
+              tint={colors.accent}
               onPress={() => router.push("/expenses")}
             />
-            <Button
+            <ActionRow
               title="Додати дохід"
-              variant="secondary"
+              description="Підробіток, премія, подарунок"
+              icon={{ ios: "banknote.fill", android: "payments" }}
+              tint={colors.positive}
               onPress={() => router.push("/income")}
+            />
+            <ActionRow
+              title="Статистика"
+              description="Куди йдуть гроші за місяць, пів року, рік"
+              icon={{ ios: "chart.bar.fill", android: "bar_chart" }}
+              tint={colors.info}
+              onPress={() => router.push("/statistics")}
             />
           </View>
         )}
@@ -154,9 +197,24 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 8,
   },
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   label: {
+    flexShrink: 1,
     color: colors.textSecondary,
     fontSize: 15,
+  },
+  switch: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surfaceSecondary,
+    alignItems: "center",
+    justifyContent: "center",
   },
   amount: {
     color: colors.text,
@@ -169,7 +227,11 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   actions: {
-    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
   },
   requests: {
     borderColor: colors.accent,

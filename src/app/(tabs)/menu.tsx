@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, type Href } from "expo-router";
 import * as Updates from "expo-updates";
-import { useState, type ComponentProps } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -11,9 +11,9 @@ import {
   Text,
   View,
 } from "react-native";
+import { ActionRow } from "@/components/action-row";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { TabIcon } from "@/components/tab-icon";
 import { colors, radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useMe } from "@/hooks/use-profile";
@@ -27,53 +27,6 @@ const ROLE_LABEL: Record<MemberRole, string> = {
   admin: "Керуючий",
   member: "Учасник",
 };
-
-type MenuItemProps = {
-  title: string;
-  description: string;
-  icon: ComponentProps<typeof TabIcon>["name"];
-  // Число в кружечку, наприклад нові заявки
-  badge?: number;
-  // Дія виконується на місці, без переходу на екран
-  loading?: boolean;
-  onPress: () => void;
-};
-
-function MenuItem({
-  title,
-  description,
-  icon,
-  badge,
-  loading,
-  onPress,
-}: MenuItemProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      disabled={loading}
-      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-    >
-      <View style={styles.itemIcon}>
-        <TabIcon name={icon} color={colors.accent} />
-      </View>
-      <View style={styles.itemText}>
-        <Text style={styles.itemTitle}>{title}</Text>
-        <Text style={styles.itemDescription}>{description}</Text>
-      </View>
-      {badge !== undefined && badge > 0 && (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      )}
-      {loading ? (
-        <ActivityIndicator color={colors.accent} />
-      ) : (
-        <Text style={styles.chevron}>›</Text>
-      )}
-    </Pressable>
-  );
-}
 
 // Яка версія JS-коду зараз працює: вбудована в APK чи завантажене оновлення
 function getVersionLabel(): string {
@@ -152,7 +105,7 @@ export default function MenuScreen() {
 
       <View style={styles.list}>
         {isOwner && (
-          <MenuItem
+          <ActionRow
             title="Постійні доходи й витрати"
             description="Зарплата, аванс, квартплата, кредит"
             icon={{ ios: "repeat", android: "repeat" }}
@@ -161,7 +114,7 @@ export default function MenuScreen() {
         )}
 
         {isAdmin && (
-          <MenuItem
+          <ActionRow
             title="Розділи й категорії"
             description="Авто, Продукти, Здоров’я…"
             icon={{ ios: "square.grid.2x2", android: "category" }}
@@ -170,7 +123,7 @@ export default function MenuScreen() {
         )}
 
         {isOwner && (
-          <MenuItem
+          <ActionRow
             title="Минулий місяць"
             description="Виправити постійні статті, залишок перерахується"
             icon={{ ios: "clock.arrow.circlepath", android: "history" }}
@@ -179,7 +132,7 @@ export default function MenuScreen() {
         )}
 
         {isAdmin && (
-          <MenuItem
+          <ActionRow
             title="Учасники й запрошення"
             description="Заявки, ролі, код для приєднання"
             icon={{ ios: "person.2.fill", android: "group" }}
@@ -188,7 +141,7 @@ export default function MenuScreen() {
           />
         )}
 
-        <MenuItem
+        <ActionRow
           title="Експорт даних"
           description={
             isOwner
@@ -202,7 +155,7 @@ export default function MenuScreen() {
           onPress={() => void handleExport()}
         />
 
-        <MenuItem
+        <ActionRow
           title="Інструкція"
           description="Як користуватися застосунком"
           icon={{ ios: "questionmark.circle", android: "help" }}
@@ -254,56 +207,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: "hidden",
   },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
   pressed: {
     opacity: 0.6,
-  },
-  itemIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceSecondary,
-    alignItems: "center",
-    justifyContent: "center",
   },
   itemText: {
     flex: 1,
     gap: 2,
   },
-  itemTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "600",
-  },
   itemDescription: {
     color: colors.textMuted,
     fontSize: 13,
-  },
-  badge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
-  },
-  badgeText: {
-    color: colors.text,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  chevron: {
-    color: colors.textMuted,
-    fontSize: 22,
   },
   version: {
     color: colors.textMuted,

@@ -173,13 +173,7 @@ export type CurrentMember = {
 };
 
 export type AvatarPreset =
-  | "cat"
-  | "dog"
-  | "bird"
-  | "fish"
-  | "rabbit"
-  | "squirrel"
-  | "turtle";
+  "cat" | "dog" | "bird" | "fish" | "rabbit" | "squirrel" | "turtle";
 
 export type SettingsItem = {
   id: string;
@@ -228,3 +222,71 @@ export type SettingsData = {
 };
 
 export type BudgetItemType = "income" | "fixed";
+
+// Рядок статистики: місяць, розділ, категорія чи стаття доходу
+export type StatRow = {
+  id: string;
+  label: string;
+  // Підпис під назвою: розділ категорії або "у т. ч. постійні …"
+  meta?: string;
+  amount: number;
+};
+
+export type StatisticsCategoryOption = {
+  id: string;
+  name: string;
+  isHidden: boolean;
+};
+
+export type StatisticsGroupOption = {
+  id: string;
+  name: string;
+  // Емодзі розділу; null — без іконки
+  icon: string | null;
+  isHidden: boolean;
+  categories: StatisticsCategoryOption[];
+};
+
+export type StatisticsItemOption = {
+  id: string;
+  title: string;
+};
+
+type StatisticsRange = {
+  // YYYY-MM-DD
+  from: string;
+  to: string;
+};
+
+export type ExpenseStatistics = {
+  query: StatisticsRange;
+  total: number;
+  count: number;
+  // null, якщо період коротший за місяць
+  averagePerMonth: number | null;
+  months: StatRow[];
+  groups: StatRow[];
+  categories: StatRow[];
+  groupOptions: StatisticsGroupOption[];
+  // Постійні витрати для фільтра
+  fixedOptions: StatisticsItemOption[];
+};
+
+export type IncomeStatistics = {
+  query: StatisticsRange;
+  total: number;
+  count: number;
+  averagePerMonth: number | null;
+  months: StatRow[];
+  items: StatRow[];
+  // Постійні доходи
+  options: StatisticsItemOption[];
+  // Разові доходи за назвою
+  monthOptions: StatisticsItemOption[];
+};
+
+// Відповідь GET /api/v1/statistics
+export type StatisticsResponse = {
+  expenses: ExpenseStatistics;
+  income: IncomeStatistics;
+};

@@ -1,0 +1,484 @@
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { BreakdownList, type BreakdownRow } from "@/components/breakdown-list";
+import { Chip } from "@/components/chip";
+import { ExpenseFilterSheet } from "@/components/expense-filter-sheet";
+import { IncomeFilterSheet } from "@/components/income-filter-sheet";
+import { MonthColumns } from "@/components/month-columns";
+import { PeriodPicker } from "@/components/period-picker";
+import { Section } from "@/components/section";
+import { ShareBar } from "@/components/share-bar";
+import { TabIcon } from "@/components/tab-icon";
+import { colors, radius } from "@/constants/theme";
+import { useStatistics } from "@/hooks/use-statistics";
+import { getErrorMessage } from "@/lib/errors";
+import { formatCurrency, formatDate } from "@/lib/format";
+import {
+  buildStatisticsPath,
+  describeExpenseFilter,
+  EMPTY_EXPENSE_FILTER,
+  getDefaultPeriodState,
+  getPeriod,
+  getStatColor,
+  isExpenseFilterEmpty,
+  OTHER_COLOR,
+  removeExpenseTag,
+  type ExpenseFilter,
+  type PeriodState,
+} from "@/lib/statistics";
+import type {
+  ExpenseStatistics,
+  IncomeStatistics,
+  StatisticsItemOption,
+} from "@/types/api";
+
+type Zone = "expenses" | "income";
+
+const FIXED_GROUP_ID = "fixed";
+
+// Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
+function buildExpenseRows(expenses: ExpenseStatistics): BreakdownRow[] {
+  const icons = new Map(
+    expenses.groupOptions.map((group) => [group.id, group.icon]),
+  );
+
+  const rows: BreakdownRow[] = expenses.groups.map((group, index) => {
+    const icon =
+      group.id === FIXED_GROUP_ID ? "🔁" : (icons.get(group.id) ?? null);
+
+    return {
+      id: group.id,
+      label: `${icon ? `${icon} ` : ""}${group.label}`,
+      amount: group.amount,
+      color: getStatColor(index),
+      children: expenses.categories.filter(
+        (category) => category.meta === group.label,
+      ),
+    };
+  });
+
+  const uncategorized = expenses.categories.filter(
+    (category) => !category.meta,
+  );
+  const uncategorizedTotal = uncategorized.reduce(
+    (sum, row) => sum + row.amount,
+    0,
+  );
+
+  if (uncategorizedTotal > 0) {
+    rows.push({
+      id: "uncategorized",
+      label: "Без категорії",
+      amount: uncategorizedTotal,
+      color: OTHER_COLOR,
+    });
+  }
+
+  return rows;
+}
+
+const buildIncomeRows = (income: IncomeStatistics): BreakdownRow[] =>
+  income.items.map((item, index) => ({
+    id: item.id,
+    label: item.label,
+    amount: item.amount,
+    color: getStatColor(index),
+  }));
+
+// Постійні й разові доходи можуть мати однакову назву, але різні id
+const uniqueOptions = (
+  options: StatisticsItemOption[],
+  exclude: StatisticsItemOption[],
+): StatisticsItemOption[] =>
+  options.filter((option) => !exclude.some((item) => item.id === option.id));
+
+export default function StatisticsScreen() {
+  const [zone, setZone] = useState<Zone>("expenses");
+  const [periodState, setPeriodState] = useState<PeriodState>(
+    getDefaultPeriodState,
+  );
+  const [expenseFilter, setExpenseFilter] =
+    useState<ExpenseFilter>(EMPTY_EXPENSE_FILTER);
+  const [incomeIds, setIncomeIds] = useState<string[]>([]);
+  const [openSheet, setOpenSheet] = useState<Zone | null>(null);
+
+  const path = buildStatisticsPath(
+    getPeriod(periodState),
+    expenseFilter,
+    incomeIds,
+  );
+  const { data, error, isPending, isFetching, isRefetching, refetch } =
+    useStatistics(path);
+
+  const isExpenses = zone === "expenses";
+  const stats = data ? (isExpenses ? data.expenses : data.income) : undefined;
+  const color = isExpenses ? colors.accent : colors.positive;
+
+  const incomeOptions = data
+    ? [
+        ...data.income.options,
+        ...uniqueOptions(data.income.monthOptions, data.income.options),
+      ]
+    : [];
+
+  const expenseTags = data
+    ? describeExpenseFilter(
+        expenseFilter,
+        data.expenses.groupOptions,
+        data.expenses.fixedOptions,
+      )
+    : [];
+  const incomeTags = incomeOptions.filter((option) =>
+    incomeIds.includes(option.id),
+  );
+  const filterCount = isExpenses ? expenseTags.length : incomeTags.length;
+  const hasNoFilters =
+    isExpenseFilterEmpty(expenseFilter) && incomeIds.length === 0;
+
+  const rows = data
+    ? isExpenses
+      ? buildExpenseRows(data.expenses)
+      : buildIncomeRows(data.income)
+    : [];
+
+  const balance = data ? data.income.total - data.expenses.total : 0;
+
+  return (
+    <>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.accent}
+          />
+        }
+      >
+        <View style={styles.segment}>
+          {(["expenses", "income"] as const).map((item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: zone === item }}
+              onPress={() => setZone(item)}
+              style={[
+                styles.segmentItem,
+                zone === item && styles.segmentActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.segmentText,
+                  zone === item && styles.segmentTextActive,
+                ]}
+              >
+                {item === "expenses" ? "💸 Витрати" : "💰 Доходи"}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <PeriodPicker value={periodState} onChange={setPeriodState} />
+
+        {isPending && <ActivityIndicator color={colors.accent} />}
+
+        {error && !data && (
+          <Text style={styles.error}>{getErrorMessage(error)}</Text>
+        )}
+
+        {stats && data && (
+          <View style={styles.summary}>
+            <View style={styles.summaryTop}>
+              <Text style={styles.summaryLabel}>
+                {isExpenses ? "Витрачено" : "Отримано"}
+                {filterCount > 0 ? " (з фільтром)" : ""}
+              </Text>
+              {isFetching && <ActivityIndicator size="small" color={color} />}
+            </View>
+            <Text style={[styles.total, { color }]}>
+              {formatCurrency(stats.total)}
+            </Text>
+            <Text style={styles.summaryMuted}>
+              {formatDate(stats.query.from)} – {formatDate(stats.query.to)} ·
+              записів: {stats.count}
+            </Text>
+            {stats.averagePerMonth !== null && (
+              <Text style={styles.summaryText}>
+                У середньому {formatCurrency(stats.averagePerMonth)} на місяць
+              </Text>
+            )}
+
+            {hasNoFilters && (
+              <View style={styles.balance}>
+                <View style={styles.balanceItem}>
+                  <Text style={styles.balanceLabel}>
+                    {isExpenses ? "Доходи" : "Витрати"}
+                  </Text>
+                  <Text style={styles.balanceValue}>
+                    {formatCurrency(
+                      isExpenses ? data.income.total : data.expenses.total,
+                    )}
+                  </Text>
+                </View>
+                <View style={styles.balanceItem}>
+                  <Text style={styles.balanceLabel}>
+                    {balance >= 0 ? "Залишок" : "Перевитрата"}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.balanceValue,
+                      {
+                        color: balance >= 0 ? colors.positive : colors.danger,
+                      },
+                    ]}
+                  >
+                    {formatCurrency(Math.abs(balance))}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        {data && (
+          <View style={styles.filterBar}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setOpenSheet(zone)}
+              style={({ pressed }) => [
+                styles.filterButton,
+                filterCount > 0 && styles.filterButtonActive,
+                pressed && styles.pressed,
+              ]}
+            >
+              <TabIcon
+                name={{ ios: "line.3.horizontal.decrease", android: "tune" }}
+                color={colors.text}
+                size={18}
+              />
+              <Text style={styles.filterButtonText}>
+                {isExpenses ? "Розділи й категорії" : "Статті доходів"}
+                {filterCount > 0 ? ` · ${filterCount}` : ""}
+              </Text>
+            </Pressable>
+
+            {isExpenses &&
+              expenseTags.map((tag) => (
+                <Chip
+                  key={tag.key}
+                  label={`${tag.label}  ✕`}
+                  selected
+                  onPress={() =>
+                    setExpenseFilter((current) =>
+                      removeExpenseTag(current, tag.key),
+                    )
+                  }
+                />
+              ))}
+
+            {!isExpenses &&
+              incomeTags.map((option) => (
+                <Chip
+                  key={option.id}
+                  label={`${option.title}  ✕`}
+                  selected
+                  onPress={() =>
+                    setIncomeIds((ids) => ids.filter((id) => id !== option.id))
+                  }
+                />
+              ))}
+          </View>
+        )}
+
+        {stats && stats.count === 0 && (
+          <Text style={styles.empty}>
+            {isExpenses
+              ? "За цей період витрат немає."
+              : "За цей період доходів немає."}
+          </Text>
+        )}
+
+        {stats && stats.count > 0 && (
+          <Section
+            title={isExpenses ? "Куди пішли гроші" : "Звідки гроші"}
+            description={
+              isExpenses
+                ? "Натисніть на розділ, щоб побачити його категорії"
+                : undefined
+            }
+          >
+            <ShareBar segments={rows} />
+            <BreakdownList rows={rows} total={stats.total} />
+          </Section>
+        )}
+
+        {stats && stats.count > 0 && stats.months.length > 1 && (
+          <Section title="По місяцях">
+            <MonthColumns rows={stats.months} color={color} />
+          </Section>
+        )}
+      </ScrollView>
+
+      {openSheet === "expenses" && data && (
+        <ExpenseFilterSheet
+          value={expenseFilter}
+          groups={data.expenses.groupOptions}
+          fixedOptions={data.expenses.fixedOptions}
+          onClose={() => setOpenSheet(null)}
+          onApply={(filter) => {
+            setExpenseFilter(filter);
+            setOpenSheet(null);
+          }}
+        />
+      )}
+
+      {openSheet === "income" && data && (
+        <IncomeFilterSheet
+          value={incomeIds}
+          fixedOptions={data.income.options}
+          entryOptions={uniqueOptions(
+            data.income.monthOptions,
+            data.income.options,
+          )}
+          onClose={() => setOpenSheet(null)}
+          onApply={(ids) => {
+            setIncomeIds(ids);
+            setOpenSheet(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    padding: 20,
+    gap: 16,
+  },
+  segment: {
+    flexDirection: "row",
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    padding: 4,
+    gap: 4,
+  },
+  segmentItem: {
+    flex: 1,
+    alignItems: "center",
+    borderRadius: radius.md - 4,
+    paddingVertical: 10,
+  },
+  segmentActive: {
+    backgroundColor: colors.surfaceSecondary,
+  },
+  segmentText: {
+    color: colors.textSecondary,
+    fontSize: 15,
+  },
+  segmentTextActive: {
+    color: colors.text,
+    fontWeight: "600",
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+  summary: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    padding: 20,
+    gap: 4,
+  },
+  summaryTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  summaryLabel: {
+    color: colors.textSecondary,
+    fontSize: 14,
+  },
+  total: {
+    fontSize: 34,
+    fontWeight: "700",
+  },
+  summaryText: {
+    color: colors.text,
+    fontSize: 15,
+  },
+  summaryMuted: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  balance: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  balanceItem: {
+    flex: 1,
+    gap: 2,
+  },
+  balanceLabel: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  balanceValue: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: "600",
+  },
+  filterBar: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  filterButtonActive: {
+    borderColor: colors.accent,
+  },
+  filterButtonText: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: 15,
+    textAlign: "center",
+    paddingVertical: 24,
+  },
+});

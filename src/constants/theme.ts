@@ -7,6 +7,10 @@ export const colors = {
   textSecondary: "#a3acd0",
   textMuted: "#747ea6",
   accent: "#9a7bff",
+  // Доходи й позитивні суми, --color-positive на сайті
+  positive: "#2ee6a8",
+  // Другий акцент, --color-accent-secondary на сайті
+  info: "#22d3ee",
   border: "#2f3566",
   danger: "#f87171",
 } as const;

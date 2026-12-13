@@ -11,6 +11,8 @@ type DateFieldProps = {
   // YYYY-MM-DD
   value: string;
   onChange: (value: string) => void;
+  // Підпис ліворуч, за замовчуванням "Дата"
+  label?: string;
   // Межі вибору, YYYY-MM-DD
   minimumDate?: string;
   maximumDate?: string;
@@ -21,6 +23,7 @@ type DateFieldProps = {
 export function DateField({
   value,
   onChange,
+  label = "Дата",
   minimumDate,
   maximumDate,
   error,
@@ -56,11 +59,11 @@ export function DateField({
     <View style={styles.field}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Дата: ${formatDayLabel(value)}. Змінити`}
+        accessibilityLabel={`${label}: ${formatDayLabel(value)}. Змінити`}
         onPress={handlePress}
         style={[styles.button, error && styles.buttonError]}
       >
-        <Text style={styles.label}>Дата</Text>
+        <Text style={styles.label}>{label}</Text>
         <Text style={styles.value}>{formatDayLabel(value)}</Text>
       </Pressable>
 

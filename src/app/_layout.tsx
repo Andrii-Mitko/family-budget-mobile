@@ -93,6 +93,10 @@ export default function RootLayout() {
             options={{ ...screenOptions, title: "Постійні доходи й витрати" }}
           />
           <Stack.Screen
+            name="statistics"
+            options={{ ...screenOptions, title: "Статистика" }}
+          />
+          <Stack.Screen
             name="categories"
             options={{ ...screenOptions, title: "Розділи й категорії" }}
           />
