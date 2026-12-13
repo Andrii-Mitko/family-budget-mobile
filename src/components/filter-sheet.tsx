@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 
 type FilterSheetProps = {
   title: string;
@@ -30,6 +31,8 @@ export function FilterSheet({
   onApply,
   children,
 }: FilterSheetProps) {
+  const { t } = useI18n();
+
   return (
     <Modal
       visible
@@ -42,7 +45,7 @@ export function FilterSheet({
           <Text style={styles.title}>{title}</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Закрити"
+            accessibilityLabel={t.common.close}
             onPress={onClose}
             hitSlop={12}
           >
@@ -55,7 +58,7 @@ export function FilterSheet({
         <View style={styles.footer}>
           <View style={styles.footerButton}>
             <Button
-              title="Скинути"
+              title={t.filters.reset}
               variant="secondary"
               onPress={onReset}
               disabled={selectedCount === 0}
@@ -65,8 +68,8 @@ export function FilterSheet({
             <Button
               title={
                 selectedCount > 0
-                  ? `Показати (${selectedCount})`
-                  : "Показати все"
+                  ? t.filters.show(selectedCount)
+                  : t.filters.showAll
               }
               onPress={onApply}
             />

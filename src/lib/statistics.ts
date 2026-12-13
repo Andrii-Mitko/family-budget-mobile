@@ -1,3 +1,4 @@
+import { getMessages } from "@/i18n";
 import { getCurrentMonth, shiftMonth } from "@/lib/format";
 import type { StatisticsGroupOption, StatisticsItemOption } from "@/types/api";
 
@@ -10,47 +11,16 @@ export type StatisticsPeriod = {
 };
 
 export type PeriodLength = {
-  id: string;
-  label: string;
+  id: "month" | "quarter" | "halfYear" | "year";
   // Скільки календарних місяців, включно з останнім
   months: number;
 };
 
 export const PERIOD_LENGTHS: PeriodLength[] = [
-  { id: "1", label: "Місяць", months: 1 },
-  { id: "3", label: "3 міс.", months: 3 },
-  { id: "6", label: "Пів року", months: 6 },
-  { id: "12", label: "Рік", months: 12 },
-];
-
-const MONTHS = [
-  "січень",
-  "лютий",
-  "березень",
-  "квітень",
-  "травень",
-  "червень",
-  "липень",
-  "серпень",
-  "вересень",
-  "жовтень",
-  "листопад",
-  "грудень",
-];
-
-const MONTHS_SHORT = [
-  "січ",
-  "лют",
-  "бер",
-  "кві",
-  "тра",
-  "чер",
-  "лип",
-  "сер",
-  "вер",
-  "жов",
-  "лис",
-  "гру",
+  { id: "month", months: 1 },
+  { id: "quarter", months: 3 },
+  { id: "halfYear", months: 6 },
+  { id: "year", months: 12 },
 ];
 
 const capitalize = (text: string): string =>
@@ -85,8 +55,9 @@ export const isCurrentOrFuture = (month: string): boolean =>
 
 // "Грудень 2026", "Жовтень – грудень 2026", "Листопад 2025 – жовтень 2026"
 export function formatMonthsLabel(endMonth: string, months: number): string {
+  const { months: names } = getMessages().statistics;
   const [endYear, endIndex] = splitMonth(endMonth);
-  const end = `${MONTHS[endIndex - 1]} ${endYear}`;
+  const end = `${names[endIndex - 1]} ${endYear}`;
 
   if (months === 1) {
     return capitalize(end);
@@ -97,8 +68,8 @@ export function formatMonthsLabel(endMonth: string, months: number): string {
   );
   const start =
     startYear === endYear
-      ? MONTHS[startIndex - 1]
-      : `${MONTHS[startIndex - 1]} ${startYear}`;
+      ? names[startIndex - 1]
+      : `${names[startIndex - 1]} ${startYear}`;
 
   return capitalize(`${start} – ${end}`);
 }
@@ -106,7 +77,7 @@ export function formatMonthsLabel(endMonth: string, months: number): string {
 // Підпис рядка місяця: "Груд." або "Груд. 2025", якщо період охоплює кілька років
 export function formatMonthShort(month: string, withYear: boolean): string {
   const [year, monthIndex] = splitMonth(month);
-  const name = capitalize(MONTHS_SHORT[monthIndex - 1]);
+  const name = capitalize(getMessages().statistics.monthsShort[monthIndex - 1]);
 
   return withYear ? `${name} ${year}` : name;
 }
@@ -268,7 +239,7 @@ export function describeExpenseFilter(
   }
 
   if (filter.includeFixed) {
-    tags.push({ key: "fixedAll", label: "🔁 Постійні витрати" });
+    tags.push({ key: "fixedAll", label: getMessages().filters.fixedExpenses });
   }
 
   for (const option of fixedOptions) {

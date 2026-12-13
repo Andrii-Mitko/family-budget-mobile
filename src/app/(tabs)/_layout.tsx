@@ -1,9 +1,12 @@
 import { Tabs } from "expo-router";
 import { TabIcon } from "@/components/tab-icon";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 
 // Нижня навігація, як BottomNav у вебі
 export default function TabsLayout() {
+  const { t } = useI18n();
+
   return (
     <Tabs
       screenOptions={{
@@ -22,18 +25,21 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Головна",
+          title: t.tabs.home,
           headerShown: false,
           tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "house.fill", android: "home" }} color={color} />
+            <TabIcon
+              name={{ ios: "house.fill", android: "home" }}
+              color={color}
+            />
           ),
         }}
       />
       <Tabs.Screen
         name="expenses"
         options={{
-          title: "Витрати",
-          headerTitle: "Додати витрати",
+          title: t.tabs.expenses,
+          headerTitle: t.tabs.expensesHeader,
           tabBarIcon: ({ color }) => (
             <TabIcon
               name={{ ios: "plus.circle.fill", android: "add_circle" }}
@@ -45,8 +51,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="income"
         options={{
-          title: "Доходи",
-          headerTitle: "Додати доходи",
+          title: t.tabs.income,
+          headerTitle: t.tabs.incomeHeader,
           tabBarIcon: ({ color }) => (
             <TabIcon
               name={{ ios: "banknote.fill", android: "payments" }}
@@ -58,8 +64,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="month"
         options={{
-          title: "Місяць",
-          headerTitle: "Витрати за місяць",
+          title: t.tabs.month,
+          headerTitle: t.tabs.monthHeader,
           tabBarIcon: ({ color }) => (
             <TabIcon
               name={{ ios: "calendar", android: "calendar_month" }}
@@ -71,7 +77,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="menu"
         options={{
-          title: "Меню",
+          title: t.tabs.menu,
           tabBarIcon: ({ color }) => (
             <TabIcon
               name={{ ios: "line.3.horizontal", android: "menu" }}

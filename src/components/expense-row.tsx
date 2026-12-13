@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { formatCurrency } from "@/lib/format";
 import type { ExpenseListItem } from "@/types/api";
 
@@ -11,10 +12,12 @@ type ExpenseRowProps = {
 };
 
 export function ExpenseRow({ expense, onDelete, onPress }: ExpenseRowProps) {
+  const { t } = useI18n();
+
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
-      accessibilityHint={onPress ? "Відкриває редагування" : undefined}
+      accessibilityHint={onPress ? t.common.opensEditor : undefined}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -30,7 +33,7 @@ export function ExpenseRow({ expense, onDelete, onPress }: ExpenseRowProps) {
       {onDelete && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Видалити витрату ${expense.categoryName}`}
+          accessibilityLabel={t.expenses.deleteLabel(expense.categoryName)}
           onPress={onDelete}
           hitSlop={12}
           style={styles.delete}

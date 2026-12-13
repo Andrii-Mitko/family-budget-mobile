@@ -10,6 +10,7 @@ import { Section } from "@/components/section";
 import { colors } from "@/constants/theme";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useSettings } from "@/hooks/use-settings";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
 import type { SettingsItem } from "@/types/api";
@@ -19,6 +20,8 @@ const sum = (items: SettingsItem[]): number =>
 
 // Постійні доходи й витрати; доступно лише власнику, як на сайті
 export default function BudgetScreen() {
+  const { t } = useI18n();
+
   const { data, error, isPending, isRefetching, refetch } = useSettings();
 
   const openItem = useOpenBudgetItem();
@@ -42,8 +45,8 @@ export default function BudgetScreen() {
       {data && (
         <>
           <Section
-            title="Постійні доходи"
-            description={`Разом: ${formatCurrency(sum(data.income))}. Наприклад: зарплата, аванс.`}
+            title={t.budget.income}
+            description={t.budget.incomeHint(formatCurrency(sum(data.income)))}
           >
             {data.income.map((item) => (
               <ItemRow
@@ -58,13 +61,13 @@ export default function BudgetScreen() {
               accessibilityRole="button"
               onPress={() => openItem("add", "income")}
             >
-              + Додати дохід
+              {t.budget.addIncome}
             </Text>
           </Section>
 
           <Section
-            title="Постійні витрати"
-            description={`Разом: ${formatCurrency(sum(data.fixed))}. Наприклад: квартплата, кредит.`}
+            title={t.budget.fixed}
+            description={t.budget.fixedHint(formatCurrency(sum(data.fixed)))}
           >
             {data.fixed.map((item) => (
               <ItemRow
@@ -79,7 +82,7 @@ export default function BudgetScreen() {
               accessibilityRole="button"
               onPress={() => openItem("add", "fixed")}
             >
-              + Додати витрату
+              {t.budget.addFixed}
             </Text>
           </Section>
         </>

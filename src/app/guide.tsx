@@ -1,14 +1,16 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Section } from "@/components/section";
 import { colors } from "@/constants/theme";
-import { GUIDE_LEAD, GUIDE_SECTIONS } from "@/constants/guide";
+import { useI18n } from "@/i18n";
 
 export default function GuideScreen() {
+  const { t } = useI18n();
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Text style={styles.lead}>{GUIDE_LEAD}</Text>
+      <Text style={styles.lead}>{t.guide.lead}</Text>
 
-      {GUIDE_SECTIONS.map((section) => (
+      {t.guide.sections.map((section) => (
         <Section
           key={section.title}
           title={section.title}

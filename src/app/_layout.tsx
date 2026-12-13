@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { colors } from "@/constants/theme";
+import { I18nProvider, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 
@@ -37,7 +38,19 @@ const editorOptions = {
   headerShadowVisible: false,
 } as const;
 
+// Мова потрібна вже в заголовках екранів, тому провайдери стоять вище навігатора
 export default function RootLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider>
+        <RootNavigator />
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}
+
+function RootNavigator() {
+  const { t } = useI18n();
   const { data: session, isPending } = authClient.useSession();
   const isSignedIn = Boolean(session);
 
@@ -53,7 +66,7 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -66,47 +79,47 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="edit-expense"
-            options={{ ...editorOptions, title: "Редагувати витрату" }}
+            options={{ ...editorOptions, title: t.screens.editExpense }}
           />
           <Stack.Screen
             name="edit-income"
-            options={{ ...editorOptions, title: "Редагувати дохід" }}
+            options={{ ...editorOptions, title: t.screens.editIncome }}
           />
           <Stack.Screen
             name="requests"
-            options={{ ...editorOptions, title: "Заявки на приєднання" }}
+            options={{ ...editorOptions, title: t.screens.requests }}
           />
           <Stack.Screen
             name="delete-account"
-            options={{ ...editorOptions, title: "Видалення" }}
+            options={{ ...editorOptions, title: t.screens.deleteAccount }}
           />
           <Stack.Screen
             name="profile"
-            options={{ ...screenOptions, title: "Профіль" }}
+            options={{ ...screenOptions, title: t.screens.profile }}
           />
           <Stack.Screen
             name="settings"
-            options={{ ...screenOptions, title: "Учасники й запрошення" }}
+            options={{ ...screenOptions, title: t.screens.settings }}
           />
           <Stack.Screen
             name="budget"
-            options={{ ...screenOptions, title: "Постійні доходи й витрати" }}
+            options={{ ...screenOptions, title: t.screens.budget }}
           />
           <Stack.Screen
             name="statistics"
-            options={{ ...screenOptions, title: "Статистика" }}
+            options={{ ...screenOptions, title: t.screens.statistics }}
           />
           <Stack.Screen
             name="categories"
-            options={{ ...screenOptions, title: "Розділи й категорії" }}
+            options={{ ...screenOptions, title: t.screens.categories }}
           />
           <Stack.Screen
             name="previous-month"
-            options={{ ...screenOptions, title: "Минулий місяць" }}
+            options={{ ...screenOptions, title: t.screens.previousMonth }}
           />
           <Stack.Screen
             name="guide"
-            options={{ ...screenOptions, title: "Інструкція" }}
+            options={{ ...screenOptions, title: t.screens.guide }}
           />
           <Stack.Screen name="budget-item" options={editorOptions} />
           <Stack.Screen name="group-form" options={editorOptions} />
@@ -117,6 +130,6 @@ export default function RootLayout() {
           <Stack.Screen name="register" />
         </Stack.Protected>
       </Stack>
-    </QueryClientProvider>
+    </>
   );
 }

@@ -1,7 +1,8 @@
 import { File, UploadType } from "expo-file-system";
 import { ApiRequestError, isErrorBody } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-import { API_URL, LANGUAGE } from "@/lib/config";
+import { getLanguage } from "@/i18n";
+import { API_URL } from "@/lib/config";
 
 type UploadParams = {
   // Шлях після /api/v1, наприклад "/profile/avatar"
@@ -37,7 +38,7 @@ export async function uploadFile<T>({
     mimeType,
     headers: {
       Accept: "application/json",
-      "Accept-Language": LANGUAGE,
+      "Accept-Language": getLanguage(),
       ...(cookie ? { cookie } : {}),
     },
   });

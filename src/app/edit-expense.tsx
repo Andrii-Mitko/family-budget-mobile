@@ -19,6 +19,7 @@ import {
   useTodayExpenses,
   useUpdateExpense,
 } from "@/hooks/use-expenses";
+import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
@@ -35,6 +36,8 @@ type Params = {
 };
 
 export default function EditExpenseScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const params = useLocalSearchParams<Params>();
 
@@ -62,7 +65,7 @@ export default function EditExpenseScreen() {
     const amount = parseAmount(amountInput);
 
     if (!amount) {
-      setFormError("Вкажіть суму більшу за нуль");
+      setFormError(t.common.amountRequired);
       return;
     }
 
@@ -87,10 +90,10 @@ export default function EditExpenseScreen() {
   };
 
   const handleDelete = () => {
-    Alert.alert("Видалити витрату?", "Цю дію не можна скасувати.", [
-      { text: "Скасувати", style: "cancel" },
+    Alert.alert(t.expenses.deleteTitle, t.common.cannotUndo, [
+      { text: t.common.cancel, style: "cancel" },
       {
-        text: "Видалити",
+        text: t.common.delete,
         style: "destructive",
         onPress: () =>
           deleteExpense.mutate(params.id, {
@@ -116,7 +119,7 @@ export default function EditExpenseScreen() {
           value={amountInput}
           onChangeText={setAmountInput}
           keyboardType="decimal-pad"
-          accessibilityLabel="Сума, гривень"
+          accessibilityLabel={t.common.amountLabel}
         />
 
         <DateField
@@ -128,7 +131,7 @@ export default function EditExpenseScreen() {
         />
 
         <TextField
-          placeholder="Коментар (необов’язково)"
+          placeholder={t.common.commentPlaceholder}
           value={comment}
           onChangeText={setComment}
           maxLength={200}
@@ -136,8 +139,7 @@ export default function EditExpenseScreen() {
 
         {isHiddenCategory && (
           <Text style={styles.note}>
-            Зараз: {params.categoryName} (категорію приховано). Залиште як є
-            або оберіть іншу.
+            {t.expenses.hiddenCategory(params.categoryName)}
           </Text>
         )}
 
@@ -153,13 +155,13 @@ export default function EditExpenseScreen() {
 
         <View style={styles.actions}>
           <Button
-            title="Зберегти"
+            title={t.common.save}
             onPress={handleSave}
             loading={updateExpense.isPending}
           />
           {params.canDelete === "1" && (
             <Button
-              title="Видалити"
+              title={t.common.delete}
               variant="secondary"
               onPress={handleDelete}
               loading={deleteExpense.isPending}

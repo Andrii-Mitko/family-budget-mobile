@@ -1,5 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { getLanguage, getMessages } from "@/i18n";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { API_URL, REQUEST_TIMEOUT_MS } from "@/lib/config";
@@ -18,7 +19,10 @@ export async function exportCsv(): Promise<void> {
     response = await fetch(`${API_URL}/api/export`, {
       signal: controller.signal,
       credentials: "omit",
-      headers: cookie ? { cookie } : {},
+      // Мова заголовків CSV: сайт бере її з cookie locale, як для браузера
+      headers: {
+        cookie: [cookie, `locale=${getLanguage()}`].filter(Boolean).join("; "),
+      },
     });
   } finally {
     clearTimeout(timeout);
@@ -43,6 +47,6 @@ export async function exportCsv(): Promise<void> {
   await Sharing.shareAsync(file.uri, {
     mimeType: "text/csv",
     UTI: "public.comma-separated-values-text",
-    dialogTitle: "Експорт даних",
+    dialogTitle: getMessages().exportDialog,
   });
 }

@@ -17,6 +17,7 @@ import {
   useRemoveCategory,
   useRenameCategory,
 } from "@/hooks/use-categories";
+import { useI18n } from "@/i18n";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -31,6 +32,8 @@ type Params = {
 };
 
 export default function CategoryFormScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const navigation = useNavigation();
   const params = useLocalSearchParams<Params>();
@@ -46,8 +49,10 @@ export default function CategoryFormScreen() {
   const [formError, setFormError] = useState<string | null>(null);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: isEdit ? "Категорія" : "Нова категорія" });
-  }, [navigation, isEdit]);
+    navigation.setOptions({
+      title: isEdit ? t.categoryForm.title : t.categoryForm.newTitle,
+    });
+  }, [navigation, isEdit, t]);
 
   const onError = (error: Error) => {
     if (error instanceof ApiRequestError && error.code === "validation") {
@@ -64,7 +69,7 @@ export default function CategoryFormScreen() {
     setFormError(null);
 
     if (!trimmed) {
-      setFieldErrors({ name: ["Вкажіть назву"] });
+      setFieldErrors({ name: [t.common.nameRequired] });
       return;
     }
 
@@ -87,14 +92,12 @@ export default function CategoryFormScreen() {
     }
 
     Alert.alert(
-      isUsed ? "Приховати категорію?" : "Видалити категорію?",
-      isUsed
-        ? "За категорією є витрати, тому вона лише сховається з вибору. Історія й статистика збережуться."
-        : "Категорію буде видалено.",
+      isUsed ? t.categoryForm.hideTitle : t.categoryForm.deleteTitle,
+      isUsed ? t.categoryForm.hideMessage : t.categoryForm.deleteMessage,
       [
-        { text: "Скасувати", style: "cancel" },
+        { text: t.common.cancel, style: "cancel" },
         {
-          text: isUsed ? "Приховати" : "Видалити",
+          text: isUsed ? t.common.hide : t.common.delete,
           style: "destructive",
           onPress: () =>
             removeCategory.mutate(id, {
@@ -116,10 +119,12 @@ export default function CategoryFormScreen() {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.label}>Розділ: {params.groupName}</Text>
+        <Text style={styles.label}>
+          {t.categoryForm.group(params.groupName)}
+        </Text>
 
         <TextField
-          placeholder="Назва, наприклад: Пальне"
+          placeholder={t.categoryForm.namePlaceholder}
           value={name}
           onChangeText={setName}
           maxLength={50}
@@ -131,13 +136,15 @@ export default function CategoryFormScreen() {
 
         <View style={styles.actions}>
           <Button
-            title="Зберегти"
+            title={t.common.save}
             onPress={handleSave}
             loading={addCategory.isPending || renameCategory.isPending}
           />
           {isEdit && (
             <Button
-              title={isUsed ? "Приховати категорію" : "Видалити категорію"}
+              title={
+                isUsed ? t.categoryForm.hideButton : t.categoryForm.deleteButton
+              }
               variant="secondary"
               onPress={handleRemove}
               loading={removeCategory.isPending}

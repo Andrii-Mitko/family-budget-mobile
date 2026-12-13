@@ -20,18 +20,15 @@ import {
   useSetMemberRole,
   useSettings,
 } from "@/hooks/use-settings";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { formatInviteCode } from "@/lib/format";
-import type { MemberRole, SettingsMember } from "@/types/api";
-
-const ROLE_LABEL: Record<MemberRole, string> = {
-  owner: "Власник",
-  admin: "Керуючий",
-  member: "Учасник",
-};
+import type { SettingsMember } from "@/types/api";
 
 // Учасники й запрошення: заявки, ролі, код; для власника й керуючих
 export default function SettingsScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const { data: me } = useMe();
   const { data, error, isPending, isRefetching, refetch } = useSettings();
@@ -46,35 +43,28 @@ export default function SettingsScreen() {
 
   const shareCode = (code: string) =>
     void Share.share({
-      message: `Код для приєднання до нашої сім’ї в Family Budget: ${formatInviteCode(code)}`,
+      message: t.settings.shareMessage(formatInviteCode(code)),
     });
 
   const confirmRegenerate = () =>
-    Alert.alert(
-      "Згенерувати новий код?",
-      "Старий код одразу перестане діяти. Ті, хто ще не приєднався, мають отримати новий.",
-      [
-        { text: "Скасувати", style: "cancel" },
-        {
-          text: "Згенерувати",
-          onPress: () =>
-            regenerateCode.mutate(undefined, {
-              onError: (mutationError) =>
-                Alert.alert("Не вдалося", getErrorMessage(mutationError)),
-            }),
-        },
-      ],
-    );
+    Alert.alert(t.settings.regenerateTitle, t.settings.regenerateMessage, [
+      { text: t.common.cancel, style: "cancel" },
+      {
+        text: t.settings.regenerate,
+        onPress: () =>
+          regenerateCode.mutate(undefined, {
+            onError: (mutationError) =>
+              Alert.alert(t.common.failed, getErrorMessage(mutationError)),
+          }),
+      },
+    ]);
 
   const toggleRole = (member: SettingsMember) =>
     setMemberRole.mutate(
       { id: member.id, role: member.role === "admin" ? "member" : "admin" },
       {
         onError: (mutationError) =>
-          Alert.alert(
-            "Не вдалося змінити роль",
-            getErrorMessage(mutationError),
-          ),
+          Alert.alert(t.settings.roleFailed, getErrorMessage(mutationError)),
       },
     );
 
@@ -105,14 +95,14 @@ export default function SettingsScreen() {
           style={({ pressed }) => [styles.requests, pressed && styles.pressed]}
         >
           <Text style={styles.requestsText}>
-            Нові заявки на приєднання: {pendingCount}
+            {t.settings.newRequests(pendingCount)}
           </Text>
-          <Text style={styles.requestsLink}>Переглянути ›</Text>
+          <Text style={styles.requestsLink}>{t.settings.view}</Text>
         </Pressable>
       )}
 
       {activeMembers && activeMembers.length > 0 && (
-        <Section title="Учасники">
+        <Section title={t.settings.members}>
           {activeMembers.map((member) => {
             const canToggle = isOwner && member.role !== "owner";
             const isBusy =
@@ -124,7 +114,7 @@ export default function SettingsScreen() {
                 <View style={styles.memberInfo}>
                   <Text style={styles.memberName}>{member.displayName}</Text>
                   <Text style={styles.memberRole}>
-                    {ROLE_LABEL[member.role]}
+                    {t.common.roles[member.role]}
                   </Text>
                 </View>
                 {canToggle && (
@@ -139,8 +129,8 @@ export default function SettingsScreen() {
                   >
                     <Text style={styles.roleButtonText}>
                       {member.role === "admin"
-                        ? "Забрати права"
-                        : "Зробити керуючим"}
+                        ? t.settings.revokeAdmin
+                        : t.settings.makeAdmin}
                     </Text>
                   </Pressable>
                 )}
@@ -151,15 +141,12 @@ export default function SettingsScreen() {
       )}
 
       {data?.inviteCode && (
-        <Section
-          title="Запрошення в сім’ю"
-          description="Передайте код людині, яка має приєднатися. Після реєстрації заявку потрібно підтвердити."
-        >
+        <Section title={t.settings.invite} description={t.settings.inviteHint}>
           <Text style={styles.code} selectable>
             {formatInviteCode(data.inviteCode)}
           </Text>
           <Button
-            title="Поділитися кодом"
+            title={t.settings.share}
             onPress={() => shareCode(data.inviteCode ?? "")}
           />
           {isOwner && (
@@ -169,8 +156,8 @@ export default function SettingsScreen() {
               onPress={confirmRegenerate}
             >
               {regenerateCode.isPending
-                ? "Генеруємо…"
-                : "Згенерувати новий код"}
+                ? t.settings.generating
+                : t.settings.regenerateButton}
             </Text>
           )}
         </Section>

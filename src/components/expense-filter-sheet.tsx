@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CheckRow } from "@/components/check-row";
 import { FilterSheet } from "@/components/filter-sheet";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import {
   describeExpenseFilter,
   EMPTY_EXPENSE_FILTER,
@@ -34,6 +35,8 @@ export function ExpenseFilterSheet({
   onApply,
   onClose,
 }: ExpenseFilterSheetProps) {
+  const { t } = useI18n();
+
   const [draft, setDraft] = useState(value);
   // Одразу розгортаємо розділи, де обрано лише частину категорій
   const [expanded, setExpanded] = useState<string[]>(() => [
@@ -52,7 +55,9 @@ export function ExpenseFilterSheet({
     count > 0 ? (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={expanded.includes(key) ? "Згорнути" : "Розгорнути"}
+        accessibilityLabel={
+          expanded.includes(key) ? t.common.collapse : t.common.expand
+        }
         onPress={() => toggleExpanded(key)}
         hitSlop={8}
         style={styles.expand}
@@ -72,16 +77,13 @@ export function ExpenseFilterSheet({
 
   return (
     <FilterSheet
-      title="Що рахувати"
+      title={t.filters.expenseTitle}
       selectedCount={selectedCount}
       onClose={onClose}
       onReset={() => setDraft(EMPTY_EXPENSE_FILTER)}
       onApply={() => onApply(draft)}
     >
-      <Text style={styles.hint}>
-        Позначте розділ цілком або натисніть ▾, щоб обрати окремі категорії.
-        Нічого не обрано — рахуються всі витрати.
-      </Text>
+      <Text style={styles.hint}>{t.filters.expenseHint}</Text>
 
       {groups.map((group) => {
         const state = getGroupState(draft, group);
@@ -97,7 +99,7 @@ export function ExpenseFilterSheet({
               muted={group.isHidden}
               hint={
                 state === "some"
-                  ? `${selected} з ${group.categories.length}`
+                  ? t.filters.selectedOf(selected, group.categories.length)
                   : undefined
               }
               onToggle={() =>
@@ -133,11 +135,14 @@ export function ExpenseFilterSheet({
       {fixedOptions.length > 0 && (
         <View style={styles.group}>
           <CheckRow
-            label="🔁 Постійні витрати"
+            label={t.filters.fixedExpenses}
             state={fixedState}
             hint={
               fixedState === "some"
-                ? `${draft.fixedIds.length} з ${fixedOptions.length}`
+                ? t.filters.selectedOf(
+                    draft.fixedIds.length,
+                    fixedOptions.length,
+                  )
                 : undefined
             }
             onToggle={() =>

@@ -13,18 +13,21 @@ import { Button } from "@/components/button";
 import { colors, radius } from "@/constants/theme";
 import { useRestoreCategory, useRestoreGroup } from "@/hooks/use-categories";
 import { useSettings } from "@/hooks/use-settings";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import type { SettingsCategory, SettingsGroup } from "@/types/api";
 
 // Розділи й категорії сім'ї; змінюють власник і керуючі
 export default function CategoriesScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const { data, error, isPending, isRefetching, refetch } = useSettings();
   const restoreGroup = useRestoreGroup();
   const restoreCategory = useRestoreCategory();
 
   const onRestoreError = (restoreError: Error) =>
-    Alert.alert("Не вдалося повернути", getErrorMessage(restoreError));
+    Alert.alert(t.categories.restoreFailed, getErrorMessage(restoreError));
 
   const openGroup = (group?: SettingsGroup) =>
     router.push({
@@ -73,17 +76,14 @@ export default function CategoriesScreen() {
 
       {data && (
         <>
-          <Button title="Новий розділ" onPress={() => openGroup()} />
+          <Button title={t.categories.newGroup} onPress={() => openGroup()} />
 
-          <Text style={styles.hint}>
-            Натисніть на розділ чи категорію, щоб змінити. Те, за чим уже є
-            витрати, можна лише приховати: історія й статистика збережуться.
-          </Text>
+          <Text style={styles.hint}>{t.categories.hint}</Text>
         </>
       )}
 
       {data && data.groups.length === 0 && (
-        <Text style={styles.empty}>Розділів ще немає.</Text>
+        <Text style={styles.empty}>{t.categories.empty}</Text>
       )}
 
       {data?.groups.map((group) => (
@@ -116,7 +116,7 @@ export default function CategoriesScreen() {
                   restoreGroup.mutate(group.id, { onError: onRestoreError })
                 }
               >
-                Повернути
+                {t.common.restore}
               </Text>
             ) : (
               <Text style={styles.chevron}>›</Text>
@@ -154,7 +154,7 @@ export default function CategoriesScreen() {
                     })
                   }
                 >
-                  Повернути
+                  {t.common.restore}
                 </Text>
               ) : (
                 <Text style={styles.chevron}>›</Text>
@@ -168,7 +168,7 @@ export default function CategoriesScreen() {
               accessibilityRole="button"
               onPress={() => openCategory(group)}
             >
-              + Додати категорію
+              {t.categories.addCategory}
             </Text>
           )}
         </View>

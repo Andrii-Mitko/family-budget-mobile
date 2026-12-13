@@ -1,17 +1,18 @@
 import type { AvatarPreset } from "@/types/api";
 
-// Ті самі готові аватари й кольори, що на сайті (lib/avatar-presets.ts)
+// Ті самі готові аватари й кольори, що на сайті (lib/avatar-presets.ts).
+// Назви для читачів екрана — у словниках i18n (profile.avatars)
 export const AVATAR_PRESETS: Record<
   AvatarPreset,
-  { emoji: string; color: string; label: string }
+  { emoji: string; color: string }
 > = {
-  cat: { emoji: "🐱", color: "#f59e0b", label: "Кіт" },
-  dog: { emoji: "🐶", color: "#3b82f6", label: "Пес" },
-  bird: { emoji: "🐦", color: "#10b981", label: "Пташка" },
-  fish: { emoji: "🐟", color: "#06b6d4", label: "Рибка" },
-  rabbit: { emoji: "🐰", color: "#ec4899", label: "Кролик" },
-  squirrel: { emoji: "🐿️", color: "#f97316", label: "Білка" },
-  turtle: { emoji: "🐢", color: "#84cc16", label: "Черепаха" },
+  cat: { emoji: "🐱", color: "#f59e0b" },
+  dog: { emoji: "🐶", color: "#3b82f6" },
+  bird: { emoji: "🐦", color: "#10b981" },
+  fish: { emoji: "🐟", color: "#06b6d4" },
+  rabbit: { emoji: "🐰", color: "#ec4899" },
+  squirrel: { emoji: "🐿️", color: "#f97316" },
+  turtle: { emoji: "🐢", color: "#84cc16" },
 };
 
 export const AVATAR_PRESET_KEYS = Object.keys(AVATAR_PRESETS) as AvatarPreset[];

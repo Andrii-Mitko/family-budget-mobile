@@ -20,33 +20,30 @@ import { useMe } from "@/hooks/use-profile";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
 import { exportCsv } from "@/lib/export";
-import type { MemberRole } from "@/types/api";
-
-const ROLE_LABEL: Record<MemberRole, string> = {
-  owner: "Власник",
-  admin: "Керуючий",
-  member: "Учасник",
-};
+import { getIntlLocale, getMessages, useI18n } from "@/i18n";
 
 // Яка версія JS-коду зараз працює: вбудована в APK чи завантажене оновлення
 function getVersionLabel(): string {
+  const { menu } = getMessages();
   const runtime = Updates.runtimeVersion?.slice(0, 8) ?? "dev";
 
   if (Updates.isEmbeddedLaunch || !Updates.createdAt) {
-    return `Версія ${runtime} · вбудована`;
+    return menu.version(runtime);
   }
 
-  const date = Updates.createdAt.toLocaleString("uk-UA", {
+  const date = Updates.createdAt.toLocaleString(getIntlLocale(), {
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
   });
 
-  return `Версія ${runtime} · оновлення від ${date}`;
+  return menu.versionUpdated(runtime, date);
 }
 
 export default function MenuScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
@@ -67,7 +64,7 @@ export default function MenuScreen() {
     try {
       await exportCsv();
     } catch (error) {
-      Alert.alert("Не вдалося експортувати дані", getErrorMessage(error));
+      Alert.alert(t.menu.exportFailed, getErrorMessage(error));
     } finally {
       setIsExporting(false);
     }
@@ -98,7 +95,7 @@ export default function MenuScreen() {
         <View style={styles.itemText}>
           <Text style={styles.name}>{me.displayName}</Text>
           <Text style={styles.itemDescription}>
-            {ROLE_LABEL[me.role]} · {session?.user.email}
+            {t.common.roles[me.role]} · {session?.user.email}
           </Text>
         </View>
       </Pressable>
@@ -106,8 +103,8 @@ export default function MenuScreen() {
       <View style={styles.list}>
         {isOwner && (
           <ActionRow
-            title="Постійні доходи й витрати"
-            description="Зарплата, аванс, квартплата, кредит"
+            title={t.menu.budget}
+            description={t.menu.budgetHint}
             icon={{ ios: "repeat", android: "repeat" }}
             onPress={open("/budget")}
           />
@@ -115,8 +112,8 @@ export default function MenuScreen() {
 
         {isAdmin && (
           <ActionRow
-            title="Розділи й категорії"
-            description="Авто, Продукти, Здоров’я…"
+            title={t.menu.categories}
+            description={t.menu.categoriesHint}
             icon={{ ios: "square.grid.2x2", android: "category" }}
             onPress={open("/categories")}
           />
@@ -124,8 +121,8 @@ export default function MenuScreen() {
 
         {isOwner && (
           <ActionRow
-            title="Минулий місяць"
-            description="Виправити постійні статті, залишок перерахується"
+            title={t.menu.previousMonth}
+            description={t.menu.previousMonthHint}
             icon={{ ios: "clock.arrow.circlepath", android: "history" }}
             onPress={open("/previous-month")}
           />
@@ -133,8 +130,8 @@ export default function MenuScreen() {
 
         {isAdmin && (
           <ActionRow
-            title="Учасники й запрошення"
-            description="Заявки, ролі, код для приєднання"
+            title={t.menu.members}
+            description={t.menu.membersHint}
             icon={{ ios: "person.2.fill", android: "group" }}
             badge={home?.pendingCount}
             onPress={open("/settings")}
@@ -142,13 +139,13 @@ export default function MenuScreen() {
         )}
 
         <ActionRow
-          title="Експорт даних"
+          title={t.menu.export}
           description={
             isOwner
-              ? "Усі дані сім’ї у файл CSV для Excel"
+              ? t.menu.exportOwner
               : isAdmin
-                ? "Усі витрати сім’ї у файл CSV для Excel"
-                : "Ваші витрати у файл CSV для Excel"
+                ? t.menu.exportAdmin
+                : t.menu.exportMember
           }
           icon={{ ios: "square.and.arrow.down", android: "download" }}
           loading={isExporting}
@@ -156,14 +153,18 @@ export default function MenuScreen() {
         />
 
         <ActionRow
-          title="Інструкція"
-          description="Як користуватися застосунком"
+          title={t.menu.guide}
+          description={t.menu.guideHint}
           icon={{ ios: "questionmark.circle", android: "help" }}
           onPress={open("/guide")}
         />
       </View>
 
-      <Button title="Вийти" variant="secondary" onPress={handleLogout} />
+      <Button
+        title={t.menu.logout}
+        variant="secondary"
+        onPress={handleLogout}
+      />
 
       <Text style={styles.version}>{getVersionLabel()}</Text>
     </ScrollView>

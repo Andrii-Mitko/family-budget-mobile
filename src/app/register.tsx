@@ -12,9 +12,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
+import { LanguageSwitch } from "@/components/language-switch";
 import { TextField } from "@/components/text-field";
 import { colors, radius } from "@/constants/theme";
 import { useRegister } from "@/hooks/use-register";
+import { useI18n } from "@/i18n";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { WEB_LINKS } from "@/lib/config";
 import { getErrorMessage } from "@/lib/errors";
@@ -24,6 +26,8 @@ type Mode = "create" | "join";
 const MIN_PASSWORD_LENGTH = 8;
 
 export default function RegisterScreen() {
+  const { t } = useI18n();
+
   const register = useRegister();
 
   const [mode, setMode] = useState<Mode>("create");
@@ -40,23 +44,23 @@ export default function RegisterScreen() {
     const errors: FieldErrors = {};
 
     if (mode === "create" && familyName.trim().length < 2) {
-      errors.familyName = ["Вкажіть прізвище сім’ї"];
+      errors.familyName = [t.register.familyNameRequired];
     }
 
     if (mode === "join" && !inviteCode.trim()) {
-      errors.inviteCode = ["Вкажіть код сім’ї"];
+      errors.inviteCode = [t.register.inviteCodeRequired];
     }
 
     if (!displayName.trim()) {
-      errors.displayName = ["Вкажіть ім’я"];
+      errors.displayName = [t.register.displayNameRequired];
     }
 
     if (!email.trim()) {
-      errors.email = ["Вкажіть пошту"];
+      errors.email = [t.register.emailRequired];
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      errors.password = [`Мінімум ${MIN_PASSWORD_LENGTH} символів`];
+      errors.password = [t.register.passwordTooShort(MIN_PASSWORD_LENGTH)];
     }
 
     return errors;
@@ -115,13 +119,13 @@ export default function RegisterScreen() {
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.title}>Реєстрація</Text>
+          <Text style={styles.title}>{t.register.title}</Text>
 
           <View style={styles.switcher} accessibilityRole="radiogroup">
             {(
               [
-                ["create", "Створити сім’ю"],
-                ["join", "Приєднатися"],
+                ["create", t.register.create],
+                ["join", t.register.join],
               ] as const
             ).map(([value, label]) => (
               <Pressable
@@ -147,15 +151,13 @@ export default function RegisterScreen() {
           </View>
 
           <Text style={styles.hint}>
-            {mode === "create"
-              ? "Ви станете власником сім’ї й зможете запросити інших за кодом."
-              : "Введіть код від власника сім’ї. Після реєстрації заявку має підтвердити керуючий."}
+            {mode === "create" ? t.register.createHint : t.register.joinHint}
           </Text>
 
           <View style={styles.form}>
             {mode === "create" ? (
               <TextField
-                placeholder="Прізвище сім’ї, наприклад: Мітьки"
+                placeholder={t.register.familyName}
                 value={familyName}
                 onChangeText={setFamilyName}
                 error={fieldError("familyName")}
@@ -163,7 +165,7 @@ export default function RegisterScreen() {
               />
             ) : (
               <TextField
-                placeholder="Код сім’ї, 8 символів"
+                placeholder={t.register.inviteCode}
                 value={inviteCode}
                 onChangeText={setInviteCode}
                 error={fieldError("inviteCode")}
@@ -174,7 +176,7 @@ export default function RegisterScreen() {
             )}
 
             <TextField
-              placeholder="Ваше ім’я"
+              placeholder={t.register.displayName}
               value={displayName}
               onChangeText={setDisplayName}
               error={fieldError("displayName")}
@@ -183,7 +185,7 @@ export default function RegisterScreen() {
               maxLength={50}
             />
             <TextField
-              placeholder="Пошта"
+              placeholder={t.register.email}
               value={email}
               onChangeText={setEmail}
               error={fieldError("email")}
@@ -193,7 +195,7 @@ export default function RegisterScreen() {
               textContentType="emailAddress"
             />
             <TextField
-              placeholder="Пароль, мінімум 8 символів"
+              placeholder={t.register.password}
               value={password}
               onChangeText={setPassword}
               error={fieldError("password")}
@@ -206,35 +208,39 @@ export default function RegisterScreen() {
             {formError && <Text style={styles.error}>{formError}</Text>}
 
             <Button
-              title="Зареєструватися"
+              title={t.register.submit}
               onPress={handleSubmit}
               loading={register.isPending}
             />
 
             <Text style={styles.consent}>
-              Створюючи акаунт, ви погоджуєтесь з{" "}
+              {t.register.agreeStart}
               <Text
                 style={styles.link}
                 onPress={() => void Linking.openURL(WEB_LINKS.terms)}
               >
-                Умовами використання
-              </Text>{" "}
-              та{" "}
+                {t.register.terms}
+              </Text>
+              {t.register.and}
               <Text
                 style={styles.link}
                 onPress={() => void Linking.openURL(WEB_LINKS.privacy)}
               >
-                Політикою конфіденційності
+                {t.register.privacy}
               </Text>
               .
             </Text>
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Вже є акаунт? </Text>
+            <Text style={styles.footerText}>{t.register.haveAccount}</Text>
             <Link href="/login" replace style={styles.footerLink}>
-              Увійти
+              {t.register.login}
             </Link>
+          </View>
+
+          <View style={styles.language}>
+            <LanguageSwitch />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -319,5 +325,9 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontSize: 15,
     fontWeight: "600",
+  },
+  language: {
+    alignItems: "center",
+    marginTop: 16,
   },
 });

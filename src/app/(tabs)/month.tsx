@@ -16,13 +16,11 @@ import { useMonthExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, getCurrentMonth, shiftMonth } from "@/lib/format";
-
-const READ_ONLY_TEXT = {
-  closed: "Місяць закрито — лише перегляд",
-  ownerOnly: "Попередній місяць може змінювати лише глава сім’ї",
-} as const;
+import { useI18n } from "@/i18n";
 
 export default function MonthScreen() {
+  const { t } = useI18n();
+
   const currentMonth = getCurrentMonth();
   const [month, setMonth] = useState(currentMonth);
   const { data, error, isPending, isFetching, isRefetching, refetch } =
@@ -47,7 +45,7 @@ export default function MonthScreen() {
       <View style={styles.switcher}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Попередній місяць"
+          accessibilityLabel={t.month.previous}
           onPress={() => setMonth((value) => shiftMonth(value, -1))}
           hitSlop={12}
           style={styles.arrow}
@@ -67,7 +65,7 @@ export default function MonthScreen() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Наступний місяць"
+          accessibilityLabel={t.month.next}
           accessibilityState={{ disabled: isCurrent }}
           disabled={isCurrent}
           onPress={() => setMonth((value) => shiftMonth(value, 1))}
@@ -85,7 +83,7 @@ export default function MonthScreen() {
 
       {error && (
         <Text style={styles.error}>
-          {getErrorMessage(error)}. Потягніть екран вниз, щоб повторити.
+          {t.common.pullToRetry(getErrorMessage(error))}
         </Text>
       )}
 
@@ -95,15 +93,17 @@ export default function MonthScreen() {
             <Text style={styles.summaryTotal}>
               {formatCurrency(data.monthTotal)}
             </Text>
-            <Text style={styles.summaryCount}>Записів: {data.count}</Text>
+            <Text style={styles.summaryCount}>
+              {t.common.records(data.count)}
+            </Text>
           </View>
 
           {data.readOnly && (
-            <Text style={styles.notice}>{READ_ONLY_TEXT[data.readOnly]}</Text>
+            <Text style={styles.notice}>{t.month[data.readOnly]}</Text>
           )}
 
           {data.days.length === 0 ? (
-            <Text style={styles.empty}>Цього місяця витрат ще немає</Text>
+            <Text style={styles.empty}>{t.month.empty}</Text>
           ) : (
             data.days.map((day) => (
               <View key={day.date} style={styles.day}>

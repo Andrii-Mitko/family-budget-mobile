@@ -28,6 +28,7 @@ import {
   shiftMonth,
 } from "@/lib/format";
 import type { IncomeEntryRow } from "@/types/api";
+import { useI18n } from "@/i18n";
 
 const MAX_SUGGESTIONS = 6;
 
@@ -62,6 +63,8 @@ function groupByDay(entries: IncomeEntryRow[]): IncomeDay[] {
 }
 
 export default function IncomeScreen() {
+  const { t } = useI18n();
+
   const { data, error, isPending, isRefetching, refetch } = useIncome();
   const addIncome = useAddIncome();
   const deleteIncome = useDeleteIncome();
@@ -87,12 +90,12 @@ export default function IncomeScreen() {
     const amount = parseAmount(amountInput);
 
     if (!title.trim()) {
-      setFormError("Вкажіть назву доходу");
+      setFormError(t.income.titleRequired);
       return;
     }
 
     if (!amount) {
-      setFormError("Вкажіть суму більшу за нуль");
+      setFormError(t.common.amountRequired);
       return;
     }
 
@@ -110,7 +113,7 @@ export default function IncomeScreen() {
         onSuccess: () => {
           // Список показує лише поточний місяць, тож дохід за минулий у ньому не з'явиться
           if (!date.startsWith(getCurrentMonth())) {
-            setNotice(`Додано на ${formatDayLabel(date)} (минулий місяць).`);
+            setNotice(t.income.addedForPrevious(formatDayLabel(date)));
           }
 
           setTitle("");
@@ -126,18 +129,18 @@ export default function IncomeScreen() {
 
   const confirmDelete = (entry: IncomeEntryRow) => {
     Alert.alert(
-      "Видалити дохід?",
-      `${entry.title}: ${formatCurrency(entry.amount)}. Цю дію не можна скасувати.`,
+      t.income.deleteTitle,
+      t.income.deleteMessage(entry.title, formatCurrency(entry.amount)),
       [
-        { text: "Скасувати", style: "cancel" },
+        { text: t.common.cancel, style: "cancel" },
         {
-          text: "Видалити",
+          text: t.common.delete,
           style: "destructive",
           onPress: () =>
             deleteIncome.mutate(entry.id, {
               onError: (mutationError) =>
                 Alert.alert(
-                  "Не вдалося видалити",
+                  t.common.deleteFailed,
                   getErrorMessage(mutationError),
                 ),
             }),
@@ -167,7 +170,7 @@ export default function IncomeScreen() {
 
         {error && (
           <Text style={styles.error}>
-            {getErrorMessage(error)}. Потягніть екран вниз, щоб повторити.
+            {t.common.pullToRetry(getErrorMessage(error))}
           </Text>
         )}
 
@@ -181,11 +184,11 @@ export default function IncomeScreen() {
                 value={amountInput}
                 onChangeText={setAmountInput}
                 keyboardType="decimal-pad"
-                accessibilityLabel="Сума, гривень"
+                accessibilityLabel={t.common.amountLabel}
               />
               <TextInput
                 style={styles.input}
-                placeholder="Назва, наприклад: зарплата"
+                placeholder={t.income.titlePlaceholder}
                 placeholderTextColor={colors.textMuted}
                 value={title}
                 onChangeText={setTitle}
@@ -209,7 +212,7 @@ export default function IncomeScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="Коментар (необов’язково)"
+                placeholder={t.common.commentPlaceholder}
                 placeholderTextColor={colors.textMuted}
                 value={comment}
                 onChangeText={setComment}
@@ -227,20 +230,20 @@ export default function IncomeScreen() {
             {notice && <Text style={styles.notice}>{notice}</Text>}
 
             <Button
-              title="Додати дохід"
+              title={t.income.submit}
               onPress={handleAdd}
               loading={addIncome.isPending}
             />
 
             <View style={styles.summary}>
-              <Text style={styles.summaryTitle}>Цей місяць</Text>
+              <Text style={styles.summaryTitle}>{t.income.thisMonth}</Text>
               <Text style={styles.summaryText}>
-                Записів: {data.count} · Разом: {formatCurrency(data.total)}
+                {t.income.summary(data.count, formatCurrency(data.total))}
               </Text>
             </View>
 
             {data.entries.length === 0 ? (
-              <Text style={styles.empty}>Цього місяця доходів ще немає</Text>
+              <Text style={styles.empty}>{t.income.empty}</Text>
             ) : (
               groupByDay(data.entries).map((day) => (
                 <View key={day.date} style={styles.day}>

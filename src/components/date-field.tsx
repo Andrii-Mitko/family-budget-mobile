@@ -5,13 +5,14 @@ import DateTimePicker, {
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, radius } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { formatDayLabel, fromIsoDate, toIsoDate } from "@/lib/format";
 
 type DateFieldProps = {
   // YYYY-MM-DD
   value: string;
   onChange: (value: string) => void;
-  // Підпис ліворуч, за замовчуванням "Дата"
+  // Підпис ліворуч, за замовчуванням "Дата" поточною мовою
   label?: string;
   // Межі вибору, YYYY-MM-DD
   minimumDate?: string;
@@ -23,11 +24,14 @@ type DateFieldProps = {
 export function DateField({
   value,
   onChange,
-  label = "Дата",
+  label,
   minimumDate,
   maximumDate,
   error,
 }: DateFieldProps) {
+  const { t } = useI18n();
+  const fieldLabel = label ?? t.common.date;
+
   const [isIosPickerOpen, setIsIosPickerOpen] = useState(false);
 
   const limits = {
@@ -59,11 +63,11 @@ export function DateField({
     <View style={styles.field}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${formatDayLabel(value)}. Змінити`}
+        accessibilityLabel={`${fieldLabel}: ${formatDayLabel(value)}. ${t.common.change}`}
         onPress={handlePress}
         style={[styles.button, error && styles.buttonError]}
       >
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label}>{fieldLabel}</Text>
         <Text style={styles.value}>{formatDayLabel(value)}</Text>
       </Pressable>
 

@@ -1,5 +1,6 @@
 import { authClient } from "@/lib/auth-client";
-import { API_URL, LANGUAGE, REQUEST_TIMEOUT_MS } from "@/lib/config";
+import { getLanguage } from "@/i18n";
+import { API_URL, REQUEST_TIMEOUT_MS } from "@/lib/config";
 import type { ApiErrorBody } from "@/types/api";
 
 export type FieldErrors = Record<string, string[] | undefined>;
@@ -41,7 +42,7 @@ export async function apiFetch<T>(
       credentials: "omit",
       headers: {
         Accept: "application/json",
-        "Accept-Language": LANGUAGE,
+        "Accept-Language": getLanguage(),
         ...(cookie ? { cookie } : {}),
         ...init?.headers,
       },

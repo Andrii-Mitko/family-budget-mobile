@@ -19,8 +19,11 @@ import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { useI18n } from "@/i18n";
 
 export default function HomeScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { data, error, isPending, isRefetching, refetch } = useHome();
@@ -52,7 +55,7 @@ export default function HomeScreen() {
             size={44}
           />
           <Text style={styles.greeting}>
-            Привіт, {me?.displayName ?? session?.user.name} 👋
+            {t.home.greeting(me?.displayName ?? session?.user.name ?? "")}
           </Text>
         </View>
 
@@ -62,35 +65,30 @@ export default function HomeScreen() {
 
         {isPendingMember && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Очікуємо підтвердження</Text>
-            <Text style={styles.cardText}>
-              Адміністратор сім’ї має підтвердити вашу заявку. Потягніть екран
-              вниз, щоб перевірити ще раз.
-            </Text>
+            <Text style={styles.cardTitle}>{t.home.pendingTitle}</Text>
+            <Text style={styles.cardText}>{t.home.pendingText}</Text>
           </View>
         )}
 
         {error && !isPendingMember && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Не вдалося завантажити дані</Text>
-            <Text style={styles.cardText}>
-              Перевірте підключення й потягніть екран вниз.
-            </Text>
+            <Text style={styles.cardTitle}>{t.home.loadFailedTitle}</Text>
+            <Text style={styles.cardText}>{t.home.loadFailedText}</Text>
           </View>
         )}
 
         {data && (
           <Pressable
             accessibilityRole="button"
-            accessibilityHint="Перемикає ліміт на сьогодні й залишок до кінця місяця"
+            accessibilityHint={t.home.switchHint}
             onPress={toggleView}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
             <View style={styles.cardTop}>
               <Text style={styles.label}>
                 {isLimitView
-                  ? "Ліміт на сьогодні"
-                  : `Залишилось до ${formatDate(data.overview.endDate)}`}
+                  ? t.home.dailyLimit
+                  : t.home.remainingUntil(formatDate(data.overview.endDate))}
               </Text>
               <View style={styles.switch}>
                 <TabIcon
@@ -112,8 +110,11 @@ export default function HomeScreen() {
             </Text>
             <Text style={styles.cardText}>
               {isLimitView
-                ? `Залишилось ${formatCurrency(data.overview.remaining)} до ${formatDate(data.overview.endDate)}`
-                : `Ліміт на сьогодні: ${formatCurrency(data.overview.dailyLimit)}`}
+                ? t.home.remainingText(
+                    formatCurrency(data.overview.remaining),
+                    formatDate(data.overview.endDate),
+                  )
+                : t.home.limitText(formatCurrency(data.overview.dailyLimit))}
             </Text>
           </Pressable>
         )}
@@ -129,31 +130,31 @@ export default function HomeScreen() {
             ]}
           >
             <Text style={styles.cardTitle}>
-              Нові заявки на приєднання: {data.pendingCount}
+              {t.home.newRequests(data.pendingCount)}
             </Text>
-            <Text style={styles.cardText}>Натисніть, щоб переглянути</Text>
+            <Text style={styles.cardText}>{t.home.tapToView}</Text>
           </Pressable>
         )}
 
         {data && (
           <View style={styles.actions}>
             <ActionRow
-              title="Додати витрату"
-              description="Сума, категорія — кілька секунд"
+              title={t.home.addExpense}
+              description={t.home.addExpenseHint}
               icon={{ ios: "cart.fill", android: "shopping_cart" }}
               tint={colors.accent}
               onPress={() => router.push("/expenses")}
             />
             <ActionRow
-              title="Додати дохід"
-              description="Підробіток, премія, подарунок"
+              title={t.home.addIncome}
+              description={t.home.addIncomeHint}
               icon={{ ios: "banknote.fill", android: "payments" }}
               tint={colors.positive}
               onPress={() => router.push("/income")}
             />
             <ActionRow
-              title="Статистика"
-              description="Куди йдуть гроші за місяць, пів року, рік"
+              title={t.home.statistics}
+              description={t.home.statisticsHint}
               icon={{ ios: "chart.bar.fill", android: "bar_chart" }}
               tint={colors.info}
               onPress={() => router.push("/statistics")}

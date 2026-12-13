@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Chip } from "@/components/chip";
 import { DateField } from "@/components/date-field";
 import { colors, radius } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { getCurrentMonth, shiftMonth } from "@/lib/format";
 import {
   formatMonthsLabel,
@@ -18,6 +19,8 @@ type PeriodPickerProps = {
 
 // Довжина періоду кнопками, стрілками — назад і вперед у часі, або свої дати
 export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
+  const { t } = useI18n();
+
   const selectMonths = (months: number) =>
     onChange({
       kind: "months",
@@ -53,13 +56,13 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
         {PERIOD_LENGTHS.map((item) => (
           <Chip
             key={item.id}
-            label={item.label}
+            label={t.statistics.periods[item.id]}
             selected={value.kind === "months" && value.months === item.months}
             onPress={() => selectMonths(item.months)}
           />
         ))}
         <Chip
-          label="Свої дати"
+          label={t.statistics.periods.custom}
           selected={value.kind === "custom"}
           onPress={selectCustom}
         />
@@ -69,7 +72,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
         <View style={styles.stepper}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Попередній період"
+            accessibilityLabel={t.statistics.previousPeriod}
             onPress={() => shift(-1)}
             style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
           >
@@ -80,7 +83,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Наступний період"
+            accessibilityLabel={t.statistics.nextPeriod}
             accessibilityState={{ disabled: !canGoForward }}
             disabled={!canGoForward}
             onPress={() => shift(1)}
@@ -98,13 +101,13 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
       {value.kind === "custom" && (
         <View style={styles.dates}>
           <DateField
-            label="Від"
+            label={t.statistics.from}
             value={value.from}
             maximumDate={value.to}
             onChange={(from) => onChange({ ...value, from })}
           />
           <DateField
-            label="До"
+            label={t.statistics.to}
             value={value.to}
             minimumDate={value.from}
             onChange={(to) => onChange({ ...value, to })}

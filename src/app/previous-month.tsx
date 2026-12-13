@@ -10,11 +10,14 @@ import { Section } from "@/components/section";
 import { colors } from "@/constants/theme";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useSettings } from "@/hooks/use-settings";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { formatMonth } from "@/lib/format";
 
 // Постійні статті минулого місяця; змінює лише власник, як на сайті
 export default function PreviousMonthScreen() {
+  const { t } = useI18n();
+
   const { data, error, isPending, isRefetching, refetch } = useSettings();
   const openItem = useOpenBudgetItem();
 
@@ -37,22 +40,18 @@ export default function PreviousMonthScreen() {
       {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
 
       {data && !previous && (
-        <Text style={styles.empty}>
-          Минулий місяць ще не закрито, тож виправляти поки нічого.
-        </Text>
+        <Text style={styles.empty}>{t.previousMonth.notClosed}</Text>
       )}
 
       {previous && (
         <>
           <Text style={styles.hint}>
-            Тут можна виправити постійні доходи й витрати за{" "}
-            {formatMonth(previous.startDate)}. Залишок, перенесений у поточний
-            місяць, перерахується сам.
+            {t.previousMonth.hint(formatMonth(previous.startDate))}
           </Text>
 
-          <Section title="Доходи">
+          <Section title={t.previousMonth.income}>
             {previous.income.length === 0 && (
-              <Text style={styles.emptyRow}>Немає</Text>
+              <Text style={styles.emptyRow}>{t.common.none}</Text>
             )}
             {previous.income.map((item) => (
               <ItemRow
@@ -64,9 +63,9 @@ export default function PreviousMonthScreen() {
             ))}
           </Section>
 
-          <Section title="Постійні витрати">
+          <Section title={t.previousMonth.fixed}>
             {previous.fixed.length === 0 && (
-              <Text style={styles.emptyRow}>Немає</Text>
+              <Text style={styles.emptyRow}>{t.common.none}</Text>
             )}
             {previous.fixed.map((item) => (
               <ItemRow

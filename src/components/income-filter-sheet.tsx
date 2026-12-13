@@ -3,6 +3,7 @@ import { StyleSheet, Text } from "react-native";
 import { CheckRow } from "@/components/check-row";
 import { FilterSheet } from "@/components/filter-sheet";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { toggleId } from "@/lib/statistics";
 import type { StatisticsItemOption } from "@/types/api";
 
@@ -23,6 +24,8 @@ export function IncomeFilterSheet({
   onApply,
   onClose,
 }: IncomeFilterSheetProps) {
+  const { t } = useI18n();
+
   const [draft, setDraft] = useState(value);
 
   const renderOptions = (options: StatisticsItemOption[]) =>
@@ -37,24 +40,24 @@ export function IncomeFilterSheet({
 
   return (
     <FilterSheet
-      title="Які доходи рахувати"
+      title={t.filters.incomeTitle}
       selectedCount={draft.length}
       onClose={onClose}
       onReset={() => setDraft([])}
       onApply={() => onApply(draft)}
     >
-      <Text style={styles.hint}>Нічого не обрано — рахуються всі доходи.</Text>
+      <Text style={styles.hint}>{t.filters.incomeHint}</Text>
 
       {fixedOptions.length > 0 && (
         <>
-          <Text style={styles.heading}>🔁 Постійні</Text>
+          <Text style={styles.heading}>{t.filters.fixedIncome}</Text>
           {renderOptions(fixedOptions)}
         </>
       )}
 
       {entryOptions.length > 0 && (
         <>
-          <Text style={styles.heading}>💰 Разові</Text>
+          <Text style={styles.heading}>{t.filters.oneTimeIncome}</Text>
           {renderOptions(entryOptions)}
         </>
       )}

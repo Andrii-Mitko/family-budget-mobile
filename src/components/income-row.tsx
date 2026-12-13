@@ -1,12 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { formatCurrency } from "@/lib/format";
 import type { IncomeEntryRow } from "@/types/api";
-
-const CARRYOVER_TITLE = {
-  surplus: "Залишок з минулого місяця",
-  deficit: "Перевитрата минулого місяця",
-} as const;
 
 type IncomeRowProps = {
   entry: IncomeEntryRow;
@@ -16,14 +12,18 @@ type IncomeRowProps = {
 };
 
 export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
+  const { t } = useI18n();
+
   // Перенос створює система, тому замість назви й автора — пояснення
-  const title = entry.carryover ? CARRYOVER_TITLE[entry.carryover] : entry.title;
-  const author = entry.carryover ? "Автоматично" : entry.authorName;
+  const title = entry.carryover
+    ? t.income.carryover[entry.carryover]
+    : entry.title;
+  const author = entry.carryover ? t.income.automatic : entry.authorName;
 
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
-      accessibilityHint={onPress ? "Відкриває редагування" : undefined}
+      accessibilityHint={onPress ? t.common.opensEditor : undefined}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -45,7 +45,7 @@ export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
       {onDelete && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Видалити дохід ${title}`}
+          accessibilityLabel={t.income.deleteLabel(title)}
           onPress={onDelete}
           hitSlop={12}
           style={styles.delete}

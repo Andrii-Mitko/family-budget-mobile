@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { ApiRequestError, isErrorBody } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-import { API_URL, LANGUAGE } from "@/lib/config";
+import { getLanguage } from "@/i18n";
+import { API_URL } from "@/lib/config";
 import type { RegisterBody, RegisterResponse } from "@/types/api";
 
 // Через authClient.$fetch, а не звичайний fetch: плагін Better Auth збереже
@@ -12,7 +13,7 @@ async function register(body: RegisterBody): Promise<RegisterResponse> {
     {
       method: "POST",
       body,
-      headers: { "Accept-Language": LANGUAGE },
+      headers: { "Accept-Language": getLanguage() },
     },
   );
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, radius } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { formatCurrency } from "@/lib/format";
 import { formatMonthShort } from "@/lib/statistics";
 import type { StatRow } from "@/types/api";
@@ -15,6 +16,8 @@ const CHART_HEIGHT = 120;
 
 // Стовпчики по місяцях; натисніть на стовпчик, щоб побачити точну суму
 export function MonthColumns({ rows, color }: MonthColumnsProps) {
+  const { t } = useI18n();
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const max = Math.max(...rows.map((row) => row.amount), 0);
   const average =
@@ -87,7 +90,7 @@ export function MonthColumns({ rows, color }: MonthColumnsProps) {
       </View>
 
       <Text style={styles.legend}>
-        Лінія — середнє за місяць: {formatCurrency(average)}
+        {t.statistics.averageLine(formatCurrency(average))}
       </Text>
     </View>
   );

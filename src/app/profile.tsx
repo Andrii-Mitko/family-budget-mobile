@@ -12,12 +12,9 @@ import {
 } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
+import { LanguageSwitch } from "@/components/language-switch";
 import { TextField } from "@/components/text-field";
-import {
-  AVATAR_PRESETS,
-  AVATAR_PRESET_KEYS,
-  parsePreset,
-} from "@/constants/avatars";
+import { AVATAR_PRESET_KEYS, parsePreset } from "@/constants/avatars";
 import { colors, radius } from "@/constants/theme";
 import {
   useMe,
@@ -26,6 +23,7 @@ import {
   useUpdateDisplayName,
   useUploadAvatar,
 } from "@/hooks/use-profile";
+import { useI18n } from "@/i18n";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
@@ -33,6 +31,8 @@ import { getErrorMessage } from "@/lib/errors";
 const NAME_MAX_LENGTH = 50;
 
 export default function ProfileScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { data: me, isPending } = useMe();
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
     const trimmed = name.trim();
 
     if (!trimmed) {
-      setNameError("Вкажіть ім’я");
+      setNameError(t.profile.nameRequired);
       return;
     }
 
@@ -91,7 +91,7 @@ export default function ProfileScreen() {
 
     uploadAvatar.mutate(
       { uri: asset.uri, mimeType: asset.mimeType ?? "image/jpeg" },
-      { onError: showError("Не вдалося завантажити фото") },
+      { onError: showError(t.profile.photoFailed) },
     );
   };
 
@@ -119,18 +119,18 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Аватар</Text>
+        <Text style={styles.cardTitle}>{t.profile.avatar}</Text>
         <View style={styles.presets}>
           {AVATAR_PRESET_KEYS.map((key) => (
             <Pressable
               key={key}
               accessibilityRole="radio"
-              accessibilityLabel={AVATAR_PRESETS[key].label}
+              accessibilityLabel={t.profile.avatars[key]}
               accessibilityState={{ selected: currentPreset === key }}
               disabled={isAvatarBusy}
               onPress={() =>
                 setPreset.mutate(key, {
-                  onError: showError("Не вдалося змінити аватар"),
+                  onError: showError(t.profile.avatarFailed),
                 })
               }
               style={[
@@ -143,7 +143,7 @@ export default function ProfileScreen() {
           ))}
         </View>
         <Button
-          title="Завантажити фото"
+          title={t.profile.uploadPhoto}
           variant="secondary"
           onPress={() => void handlePickPhoto()}
           loading={uploadAvatar.isPending}
@@ -155,17 +155,17 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             onPress={() =>
               removeAvatar.mutate(undefined, {
-                onError: showError("Не вдалося прибрати аватар"),
+                onError: showError(t.profile.removeAvatarFailed),
               })
             }
           >
-            Прибрати аватар
+            {t.profile.removeAvatar}
           </Text>
         )}
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Ім’я</Text>
+        <Text style={styles.cardTitle}>{t.profile.name}</Text>
         <TextField
           value={name}
           onChangeText={(value) => {
@@ -176,13 +176,19 @@ export default function ProfileScreen() {
           error={nameError ?? undefined}
           autoComplete="name"
         />
-        {nameSaved && <Text style={styles.success}>Ім’я збережено</Text>}
+        {nameSaved && <Text style={styles.success}>{t.profile.nameSaved}</Text>}
         <Button
-          title="Зберегти ім’я"
+          title={t.profile.saveName}
           onPress={handleSaveName}
           loading={updateName.isPending}
           disabled={name.trim() === me.displayName}
         />
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t.profile.language}</Text>
+        <Text style={styles.cardText}>{t.profile.languageHint}</Text>
+        <LanguageSwitch />
       </View>
 
       <Text
@@ -190,7 +196,7 @@ export default function ProfileScreen() {
         accessibilityRole="button"
         onPress={() => router.push("/delete-account")}
       >
-        {me.role === "owner" ? "Видалити сім’ю" : "Видалити акаунт"}
+        {me.role === "owner" ? t.profile.deleteFamily : t.profile.deleteAccount}
       </Text>
     </ScrollView>
   );
@@ -232,6 +238,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 17,
     fontWeight: "600",
+  },
+  cardText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
   },
   presets: {
     flexDirection: "row",

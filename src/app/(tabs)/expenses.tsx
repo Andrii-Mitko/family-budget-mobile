@@ -27,8 +27,11 @@ import {
   getTodayIso,
   shiftMonth,
 } from "@/lib/format";
+import { useI18n } from "@/i18n";
 
 export default function ExpensesScreen() {
+  const { t } = useI18n();
+
   const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
   const addExpense = useAddExpense();
   const confirmDelete = useConfirmDeleteExpense();
@@ -45,12 +48,12 @@ export default function ExpensesScreen() {
     const amount = parseAmount(amountInput);
 
     if (!amount) {
-      setFormError("Вкажіть суму більшу за нуль");
+      setFormError(t.common.amountRequired);
       return;
     }
 
     if (!categoryId) {
-      setFormError("Оберіть категорію");
+      setFormError(t.expenses.categoryRequired);
       return;
     }
 
@@ -63,9 +66,7 @@ export default function ExpensesScreen() {
         onSuccess: () => {
           // Витрата за інший день не з'явиться в "Сьогодні", тому підказуємо, де її шукати
           if (date !== getTodayIso()) {
-            setNotice(
-              `Додано на ${formatDayLabel(date)}. Її видно у вкладці «Місяць».`,
-            );
+            setNotice(t.expenses.addedFor(formatDayLabel(date)));
           }
 
           setAmountInput("");
@@ -100,7 +101,7 @@ export default function ExpensesScreen() {
 
         {error && (
           <Text style={styles.error}>
-            {getErrorMessage(error)}. Потягніть екран вниз, щоб повторити.
+            {t.common.pullToRetry(getErrorMessage(error))}
           </Text>
         )}
 
@@ -114,11 +115,11 @@ export default function ExpensesScreen() {
                 value={amountInput}
                 onChangeText={setAmountInput}
                 keyboardType="decimal-pad"
-                accessibilityLabel="Сума, гривень"
+                accessibilityLabel={t.common.amountLabel}
               />
               <TextInput
                 style={styles.input}
-                placeholder="Коментар (необов’язково)"
+                placeholder={t.common.commentPlaceholder}
                 placeholderTextColor={colors.textMuted}
                 value={comment}
                 onChangeText={setComment}
@@ -142,21 +143,21 @@ export default function ExpensesScreen() {
             {notice && <Text style={styles.notice}>{notice}</Text>}
 
             <Button
-              title="Додати витрату"
+              title={t.expenses.submit}
               onPress={handleAdd}
               loading={addExpense.isPending}
             />
 
             <View style={styles.today}>
               <View style={styles.todayHeader}>
-                <Text style={styles.todayTitle}>Сьогодні</Text>
+                <Text style={styles.todayTitle}>{t.expenses.today}</Text>
                 <Text style={styles.todayTotal}>
-                  Разом: {formatCurrency(data.dayTotal)}
+                  {t.common.total(formatCurrency(data.dayTotal))}
                 </Text>
               </View>
 
               {data.expenses.length === 0 ? (
-                <Text style={styles.empty}>Витрат ще немає</Text>
+                <Text style={styles.empty}>{t.expenses.empty}</Text>
               ) : (
                 data.expenses.map((expense) => (
                   <ExpenseRow

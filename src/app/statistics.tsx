@@ -19,6 +19,7 @@ import { ShareBar } from "@/components/share-bar";
 import { TabIcon } from "@/components/tab-icon";
 import { colors, radius } from "@/constants/theme";
 import { useStatistics } from "@/hooks/use-statistics";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, formatDate } from "@/lib/format";
 import {
@@ -45,7 +46,10 @@ type Zone = "expenses" | "income";
 const FIXED_GROUP_ID = "fixed";
 
 // Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
-function buildExpenseRows(expenses: ExpenseStatistics): BreakdownRow[] {
+function buildExpenseRows(
+  expenses: ExpenseStatistics,
+  uncategorizedLabel: string,
+): BreakdownRow[] {
   const icons = new Map(
     expenses.groupOptions.map((group) => [group.id, group.icon]),
   );
@@ -76,7 +80,7 @@ function buildExpenseRows(expenses: ExpenseStatistics): BreakdownRow[] {
   if (uncategorizedTotal > 0) {
     rows.push({
       id: "uncategorized",
-      label: "Без категорії",
+      label: uncategorizedLabel,
       amount: uncategorizedTotal,
       color: OTHER_COLOR,
     });
@@ -101,6 +105,8 @@ const uniqueOptions = (
   options.filter((option) => !exclude.some((item) => item.id === option.id));
 
 export default function StatisticsScreen() {
+  const { t } = useI18n();
+
   const [zone, setZone] = useState<Zone>("expenses");
   const [periodState, setPeriodState] = useState<PeriodState>(
     getDefaultPeriodState,
@@ -145,7 +151,7 @@ export default function StatisticsScreen() {
 
   const rows = data
     ? isExpenses
-      ? buildExpenseRows(data.expenses)
+      ? buildExpenseRows(data.expenses, t.statistics.uncategorized)
       : buildIncomeRows(data.income)
     : [];
 
@@ -182,7 +188,9 @@ export default function StatisticsScreen() {
                   zone === item && styles.segmentTextActive,
                 ]}
               >
-                {item === "expenses" ? "💸 Витрати" : "💰 Доходи"}
+                {item === "expenses"
+                  ? t.statistics.expenses
+                  : t.statistics.income}
               </Text>
             </Pressable>
           ))}
@@ -200,8 +208,8 @@ export default function StatisticsScreen() {
           <View style={styles.summary}>
             <View style={styles.summaryTop}>
               <Text style={styles.summaryLabel}>
-                {isExpenses ? "Витрачено" : "Отримано"}
-                {filterCount > 0 ? " (з фільтром)" : ""}
+                {isExpenses ? t.statistics.spent : t.statistics.received}
+                {filterCount > 0 ? t.statistics.filtered : ""}
               </Text>
               {isFetching && <ActivityIndicator size="small" color={color} />}
             </View>
@@ -209,12 +217,11 @@ export default function StatisticsScreen() {
               {formatCurrency(stats.total)}
             </Text>
             <Text style={styles.summaryMuted}>
-              {formatDate(stats.query.from)} – {formatDate(stats.query.to)} ·
-              записів: {stats.count}
+              {`${formatDate(stats.query.from)} – ${formatDate(stats.query.to)} · ${t.statistics.records(stats.count)}`}
             </Text>
             {stats.averagePerMonth !== null && (
               <Text style={styles.summaryText}>
-                У середньому {formatCurrency(stats.averagePerMonth)} на місяць
+                {t.statistics.average(formatCurrency(stats.averagePerMonth))}
               </Text>
             )}
 
@@ -222,7 +229,9 @@ export default function StatisticsScreen() {
               <View style={styles.balance}>
                 <View style={styles.balanceItem}>
                   <Text style={styles.balanceLabel}>
-                    {isExpenses ? "Доходи" : "Витрати"}
+                    {isExpenses
+                      ? t.statistics.incomeShort
+                      : t.statistics.expensesShort}
                   </Text>
                   <Text style={styles.balanceValue}>
                     {formatCurrency(
@@ -232,7 +241,9 @@ export default function StatisticsScreen() {
                 </View>
                 <View style={styles.balanceItem}>
                   <Text style={styles.balanceLabel}>
-                    {balance >= 0 ? "Залишок" : "Перевитрата"}
+                    {balance >= 0
+                      ? t.statistics.balance
+                      : t.statistics.overspend}
                   </Text>
                   <Text
                     style={[
@@ -267,7 +278,9 @@ export default function StatisticsScreen() {
                 size={18}
               />
               <Text style={styles.filterButtonText}>
-                {isExpenses ? "Розділи й категорії" : "Статті доходів"}
+                {isExpenses
+                  ? t.statistics.expenseFilter
+                  : t.statistics.incomeFilter}
                 {filterCount > 0 ? ` · ${filterCount}` : ""}
               </Text>
             </Pressable>
@@ -302,20 +315,18 @@ export default function StatisticsScreen() {
 
         {stats && stats.count === 0 && (
           <Text style={styles.empty}>
-            {isExpenses
-              ? "За цей період витрат немає."
-              : "За цей період доходів немає."}
+            {isExpenses ? t.statistics.emptyExpenses : t.statistics.emptyIncome}
           </Text>
         )}
 
         {stats && stats.count > 0 && (
           <Section
-            title={isExpenses ? "Куди пішли гроші" : "Звідки гроші"}
-            description={
+            title={
               isExpenses
-                ? "Натисніть на розділ, щоб побачити його категорії"
-                : undefined
+                ? t.statistics.whereMoneyWent
+                : t.statistics.whereMoneyCame
             }
+            description={isExpenses ? t.statistics.tapGroup : undefined}
           >
             <ShareBar segments={rows} />
             <BreakdownList rows={rows} total={stats.total} />
@@ -323,7 +334,7 @@ export default function StatisticsScreen() {
         )}
 
         {stats && stats.count > 0 && stats.months.length > 1 && (
-          <Section title="По місяцях">
+          <Section title={t.statistics.byMonth}>
             <MonthColumns rows={stats.months} color={color} />
           </Section>
         )}

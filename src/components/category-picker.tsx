@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, radius } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import type { PickerGroup } from "@/types/api";
 
 type CategoryPickerProps = {
@@ -14,14 +15,12 @@ export function CategoryPicker({
   selectedId,
   onSelect,
 }: CategoryPickerProps) {
+  const { t } = useI18n();
+
   const visibleGroups = groups.filter((group) => group.categories.length > 0);
 
   if (visibleGroups.length === 0) {
-    return (
-      <Text style={styles.empty}>
-        Категорій ще немає. Додайте їх у налаштуваннях на сайті.
-      </Text>
-    );
+    return <Text style={styles.empty}>{t.expenses.noCategories}</Text>;
   }
 
   return (

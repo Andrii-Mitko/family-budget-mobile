@@ -13,18 +13,13 @@ import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import { colors, radius } from "@/constants/theme";
 import { useDeleteAccount, useMe } from "@/hooks/use-profile";
+import { useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
 
-// Ті самі попередження, що в профілі на сайті
-const WARNING = {
-  owner:
-    "Ви власник, тому буде видалено всю сім’ю: усі витрати, доходи, історію та акаунти всіх учасників. Цю дію не можна скасувати.",
-  member:
-    "Ваш акаунт і профіль буде видалено назавжди. Ваші витрати залишаться в сім’ї без вашого імені.",
-} as const;
-
 export default function DeleteAccountScreen() {
+  const { t } = useI18n();
+
   const queryClient = useQueryClient();
   const { data: me } = useMe();
   const deleteAccount = useDeleteAccount();
@@ -33,7 +28,7 @@ export default function DeleteAccountScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const isOwner = me?.role === "owner";
-  const title = isOwner ? "Видалити сім’ю" : "Видалити акаунт";
+  const title = isOwner ? t.profile.deleteFamily : t.profile.deleteAccount;
 
   const submit = () =>
     deleteAccount.mutate(password, {
@@ -48,15 +43,15 @@ export default function DeleteAccountScreen() {
 
   const handleDelete = () => {
     if (!password) {
-      setError("Введіть пароль для підтвердження");
+      setError(t.deleteAccount.passwordRequired);
       return;
     }
 
     setError(null);
 
     // Друге підтвердження: дію не можна скасувати
-    Alert.alert(`${title}?`, "Цю дію не можна скасувати.", [
-      { text: "Скасувати", style: "cancel" },
+    Alert.alert(`${title}?`, t.common.cannotUndo, [
+      { text: t.common.cancel, style: "cancel" },
       { text: title, style: "destructive", onPress: submit },
     ]);
   };
@@ -73,18 +68,18 @@ export default function DeleteAccountScreen() {
       >
         <View style={styles.warning}>
           <Text style={styles.warningText}>
-            {isOwner ? WARNING.owner : WARNING.member}
+            {isOwner
+              ? t.deleteAccount.ownerWarning
+              : t.deleteAccount.memberWarning}
           </Text>
         </View>
 
         {isOwner && (
-          <Text style={styles.hint}>
-            Перед видаленням можна зберегти дані: «Профіль» → «Завантажити CSV».
-          </Text>
+          <Text style={styles.hint}>{t.deleteAccount.exportHint}</Text>
         )}
 
         <TextField
-          placeholder="Введіть пароль для підтвердження"
+          placeholder={t.deleteAccount.passwordPlaceholder}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -95,7 +90,7 @@ export default function DeleteAccountScreen() {
         />
 
         <Button
-          title={`${title} назавжди`}
+          title={t.deleteAccount.forever(title)}
           onPress={handleDelete}
           loading={deleteAccount.isPending}
         />

@@ -14,6 +14,7 @@ import { DateField } from "@/components/date-field";
 import { TextField } from "@/components/text-field";
 import { colors } from "@/constants/theme";
 import { useDeleteIncome, useUpdateIncome } from "@/hooks/use-income";
+import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
@@ -29,6 +30,8 @@ type Params = {
 };
 
 export default function EditIncomeScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const params = useLocalSearchParams<Params>();
   const updateIncome = useUpdateIncome(params.id);
@@ -46,11 +49,11 @@ export default function EditIncomeScreen() {
     const errors: FieldErrors = {};
 
     if (!title.trim()) {
-      errors.title = ["Вкажіть назву доходу"];
+      errors.title = [t.income.titleRequired];
     }
 
     if (!amount) {
-      errors.amount = ["Вкажіть суму більшу за нуль"];
+      errors.amount = [t.common.amountRequired];
     }
 
     setFieldErrors(errors);
@@ -89,10 +92,10 @@ export default function EditIncomeScreen() {
   };
 
   const handleDelete = () => {
-    Alert.alert("Видалити дохід?", "Цю дію не можна скасувати.", [
-      { text: "Скасувати", style: "cancel" },
+    Alert.alert(t.income.deleteTitle, t.common.cannotUndo, [
+      { text: t.common.cancel, style: "cancel" },
       {
-        text: "Видалити",
+        text: t.common.delete,
         style: "destructive",
         onPress: () =>
           deleteIncome.mutate(params.id, {
@@ -118,12 +121,12 @@ export default function EditIncomeScreen() {
           value={amountInput}
           onChangeText={setAmountInput}
           keyboardType="decimal-pad"
-          accessibilityLabel="Сума, гривень"
+          accessibilityLabel={t.common.amountLabel}
           error={fieldErrors.amount?.[0]}
         />
 
         <TextField
-          placeholder="Назва"
+          placeholder={t.income.titleShort}
           value={title}
           onChangeText={setTitle}
           maxLength={100}
@@ -139,7 +142,7 @@ export default function EditIncomeScreen() {
         />
 
         <TextField
-          placeholder="Коментар (необов’язково)"
+          placeholder={t.common.commentPlaceholder}
           value={comment}
           onChangeText={setComment}
           maxLength={200}
@@ -150,13 +153,13 @@ export default function EditIncomeScreen() {
 
         <View style={styles.actions}>
           <Button
-            title="Зберегти"
+            title={t.common.save}
             onPress={handleSave}
             loading={updateIncome.isPending}
           />
           {params.canDelete === "1" && (
             <Button
-              title="Видалити"
+              title={t.common.delete}
               variant="secondary"
               onPress={handleDelete}
               loading={deleteIncome.isPending}

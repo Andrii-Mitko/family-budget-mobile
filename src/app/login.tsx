@@ -11,24 +11,30 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
+import { LanguageSwitch } from "@/components/language-switch";
 import { colors, radius } from "@/constants/theme";
+import { getMessages, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { WEB_LINKS } from "@/lib/config";
 
 // 401 — невірні дані, 429 — ліміт спроб, решта — проблема зі зв'язком чи сервером
 function getSignInErrorText(status: number): string {
+  const { errors } = getMessages();
+
   if (status === 401) {
-    return "Невірна пошта або пароль";
+    return errors.invalidCredentials;
   }
 
   if (status === 429) {
-    return "Забагато спроб. Спробуйте пізніше";
+    return errors.tooManyRequests;
   }
 
-  return "Немає зв’язку з сервером. Перевірте інтернет";
+  return errors.network;
 }
 
 export default function LoginScreen() {
+  const { t } = useI18n();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +42,7 @@ export default function LoginScreen() {
 
   const handleSubmit = async () => {
     if (!email.trim() || !password) {
-      setError("Введіть пошту й пароль");
+      setError(t.login.required);
       return;
     }
 
@@ -68,12 +74,12 @@ export default function LoginScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Text style={styles.title}>Family Budget</Text>
-        <Text style={styles.subtitle}>Вхід</Text>
+        <Text style={styles.subtitle}>{t.login.title}</Text>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="Пошта"
+            placeholder={t.login.email}
             placeholderTextColor={colors.textMuted}
             value={email}
             onChangeText={setEmail}
@@ -84,7 +90,7 @@ export default function LoginScreen() {
           />
           <TextInput
             style={styles.input}
-            placeholder="Пароль"
+            placeholder={t.login.password}
             placeholderTextColor={colors.textMuted}
             value={password}
             onChangeText={setPassword}
@@ -96,7 +102,11 @@ export default function LoginScreen() {
 
           {error && <Text style={styles.error}>{error}</Text>}
 
-          <Button title="Увійти" onPress={handleSubmit} loading={loading} />
+          <Button
+            title={t.login.submit}
+            onPress={handleSubmit}
+            loading={loading}
+          />
 
           {/* Відновлення пароля поки працює через сайт: посилання з листа відкриває веб */}
           <Text
@@ -104,15 +114,19 @@ export default function LoginScreen() {
             accessibilityRole="link"
             onPress={() => void Linking.openURL(WEB_LINKS.forgotPassword)}
           >
-            Забули пароль?
+            {t.login.forgot}
           </Text>
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Немає акаунта? </Text>
+          <Text style={styles.footerText}>{t.login.noAccount}</Text>
           <Link href="/register" replace style={styles.footerLink}>
-            Зареєструватися
+            {t.login.register}
           </Link>
+        </View>
+
+        <View style={styles.language}>
+          <LanguageSwitch />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -178,5 +192,9 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontSize: 15,
     fontWeight: "600",
+  },
+  language: {
+    alignItems: "center",
+    marginTop: 24,
   },
 });

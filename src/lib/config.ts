@@ -15,9 +15,6 @@ export const API_URL: string = apiUrl.replace(/\/$/, "");
 // Скільки чекати відповіді сервера, перш ніж показати "немає зв'язку"
 export const REQUEST_TIMEOUT_MS = 15_000;
 
-// Поки інтерфейс лише українською; мову для API підставимо з налаштувань пізніше
-export const LANGUAGE = "uk";
-
 // Сторінки вебу, які застосунок відкриває в браузері
 export const WEB_LINKS = {
   forgotPassword: `${API_URL}/forgot-password`,

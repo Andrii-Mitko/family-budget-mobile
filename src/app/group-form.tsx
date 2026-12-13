@@ -19,6 +19,7 @@ import {
   useRemoveGroup,
   useUpdateGroup,
 } from "@/hooks/use-categories";
+import { useI18n } from "@/i18n";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -33,6 +34,8 @@ type Params = {
 };
 
 export default function GroupFormScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const navigation = useNavigation();
   const params = useLocalSearchParams<Params>();
@@ -49,8 +52,10 @@ export default function GroupFormScreen() {
   const [formError, setFormError] = useState<string | null>(null);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: isEdit ? "Розділ" : "Новий розділ" });
-  }, [navigation, isEdit]);
+    navigation.setOptions({
+      title: isEdit ? t.groupForm.title : t.groupForm.newTitle,
+    });
+  }, [navigation, isEdit, t]);
 
   const onError = (error: Error) => {
     if (error instanceof ApiRequestError && error.code === "validation") {
@@ -67,7 +72,7 @@ export default function GroupFormScreen() {
     setFormError(null);
 
     if (!trimmed) {
-      setFieldErrors({ name: ["Вкажіть назву"] });
+      setFieldErrors({ name: [t.common.nameRequired] });
       return;
     }
 
@@ -91,14 +96,12 @@ export default function GroupFormScreen() {
     }
 
     Alert.alert(
-      isUsed ? "Приховати розділ?" : "Видалити розділ?",
-      isUsed
-        ? "За розділом є витрати, тому він сховається разом із використаними категоріями. Решта категорій видалиться. Повернути розділ можна з цього ж екрана."
-        : "Розділ і всі його категорії буде видалено.",
+      isUsed ? t.groupForm.hideTitle : t.groupForm.deleteTitle,
+      isUsed ? t.groupForm.hideMessage : t.groupForm.deleteMessage,
       [
-        { text: "Скасувати", style: "cancel" },
+        { text: t.common.cancel, style: "cancel" },
         {
-          text: isUsed ? "Приховати" : "Видалити",
+          text: isUsed ? t.common.hide : t.common.delete,
           style: "destructive",
           onPress: () =>
             removeGroup.mutate(id, {
@@ -121,18 +124,18 @@ export default function GroupFormScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <TextField
-          placeholder="Назва, наприклад: Продукти"
+          placeholder={t.groupForm.namePlaceholder}
           value={name}
           onChangeText={setName}
           maxLength={50}
           error={fieldErrors.name?.[0]}
         />
 
-        <Text style={styles.label}>Іконка</Text>
+        <Text style={styles.label}>{t.groupForm.icon}</Text>
         <View style={styles.icons}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Без іконки"
+            accessibilityLabel={t.groupForm.noIcon}
             accessibilityState={{ selected: icon === null }}
             onPress={() => setIcon(null)}
             style={[styles.icon, icon === null && styles.iconSelected]}
@@ -156,13 +159,13 @@ export default function GroupFormScreen() {
 
         <View style={styles.actions}>
           <Button
-            title="Зберегти"
+            title={t.common.save}
             onPress={handleSave}
             loading={addGroup.isPending || updateGroup.isPending}
           />
           {isEdit && (
             <Button
-              title={isUsed ? "Приховати розділ" : "Видалити розділ"}
+              title={isUsed ? t.groupForm.hideButton : t.groupForm.deleteButton}
               variant="secondary"
               onPress={handleRemove}
               loading={removeGroup.isPending}

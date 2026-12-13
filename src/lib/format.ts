@@ -1,25 +1,56 @@
-const LOCALE = "uk-UA";
+import { getIntlLocale } from "@/i18n";
+
+// Форматери дорогі, тому кешуємо по мові й виду
+const formatters = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
+
+function getNumberFormat(
+  key: string,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  const locale = getIntlLocale();
+  const cacheKey = `${locale}:${key}`;
+  let formatter = formatters.get(cacheKey);
+
+  if (!(formatter instanceof Intl.NumberFormat)) {
+    formatter = new Intl.NumberFormat(locale, options);
+    formatters.set(cacheKey, formatter);
+  }
+
+  return formatter;
+}
+
+function getDateFormat(
+  key: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const locale = getIntlLocale();
+  const cacheKey = `${locale}:${key}`;
+  let formatter = formatters.get(cacheKey);
+
+  if (!(formatter instanceof Intl.DateTimeFormat)) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(cacheKey, formatter);
+  }
+
+  return formatter;
+}
 
 // Те саме форматування, що й на вебі: "1 250 ₴" без копійок
-const currencyFormatter = new Intl.NumberFormat(LOCALE, {
-  style: "currency",
-  currency: "UAH",
-  currencyDisplay: "narrowSymbol",
-  maximumFractionDigits: 0,
-});
+export const formatCurrency = (value: number): string =>
+  getNumberFormat("currency", {
+    style: "currency",
+    currency: "UAH",
+    currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: 0,
+  }).format(value);
 
 // Дата "календарна" (YYYY-MM-DD), тому форматуємо в UTC, щоб не зсунути день
-const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-
-export const formatCurrency = (value: number): string =>
-  currencyFormatter.format(value);
-
 export const formatDate = (isoDate: string): string =>
-  dateFormatter.format(new Date(`${isoDate}T12:00:00Z`));
+  getDateFormat("date", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T12:00:00Z`));
 
 // Поточний місяць YYYY-MM за київським часом, як на сервері
 export function getCurrentMonth(): string {
@@ -44,15 +75,13 @@ export function shiftMonth(month: string, delta: number): string {
 }
 
 // "понеділок, 7 грудня" — підпис дня, як на сторінках вебу
-const dayFormatter = new Intl.DateTimeFormat(LOCALE, {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-
 export const formatDayLabel = (isoDate: string): string =>
-  dayFormatter.format(new Date(`${isoDate}T12:00:00Z`));
+  getDateFormat("day", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T12:00:00Z`));
 
 // Сьогодні YYYY-MM-DD за київським часом, як на сервері
 export function getTodayIso(): string {
@@ -84,11 +113,9 @@ export const formatInviteCode = (code: string): string =>
   `${code.slice(0, 4)}-${code.slice(4)}`;
 
 // "2026-11-01" → "листопад 2026"
-const monthFormatter = new Intl.DateTimeFormat(LOCALE, {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 export const formatMonth = (isoDate: string): string =>
-  monthFormatter.format(new Date(`${isoDate}T12:00:00Z`));
+  getDateFormat("month", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T12:00:00Z`));

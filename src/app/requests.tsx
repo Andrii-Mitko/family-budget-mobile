@@ -10,10 +10,13 @@ import {
 import { Button } from "@/components/button";
 import { colors, radius } from "@/constants/theme";
 import { usePendingMembers, useReviewMember } from "@/hooks/use-members";
+import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import type { PendingMember } from "@/types/api";
 
 export default function RequestsScreen() {
+  const { t } = useI18n();
+
   const { data, error, isPending, isRefetching, refetch } = usePendingMembers();
   const reviewMember = useReviewMember();
 
@@ -22,16 +25,16 @@ export default function RequestsScreen() {
       { id: member.id, status: "active" },
       {
         onError: (mutationError) =>
-          Alert.alert("Не вдалося прийняти", getErrorMessage(mutationError)),
+          Alert.alert(t.requests.acceptFailed, getErrorMessage(mutationError)),
       },
     );
 
   // Відхилення не скасувати, тому питаємо підтвердження, як на сайті
   const reject = (member: PendingMember) =>
-    Alert.alert("Відхилити заявку?", member.displayName, [
-      { text: "Скасувати", style: "cancel" },
+    Alert.alert(t.requests.rejectTitle, member.displayName, [
+      { text: t.common.cancel, style: "cancel" },
       {
-        text: "Відхилити",
+        text: t.requests.reject,
         style: "destructive",
         onPress: () =>
           reviewMember.mutate(
@@ -39,7 +42,7 @@ export default function RequestsScreen() {
             {
               onError: (mutationError) =>
                 Alert.alert(
-                  "Не вдалося відхилити",
+                  t.requests.rejectFailed,
                   getErrorMessage(mutationError),
                 ),
             },
@@ -59,17 +62,14 @@ export default function RequestsScreen() {
         />
       }
     >
-      <Text style={styles.hint}>
-        Ці люди приєдналися за кодом вашої сім’ї. Після підтвердження вони
-        побачать бюджет і зможуть додавати витрати.
-      </Text>
+      <Text style={styles.hint}>{t.requests.hint}</Text>
 
       {isPending && <ActivityIndicator color={colors.accent} />}
 
       {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
 
       {data?.members.length === 0 && (
-        <Text style={styles.empty}>Нових заявок немає</Text>
+        <Text style={styles.empty}>{t.requests.empty}</Text>
       )}
 
       {data?.members.map((member) => {
@@ -82,15 +82,17 @@ export default function RequestsScreen() {
             <View style={styles.actions}>
               <View style={styles.action}>
                 <Button
-                  title="Прийняти"
+                  title={t.requests.accept}
                   onPress={() => approve(member)}
-                  loading={isBusy && reviewMember.variables?.status === "active"}
+                  loading={
+                    isBusy && reviewMember.variables?.status === "active"
+                  }
                   disabled={isBusy}
                 />
               </View>
               <View style={styles.action}>
                 <Button
-                  title="Відхилити"
+                  title={t.requests.reject}
                   variant="secondary"
                   onPress={() => reject(member)}
                   loading={

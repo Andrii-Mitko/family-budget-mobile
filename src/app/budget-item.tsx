@@ -18,6 +18,7 @@ import {
   useUpdateBudgetItem,
   useUpdatePreviousItem,
 } from "@/hooks/use-settings";
+import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
@@ -32,21 +33,9 @@ type Params = {
   amount: string;
 };
 
-const TITLES: Record<Params["mode"], Record<BudgetItemType, string>> = {
-  add: { income: "Новий постійний дохід", fixed: "Нова постійна витрата" },
-  edit: { income: "Постійний дохід", fixed: "Постійна витрата" },
-  previous: {
-    income: "Дохід минулого місяця",
-    fixed: "Витрата минулого місяця",
-  },
-};
-
-const PLACEHOLDERS: Record<BudgetItemType, string> = {
-  income: "Назва, наприклад: зарплата",
-  fixed: "Назва, наприклад: квартплата",
-};
-
 export default function BudgetItemScreen() {
+  const { t } = useI18n();
+
   const router = useRouter();
   const navigation = useNavigation();
   const params = useLocalSearchParams<Params>();
@@ -63,8 +52,10 @@ export default function BudgetItemScreen() {
 
   // Заголовок залежить від того, що редагуємо
   useLayoutEffect(() => {
-    navigation.setOptions({ title: TITLES[params.mode][params.type] });
-  }, [navigation, params.mode, params.type]);
+    navigation.setOptions({
+      title: t.budgetItem.titles[params.mode][params.type],
+    });
+  }, [navigation, params.mode, params.type, t]);
 
   const onError = (error: Error) => {
     if (error instanceof ApiRequestError && error.code === "validation") {
@@ -80,11 +71,11 @@ export default function BudgetItemScreen() {
     const errors: FieldErrors = {};
 
     if (!title.trim()) {
-      errors.title = ["Вкажіть назву"];
+      errors.title = [t.common.nameRequired];
     }
 
     if (!amount) {
-      errors.amount = ["Вкажіть суму більшу за нуль"];
+      errors.amount = [t.common.amountRequired];
     }
 
     setFieldErrors(errors);
@@ -107,22 +98,18 @@ export default function BudgetItemScreen() {
   };
 
   const handleDelete = () =>
-    Alert.alert(
-      "Видалити статтю?",
-      "Минулі місяці збережуть її суму, а з поточного вона зникне.",
-      [
-        { text: "Скасувати", style: "cancel" },
-        {
-          text: "Видалити",
-          style: "destructive",
-          onPress: () =>
-            deleteItem.mutate(params.id, {
-              onSuccess: () => router.back(),
-              onError,
-            }),
-        },
-      ],
-    );
+    Alert.alert(t.budgetItem.deleteTitle, t.budgetItem.deleteMessage, [
+      { text: t.common.cancel, style: "cancel" },
+      {
+        text: t.common.delete,
+        style: "destructive",
+        onPress: () =>
+          deleteItem.mutate(params.id, {
+            onSuccess: () => router.back(),
+            onError,
+          }),
+      },
+    ]);
 
   const isSaving =
     addItem.isPending || updateItem.isPending || updatePrevious.isPending;
@@ -138,10 +125,7 @@ export default function BudgetItemScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {params.mode === "previous" && (
-          <Text style={styles.hint}>
-            Зміна стосується лише минулого місяця. Залишок, перенесений у
-            поточний, перерахується сам.
-          </Text>
+          <Text style={styles.hint}>{t.budgetItem.previousHint}</Text>
         )}
 
         <TextField
@@ -150,12 +134,12 @@ export default function BudgetItemScreen() {
           value={amountInput}
           onChangeText={setAmountInput}
           keyboardType="decimal-pad"
-          accessibilityLabel="Сума, гривень"
+          accessibilityLabel={t.common.amountLabel}
           error={fieldErrors.amount?.[0]}
         />
 
         <TextField
-          placeholder={PLACEHOLDERS[params.type]}
+          placeholder={t.budgetItem.placeholders[params.type]}
           value={title}
           onChangeText={setTitle}
           maxLength={100}
@@ -165,10 +149,14 @@ export default function BudgetItemScreen() {
         {formError && <Text style={styles.error}>{formError}</Text>}
 
         <View style={styles.actions}>
-          <Button title="Зберегти" onPress={handleSave} loading={isSaving} />
+          <Button
+            title={t.common.save}
+            onPress={handleSave}
+            loading={isSaving}
+          />
           {params.mode === "edit" && (
             <Button
-              title="Видалити"
+              title={t.common.delete}
               variant="secondary"
               onPress={handleDelete}
               loading={deleteItem.isPending}

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/i18n";
 import { formatCurrency } from "@/lib/format";
 
 type ItemRowProps = {
@@ -10,10 +11,12 @@ type ItemRowProps = {
 
 // Рядок постійної статті: назва, сума, тап відкриває редагування
 export function ItemRow({ title, amount, onPress }: ItemRowProps) {
+  const { t } = useI18n();
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint="Відкриває редагування"
+      accessibilityHint={t.common.opensEditor}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
