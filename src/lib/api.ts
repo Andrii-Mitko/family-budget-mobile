@@ -22,7 +22,10 @@ export const isErrorBody = (value: unknown): value is ApiErrorBody =>
   typeof (value as { code?: unknown }).code === "string";
 
 // Запит до /api/v1 з cookie сесії, яку зберіг плагін Better Auth
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
   const cookie = await authClient.getCookie();
 
   // Обриваємо запит, якщо сервер мовчить; помилку покаже getErrorMessage
@@ -59,3 +62,13 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
   return (await response.json()) as T;
 }
+
+// Параметри запиту з JSON-тілом для apiFetch
+export const jsonRequest = (
+  method: "POST" | "PATCH",
+  body: unknown,
+): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, jsonRequest } from "@/lib/api";
 import type { BudgetItemType, MemberRole, SettingsData } from "@/types/api";
 
 type ItemInput = { title: string; amount: number };
@@ -23,12 +23,6 @@ function useInvalidateSettings() {
       queryClient.invalidateQueries({ queryKey: ["income"] }),
     ]);
 }
-
-const jsonRequest = (method: "POST" | "PATCH", body: unknown) => ({
-  method,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
 
 export function useRegenerateInviteCode() {
   const invalidate = useInvalidateSettings();

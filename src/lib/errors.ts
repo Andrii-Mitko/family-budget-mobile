@@ -22,6 +22,9 @@ const MESSAGES: Record<string, string> = {
   invalidPassword: "Невірний пароль",
   invalidImage: "Файл не є зображенням JPG, PNG або WebP",
   fileTooLarge: "Файл більший за 4 МБ",
+  groupExists: "Такий розділ уже є",
+  categoryExists: "Така категорія вже є",
+  groupNotFound: "Розділ не знайдено. Можливо, його приховали",
   unknown: "Щось пішло не так. Спробуйте ще раз",
 };
 

@@ -105,6 +105,8 @@ export default function RootLayout() {
             options={{ ...screenOptions, title: "Інструкція" }}
           />
           <Stack.Screen name="budget-item" options={editorOptions} />
+          <Stack.Screen name="group-form" options={editorOptions} />
+          <Stack.Screen name="category-form" options={editorOptions} />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="login" />

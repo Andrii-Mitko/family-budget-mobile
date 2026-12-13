@@ -1,19 +1,59 @@
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
+  Alert,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { Section } from "@/components/section";
-import { colors } from "@/constants/theme";
+import { Button } from "@/components/button";
+import { colors, radius } from "@/constants/theme";
+import { useRestoreCategory, useRestoreGroup } from "@/hooks/use-categories";
 import { useSettings } from "@/hooks/use-settings";
 import { getErrorMessage } from "@/lib/errors";
+import type { SettingsCategory, SettingsGroup } from "@/types/api";
 
-// Розділи й категорії сім'ї; поки перегляд, редагування додамо на етапі 4
+// Розділи й категорії сім'ї; змінюють власник і керуючі
 export default function CategoriesScreen() {
+  const router = useRouter();
   const { data, error, isPending, isRefetching, refetch } = useSettings();
+  const restoreGroup = useRestoreGroup();
+  const restoreCategory = useRestoreCategory();
+
+  const onRestoreError = (restoreError: Error) =>
+    Alert.alert("Не вдалося повернути", getErrorMessage(restoreError));
+
+  const openGroup = (group?: SettingsGroup) =>
+    router.push({
+      pathname: "/group-form",
+      params: group
+        ? {
+            mode: "edit",
+            id: group.id,
+            name: group.name,
+            icon: group.icon ?? "",
+            isUsed: group.isUsed ? "1" : "",
+          }
+        : { mode: "add" },
+    });
+
+  const openCategory = (group: SettingsGroup, category?: SettingsCategory) =>
+    router.push({
+      pathname: "/category-form",
+      params: {
+        mode: category ? "edit" : "add",
+        groupId: group.id,
+        groupName: group.name,
+        id: category?.id ?? "",
+        name: category?.name ?? "",
+        isUsed: category?.isUsed ? "1" : "",
+      },
+    });
+
+  const isRestoring = restoreGroup.isPending || restoreCategory.isPending;
 
   return (
     <ScrollView
@@ -32,10 +72,14 @@ export default function CategoriesScreen() {
       {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
 
       {data && (
-        <Text style={styles.hint}>
-          Поки що тут можна лише переглянути розділи. Додавати й змінювати їх
-          можна на сайті, скоро це з’явиться і в застосунку.
-        </Text>
+        <>
+          <Button title="Новий розділ" onPress={() => openGroup()} />
+
+          <Text style={styles.hint}>
+            Натисніть на розділ чи категорію, щоб змінити. Те, за чим уже є
+            витрати, можна лише приховати: історія й статистика збережуться.
+          </Text>
+        </>
       )}
 
       {data && data.groups.length === 0 && (
@@ -43,26 +87,91 @@ export default function CategoriesScreen() {
       )}
 
       {data?.groups.map((group) => (
-        <Section
+        <View
           key={group.id}
-          title={`${group.icon ? `${group.icon} ` : ""}${group.name}`}
-          description={group.isHidden ? "Прихований" : undefined}
+          style={[styles.card, group.isHidden && styles.cardHidden]}
         >
-          {group.categories.length === 0 && (
-            <Text style={styles.muted}>Категорій немає</Text>
-          )}
-          {group.categories.map((category) => (
-            <View key={category.id} style={styles.row}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openGroup(group)}
+            disabled={group.isHidden}
+            style={({ pressed }) => [
+              styles.groupRow,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text
+              style={[styles.groupName, group.isHidden && styles.hiddenText]}
+              numberOfLines={1}
+            >
+              {group.icon ? `${group.icon} ` : ""}
+              {group.name}
+            </Text>
+            {group.isHidden ? (
               <Text
-                style={[styles.name, category.isHidden && styles.hidden]}
+                style={styles.restore}
+                accessibilityRole="button"
+                disabled={isRestoring}
+                onPress={() =>
+                  restoreGroup.mutate(group.id, { onError: onRestoreError })
+                }
+              >
+                Повернути
+              </Text>
+            ) : (
+              <Text style={styles.chevron}>›</Text>
+            )}
+          </Pressable>
+
+          {group.categories.map((category) => (
+            <Pressable
+              key={category.id}
+              accessibilityRole="button"
+              onPress={() => openCategory(group, category)}
+              disabled={category.isHidden}
+              style={({ pressed }) => [
+                styles.categoryRow,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.categoryName,
+                  category.isHidden && styles.hiddenText,
+                ]}
                 numberOfLines={1}
               >
                 {category.name}
               </Text>
-              {category.isHidden && <Text style={styles.muted}>прихована</Text>}
-            </View>
+              {category.isHidden ? (
+                <Text
+                  style={styles.restore}
+                  accessibilityRole="button"
+                  disabled={isRestoring}
+                  onPress={() =>
+                    restoreCategory.mutate(category.id, {
+                      onError: onRestoreError,
+                    })
+                  }
+                >
+                  Повернути
+                </Text>
+              ) : (
+                <Text style={styles.chevron}>›</Text>
+              )}
+            </Pressable>
           ))}
-        </Section>
+
+          {!group.isHidden && (
+            <Text
+              style={styles.addCategory}
+              accessibilityRole="button"
+              onPress={() => openCategory(group)}
+            >
+              + Додати категорію
+            </Text>
+          )}
+        </View>
       ))}
     </ScrollView>
   );
@@ -92,23 +201,60 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingVertical: 24,
   },
-  row: {
+  card: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    padding: 16,
+    gap: 4,
+  },
+  cardHidden: {
+    opacity: 0.7,
+  },
+  groupRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 12,
     paddingVertical: 4,
   },
-  name: {
+  groupName: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: "600",
+  },
+  categoryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  categoryName: {
     flex: 1,
     color: colors.text,
     fontSize: 15,
   },
-  hidden: {
+  hiddenText: {
     color: colors.textMuted,
   },
-  muted: {
+  chevron: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 20,
+  },
+  restore: {
+    color: colors.accent,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  addCategory: {
+    color: colors.accent,
+    fontSize: 15,
+    paddingTop: 8,
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });
