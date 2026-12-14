@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { IncomeRow } from "@/components/income-row";
@@ -177,15 +178,7 @@ export default function IncomeScreen() {
         {data && (
           <>
             <View style={styles.card}>
-              <TextInput
-                style={styles.amountInput}
-                placeholder="0 ₴"
-                placeholderTextColor={colors.textMuted}
-                value={amountInput}
-                onChangeText={setAmountInput}
-                keyboardType="decimal-pad"
-                accessibilityLabel={t.common.amountLabel}
-              />
+              <AmountField value={amountInput} onChangeText={setAmountInput} />
               <TextInput
                 style={styles.input}
                 placeholder={t.income.titlePlaceholder}
@@ -293,13 +286,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 16,
     gap: 12,
-  },
-  amountInput: {
-    color: colors.text,
-    fontSize: 40,
-    fontWeight: "700",
-    textAlign: "center",
-    paddingVertical: 8,
   },
   input: {
     minHeight: 48,
