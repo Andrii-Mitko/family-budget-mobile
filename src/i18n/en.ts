@@ -22,6 +22,8 @@ export const en: Messages = {
     close: "Close",
     expand: "Expand",
     collapse: "Collapse",
+    saving: "Saving…",
+    notSaved: (message: string) => `Not saved: ${message}`,
     pullToRetry: (message: string) => `${message}. Pull down to try again.`,
     records: (count: number) => `Entries: ${count}`,
     total: (amount: string) => `Total: ${amount}`,

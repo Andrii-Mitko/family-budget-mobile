@@ -18,7 +18,11 @@ export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
   const title = entry.carryover
     ? t.income.carryover[entry.carryover]
     : entry.title;
-  const author = entry.carryover ? t.income.automatic : entry.authorName;
+  const author = entry.carryover
+    ? t.income.automatic
+    : entry.pending
+      ? t.common.saving
+      : entry.authorName;
 
   return (
     <Pressable
@@ -26,7 +30,11 @@ export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
       accessibilityHint={onPress ? t.common.opensEditor : undefined}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        entry.pending && styles.pending,
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.info}>
         <Text style={[styles.title, entry.carryover && styles.carryover]}>
@@ -68,6 +76,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  // Сервер ще не підтвердив запис
+  pending: {
+    opacity: 0.5,
   },
   info: {
     flex: 1,

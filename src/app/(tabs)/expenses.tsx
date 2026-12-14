@@ -59,26 +59,33 @@ export default function ExpensesScreen() {
     }
 
     setFormError(null);
-    setNotice(null);
+
+    // Що було введено: повернемо у форму, якщо сервер не прийме
+    const draft = { amountInput, comment, categoryId, date };
 
     addExpense.mutate(
       { categoryId, amount, date, comment: comment.trim() || undefined },
       {
-        onSuccess: () => {
-          // Витрата за інший день не з'явиться в "Сьогодні", тому підказуємо, де її шукати
-          if (date !== getTodayIso()) {
-            setNotice(t.expenses.addedFor(formatDayLabel(date)));
-          }
-
-          setAmountInput("");
-          setComment("");
-          setCategoryId(null);
-          setDate(getTodayIso());
+        onError: (mutationError) => {
+          setAmountInput(draft.amountInput);
+          setComment(draft.comment);
+          setCategoryId(draft.categoryId);
+          setDate(draft.date);
+          setNotice(null);
+          setFormError(t.common.notSaved(getErrorMessage(mutationError)));
         },
-        onError: (mutationError) =>
-          setFormError(getErrorMessage(mutationError)),
       },
     );
+
+    // Не чекаємо сервера: витрата вже в списку, форма готова до наступної
+    // Витрата за інший день не з'явиться в "Сьогодні", тому підказуємо, де її шукати
+    setNotice(
+      date !== getTodayIso() ? t.expenses.addedFor(formatDayLabel(date)) : null,
+    );
+    setAmountInput("");
+    setComment("");
+    setCategoryId(null);
+    setDate(getTodayIso());
   };
 
   return (
@@ -135,11 +142,7 @@ export default function ExpensesScreen() {
             {formError && <Text style={styles.error}>{formError}</Text>}
             {notice && <Text style={styles.notice}>{notice}</Text>}
 
-            <Button
-              title={t.expenses.submit}
-              onPress={handleAdd}
-              loading={addExpense.isPending}
-            />
+            <Button title={t.expenses.submit} onPress={handleAdd} />
 
             <View style={styles.today}>
               <View style={styles.todayHeader}>

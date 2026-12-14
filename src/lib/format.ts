@@ -84,6 +84,15 @@ export const formatDayLabel = (isoDate: string): string =>
   }).format(new Date(`${isoDate}T12:00:00Z`));
 
 // Сьогодні YYYY-MM-DD за київським часом, як на сервері
+// "14:32" — час для запису, який ще не дійшов до сервера; київський, як на сервері
+export const formatTimeNow = (): string =>
+  getDateFormat("time", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Kyiv",
+  }).format(new Date());
+
 export function getTodayIso(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Kyiv",

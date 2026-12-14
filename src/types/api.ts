@@ -40,6 +40,8 @@ export type ExpenseListItem = {
   time: string;
   canDelete: boolean;
   canEdit: boolean;
+  // Лише на телефоні: запис уже в списку, але сервер ще не відповів
+  pending?: boolean;
 };
 
 export type ExpensesTodayResponse = {
@@ -95,6 +97,8 @@ export type IncomeEntryRow = {
   // Перенос не редагується: суму рахує система
   canEdit: boolean;
   carryover: "surplus" | "deficit" | null;
+  // Лише на телефоні: запис уже в списку, але сервер ще не відповів
+  pending?: boolean;
 };
 
 export type IncomeOverview = {

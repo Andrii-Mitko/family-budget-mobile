@@ -28,6 +28,8 @@ export const uk = {
     close: "Закрити",
     expand: "Розгорнути",
     collapse: "Згорнути",
+    saving: "Зберігаємо…",
+    notSaved: (message: string) => `Не збережено: ${message}`,
     pullToRetry: (message: string) =>
       `${message}. Потягніть екран вниз, щоб повторити.`,
     records: (count: number) => `Записів: ${count}`,

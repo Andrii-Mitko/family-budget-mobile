@@ -20,12 +20,17 @@ export function ExpenseRow({ expense, onDelete, onPress }: ExpenseRowProps) {
       accessibilityHint={onPress ? t.common.opensEditor : undefined}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        expense.pending && styles.pending,
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.info}>
         <Text style={styles.category}>{expense.categoryName}</Text>
         <Text style={styles.meta}>
-          {expense.time} · {expense.authorName}
+          {expense.time} ·{" "}
+          {expense.pending ? t.common.saving : expense.authorName}
           {expense.comment ? ` · ${expense.comment}` : ""}
         </Text>
       </View>
@@ -56,6 +61,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  // Сервер ще не підтвердив запис
+  pending: {
+    opacity: 0.5,
   },
   info: {
     flex: 1,

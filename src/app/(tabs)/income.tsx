@@ -101,7 +101,9 @@ export default function IncomeScreen() {
     }
 
     setFormError(null);
-    setNotice(null);
+
+    // Що було введено: повернемо у форму, якщо сервер не прийме
+    const draft = { title, amountInput, comment, date };
 
     addIncome.mutate(
       {
@@ -111,21 +113,28 @@ export default function IncomeScreen() {
         comment: comment.trim() || undefined,
       },
       {
-        onSuccess: () => {
-          // Список показує лише поточний місяць, тож дохід за минулий у ньому не з'явиться
-          if (!date.startsWith(getCurrentMonth())) {
-            setNotice(t.income.addedForPrevious(formatDayLabel(date)));
-          }
-
-          setTitle("");
-          setAmountInput("");
-          setComment("");
-          setDate(getTodayIso());
+        onError: (mutationError) => {
+          setTitle(draft.title);
+          setAmountInput(draft.amountInput);
+          setComment(draft.comment);
+          setDate(draft.date);
+          setNotice(null);
+          setFormError(t.common.notSaved(getErrorMessage(mutationError)));
         },
-        onError: (mutationError) =>
-          setFormError(getErrorMessage(mutationError)),
       },
     );
+
+    // Не чекаємо сервера: дохід уже в списку, форма готова до наступного.
+    // Список показує лише поточний місяць, тож про минулий підказуємо окремо
+    setNotice(
+      date.startsWith(getCurrentMonth())
+        ? null
+        : t.income.addedForPrevious(formatDayLabel(date)),
+    );
+    setTitle("");
+    setAmountInput("");
+    setComment("");
+    setDate(getTodayIso());
   };
 
   const confirmDelete = (entry: IncomeEntryRow) => {
@@ -222,11 +231,7 @@ export default function IncomeScreen() {
             {formError && <Text style={styles.error}>{formError}</Text>}
             {notice && <Text style={styles.notice}>{notice}</Text>}
 
-            <Button
-              title={t.income.submit}
-              onPress={handleAdd}
-              loading={addIncome.isPending}
-            />
+            <Button title={t.income.submit} onPress={handleAdd} />
 
             <View style={styles.summary}>
               <Text style={styles.summaryTitle}>{t.income.thisMonth}</Text>
