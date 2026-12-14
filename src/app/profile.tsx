@@ -191,13 +191,15 @@ export default function ProfileScreen() {
         <LanguageSwitch />
       </View>
 
-      <Text
-        style={styles.danger}
-        accessibilityRole="button"
+      <Button
+        title={
+          me.role === "member"
+            ? t.profile.deleteAccount
+            : t.profile.deleteAccounts
+        }
+        variant="dangerOutline"
         onPress={() => router.push("/delete-account")}
-      >
-        {me.role === "owner" ? t.profile.deleteFamily : t.profile.deleteAccount}
-      </Text>
+      />
     </ScrollView>
   );
 }
@@ -266,11 +268,5 @@ const styles = StyleSheet.create({
   success: {
     color: colors.textSecondary,
     fontSize: 14,
-  },
-  danger: {
-    color: colors.danger,
-    fontSize: 15,
-    textAlign: "center",
-    paddingVertical: 12,
   },
 });

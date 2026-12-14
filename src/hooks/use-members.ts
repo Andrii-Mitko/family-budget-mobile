@@ -28,3 +28,24 @@ export function useReviewMember() {
       ]),
   });
 }
+
+// Видалити акаунт іншого учасника; пароль — того, хто видаляє
+export function useRemoveMember() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, password }: { id: string; password: string }) =>
+      apiFetch<{ deleted: true }>(`/members/${id}/delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      }),
+    // Список учасників у налаштуваннях і лічильник заявок на головній
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["settings"] }),
+        queryClient.invalidateQueries({ queryKey: ["members"] }),
+        queryClient.invalidateQueries({ queryKey: ["home"] }),
+      ]),
+  });
+}

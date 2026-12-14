@@ -230,6 +230,7 @@ export const en: Messages = {
     languageHint: "The app language. The website has its own language switch.",
     deleteFamily: "Delete family",
     deleteAccount: "Delete account",
+    deleteAccounts: "Delete accounts",
     avatars: {
       cat: "Cat",
       dog: "Dog",
@@ -242,15 +243,64 @@ export const en: Messages = {
   },
 
   deleteAccount: {
-    ownerWarning:
-      "You’re the owner, so the whole family will be deleted: all expenses, income, history and every member’s account. This can’t be undone.",
-    memberWarning:
-      "Your account and profile will be deleted forever. Your expenses stay in the family without your name.",
-    passwordRequired: "Enter your password to confirm",
-    exportHint:
-      "Before deleting, you can save your data: “Menu” → “Export data”.",
-    passwordPlaceholder: "Enter your password to confirm",
+    ownerTitle: "The whole family will be deleted",
+    memberTitle: "Your account will be deleted",
+    ownerItems: [
+      "all expenses and income, for all time",
+      "recurring income and expenses, sections and categories",
+      "statistics and the history of every month",
+      "the accounts of all family members — they won’t be able to sign in",
+    ],
+    memberItems: [
+      "your account, name, avatar and photo",
+      "access to the family budget in the app and on the website",
+    ],
+    memberKeeps: "Your expenses stay in the family, but without your name.",
+    irreversible: "The data can’t be recovered — not by you, not by us.",
+    exportTitle: "Save your data first",
+    exportHint: "The CSV file opens in Excel or Google Sheets.",
+    exportButton: "Download CSV",
+    exportFailed: "Couldn’t export data",
+    understandStep: "1. Confirm you understand the consequences",
+    understand: "I understand that all data will be deleted forever",
+    wordStep: (word: string) => `2. Type the word ${word}`,
+    confirmWord: "DELETE",
+    wordMismatch: (word: string) => `Type ${word} in capital letters`,
+    passwordStep: "3. Enter your account password",
+    passwordPlaceholder: "Password",
+    passwordRequired: "Enter your password",
+    disabledHint: "The button becomes active after all three steps.",
     forever: (title: string) => `${title} forever`,
+    finalOwner:
+      "The family, all its data and every member’s account will be deleted right now. This can’t be undone.",
+    finalMember:
+      "Your account will be deleted right now. This can’t be undone.",
+    chooseTitle: "What to delete?",
+    modeFamily: "My whole family",
+    modeFamilyHint: "Your account, every member’s account and all data",
+    modeSelf: "My account",
+    modeSelfHint: "Your expenses stay in the family without your name",
+    modeOther: "A member’s account",
+    modeOtherHintOwner: "Choose who to delete. The family data stays",
+    modeOtherHintAdmin:
+      "Only family members, not managers. The family data stays",
+    chooseMember: "Who to delete?",
+    chooseMemberFirst: "First choose who to delete",
+    noMembers: "There’s no one you can delete.",
+    statusPending: "request",
+    statusRejected: "rejected",
+    otherTitle: (name: string) => `${name}’s account will be deleted`,
+    otherItems: (name: string) => [
+      `${name} won’t be able to sign in to the app or the website`,
+      "this person’s name, avatar and photo",
+    ],
+    otherKeeps:
+      "Expenses and income added by this person stay in the family without a name.",
+    otherButton: (name: string) => `Delete ${name}’s account`,
+    otherFinalTitle: (name: string) => `Delete ${name}’s account?`,
+    otherFinal: (name: string) =>
+      `${name} won’t be able to sign in. This can’t be undone.`,
+    otherDeleted: (name: string) => `${name}’s account has been deleted`,
   },
 
   settings: {
