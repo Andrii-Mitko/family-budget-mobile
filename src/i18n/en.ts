@@ -367,12 +367,15 @@ export const en: Messages = {
   },
 
   previousMonth: {
-    notClosed:
-      "The previous month isn’t closed yet, so there’s nothing to fix.",
     hint: (month: string) =>
-      `Here you can fix recurring income and expenses for ${month}. The balance carried over to the current month is recalculated automatically.`,
-    income: "Income",
+      `Here you can fix everything for ${month}: recurring items, one-off income and expenses. The balance carried over to the current month is recalculated automatically.`,
+    income: "Recurring income",
     fixed: "Recurring expenses",
+    oneOff: "One-off income",
+    expenses: "Expenses",
+    total: (amount: string) => `Total: ${amount}`,
+    addHint:
+      "To add an entry for last month, pick its date in the form on the Expenses or Income tab.",
   },
 
   categories: {

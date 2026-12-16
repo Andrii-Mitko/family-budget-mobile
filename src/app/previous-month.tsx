@@ -4,24 +4,57 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  View,
 } from "react-native";
+import { ExpenseRow } from "@/components/expense-row";
+import { IncomeRow } from "@/components/income-row";
 import { ItemRow } from "@/components/item-row";
 import { Section } from "@/components/section";
 import { colors } from "@/constants/theme";
+import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
+import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
+import { useMonthExpenses } from "@/hooks/use-expenses";
+import { useMonthIncome } from "@/hooks/use-income";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
+import { useOpenEditor } from "@/hooks/use-open-editor";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
-import { formatMonth } from "@/lib/format";
+import {
+  formatCurrency,
+  formatMonth,
+  getCurrentMonth,
+  shiftMonth,
+} from "@/lib/format";
 
-// Постійні статті минулого місяця; змінює лише власник, як на сайті
+// Усе за минулий місяць: постійні статті, разові доходи й витрати.
+// Змінює лише власник, як на сайті; залишок у поточному місяці перераховується сам
 export default function PreviousMonthScreen() {
   const { t } = useI18n();
 
-  const { data, error, isPending, isRefetching, refetch } = useSettings();
-  const openItem = useOpenBudgetItem();
+  const month = shiftMonth(getCurrentMonth(), -1);
 
-  const previous = data?.previous;
+  const settings = useSettings();
+  const income = useMonthIncome(month);
+  const expenses = useMonthExpenses(month);
+
+  const openItem = useOpenBudgetItem();
+  const { openExpense, openIncome } = useOpenEditor();
+  const confirmDeleteExpense = useConfirmDeleteExpense();
+  const confirmDeleteIncome = useConfirmDeleteIncome();
+
+  const queries = [settings, income, expenses];
+  const isPending = queries.some((query) => query.isPending);
+  const isRefetching = queries.some((query) => query.isRefetching);
+  const error = queries.find((query) => query.error)?.error;
+
+  const previous = settings.data?.previous;
+
+  const refetchAll = () => {
+    void settings.refetch();
+    void income.refetch();
+    void expenses.refetch();
+  };
 
   return (
     <ScrollView
@@ -30,7 +63,7 @@ export default function PreviousMonthScreen() {
       refreshControl={
         <RefreshControl
           refreshing={isRefetching}
-          onRefresh={() => void refetch()}
+          onRefresh={refetchAll}
           tintColor={colors.accent}
         />
       }
@@ -39,16 +72,12 @@ export default function PreviousMonthScreen() {
 
       {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
 
-      {data && !previous && (
-        <Text style={styles.empty}>{t.previousMonth.notClosed}</Text>
-      )}
+      <Text style={styles.hint}>
+        {t.previousMonth.hint(formatMonth(`${month}-01`))}
+      </Text>
 
       {previous && (
         <>
-          <Text style={styles.hint}>
-            {t.previousMonth.hint(formatMonth(previous.startDate))}
-          </Text>
-
           <Section title={t.previousMonth.income}>
             {previous.income.length === 0 && (
               <Text style={styles.emptyRow}>{t.common.none}</Text>
@@ -78,6 +107,64 @@ export default function PreviousMonthScreen() {
           </Section>
         </>
       )}
+
+      {income.data && (
+        <Section
+          title={t.previousMonth.oneOff}
+          description={t.previousMonth.total(formatCurrency(income.data.total))}
+        >
+          {income.data.entries.length === 0 && (
+            <Text style={styles.emptyRow}>{t.common.none}</Text>
+          )}
+          {income.data.entries.map((entry) => (
+            <IncomeRow
+              key={entry.id}
+              entry={entry}
+              onPress={entry.canEdit ? () => openIncome(entry) : undefined}
+              onDelete={
+                entry.canDelete ? () => confirmDeleteIncome(entry) : undefined
+              }
+            />
+          ))}
+        </Section>
+      )}
+
+      {expenses.data && (
+        <Section
+          title={t.previousMonth.expenses}
+          description={t.previousMonth.total(
+            formatCurrency(expenses.data.monthTotal),
+          )}
+        >
+          {expenses.data.days.length === 0 && (
+            <Text style={styles.emptyRow}>{t.common.none}</Text>
+          )}
+          {expenses.data.days.map((day) => (
+            <View key={day.date}>
+              <View style={styles.dayHeader}>
+                <Text style={styles.dayLabel}>{day.label}</Text>
+                <Text style={styles.dayTotal}>{formatCurrency(day.total)}</Text>
+              </View>
+              {day.expenses.map((expense) => (
+                <ExpenseRow
+                  key={expense.id}
+                  expense={expense}
+                  onPress={
+                    expense.canEdit ? () => openExpense(expense) : undefined
+                  }
+                  onDelete={
+                    expense.canDelete
+                      ? () => confirmDeleteExpense(expense)
+                      : undefined
+                  }
+                />
+              ))}
+            </View>
+          ))}
+        </Section>
+      )}
+
+      <Text style={styles.hint}>{t.previousMonth.addHint}</Text>
     </ScrollView>
   );
 }
@@ -100,14 +187,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  empty: {
-    color: colors.textMuted,
-    fontSize: 15,
-    textAlign: "center",
-    paddingVertical: 24,
-  },
   emptyRow: {
     color: colors.textMuted,
+    fontSize: 14,
+  },
+  dayHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    paddingTop: 8,
+  },
+  dayLabel: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    fontWeight: "600",
+    textTransform: "capitalize",
+  },
+  dayTotal: {
+    color: colors.textSecondary,
     fontSize: 14,
   },
 });

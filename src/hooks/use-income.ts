@@ -23,6 +23,15 @@ export function useIncome() {
   });
 }
 
+// Доходи будь-якого місяця, наприклад минулого; month — YYYY-MM.
+// Ключ починається з "income", тож після змін оновлюється разом з рештою
+export function useMonthIncome(month: string) {
+  return useQuery({
+    queryKey: ["income", "month", month],
+    queryFn: () => apiFetch<IncomeOverview>(`/income?m=${month}`),
+  });
+}
+
 // Після зміни доходів оновлюємо і список, і ліміт на головному екрані
 function useInvalidateIncome() {
   const queryClient = useQueryClient();

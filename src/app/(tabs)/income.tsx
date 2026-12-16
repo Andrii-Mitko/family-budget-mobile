@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,7 +16,8 @@ import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { IncomeRow } from "@/components/income-row";
 import { colors, radius } from "@/constants/theme";
-import { useAddIncome, useDeleteIncome, useIncome } from "@/hooks/use-income";
+import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
+import { useAddIncome, useIncome } from "@/hooks/use-income";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
@@ -68,7 +68,7 @@ export default function IncomeScreen() {
 
   const { data, error, isPending, isRefetching, refetch } = useIncome();
   const addIncome = useAddIncome();
-  const deleteIncome = useDeleteIncome();
+  const confirmDelete = useConfirmDeleteIncome();
   const { openIncome } = useOpenEditor();
 
   const [title, setTitle] = useState("");
@@ -135,28 +135,6 @@ export default function IncomeScreen() {
     setAmountInput("");
     setComment("");
     setDate(getTodayIso());
-  };
-
-  const confirmDelete = (entry: IncomeEntryRow) => {
-    Alert.alert(
-      t.income.deleteTitle,
-      t.income.deleteMessage(entry.title, formatCurrency(entry.amount)),
-      [
-        { text: t.common.cancel, style: "cancel" },
-        {
-          text: t.common.delete,
-          style: "destructive",
-          onPress: () =>
-            deleteIncome.mutate(entry.id, {
-              onError: (mutationError) =>
-                Alert.alert(
-                  t.common.deleteFailed,
-                  getErrorMessage(mutationError),
-                ),
-            }),
-        },
-      ],
-    );
   };
 
   return (
