@@ -19,6 +19,7 @@ import { useDeleteAccount, useMe } from "@/hooks/use-profile";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
+import { disableBiometricLogin } from "@/lib/biometric-login";
 import { getErrorMessage } from "@/lib/errors";
 import { exportCsv } from "@/lib/export";
 import type { MemberRole, SettingsMember } from "@/types/api";
@@ -137,9 +138,10 @@ export default function DeleteAccountScreen() {
   const submitSelf = () =>
     deleteAccount.mutate(password, {
       onSuccess: async () => {
-        // Сесію на сервері вже видалено; прибираємо її й кеш на телефоні,
-        // і застосунок сам перейде на екран входу
+        // Сесію на сервері вже видалено; прибираємо її, кеш і збережений
+        // для відбитка пароль, і застосунок сам перейде на екран входу
         await authClient.signOut().catch(() => undefined);
+        await disableBiometricLogin();
         queryClient.clear();
       },
       onError,

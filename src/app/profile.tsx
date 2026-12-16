@@ -26,6 +26,11 @@ import {
 import { useI18n } from "@/i18n";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import {
+  disableBiometricLogin,
+  getBiometricEmail,
+  isBiometricAvailable,
+} from "@/lib/biometric-login";
 import { getErrorMessage } from "@/lib/errors";
 
 const NAME_MAX_LENGTH = 50;
@@ -46,6 +51,7 @@ export default function ProfileScreen() {
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameSaved, setNameSaved] = useState(false);
+  const [biometricEmail, setBiometricEmail] = useState(getBiometricEmail);
 
   const showError = (title: string) => (error: unknown) =>
     Alert.alert(title, getErrorMessage(error));
@@ -190,6 +196,27 @@ export default function ProfileScreen() {
         <Text style={styles.cardText}>{t.profile.languageHint}</Text>
         <LanguageSwitch />
       </View>
+
+      {/* Лише на телефонах із відбитком */}
+      {isBiometricAvailable() && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{t.biometric.profileTitle}</Text>
+          <Text style={styles.cardText}>
+            {biometricEmail
+              ? t.biometric.profileOn(biometricEmail)
+              : t.biometric.profileOff}
+          </Text>
+          {biometricEmail && (
+            <Button
+              title={t.biometric.disable}
+              variant="secondary"
+              onPress={() =>
+                void disableBiometricLogin().then(() => setBiometricEmail(null))
+              }
+            />
+          )}
+        </View>
+      )}
 
       <Button
         title={

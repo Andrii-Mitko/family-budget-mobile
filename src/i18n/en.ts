@@ -217,6 +217,30 @@ export const en: Messages = {
     logout: "Sign out",
   },
 
+  biometric: {
+    loginButton: "Sign in with fingerprint",
+    loginPrompt: "Sign in to Family Budget",
+    enablePrompt: "Confirm your fingerprint to turn this on",
+    offerTitle: "Sign in with fingerprint?",
+    offerText:
+      "Next time you can sign in with your fingerprint, without a password. The password is stored only on this phone, in secure storage.",
+    offerYes: "Turn on",
+    offerNo: "Not now",
+    enabled: "Fingerprint sign-in is on",
+    enableFailed:
+      "Couldn’t turn on fingerprint sign-in. Try again next time you sign in.",
+    failed:
+      "Couldn’t check your fingerprint. Try again or sign in with your password.",
+    invalidated:
+      "The fingerprints on this phone have changed. Sign in with your password, then you can turn fingerprint sign-in on again.",
+    passwordChanged:
+      "Your password has changed. Sign in with the new password, then you can turn fingerprint sign-in on again.",
+    profileTitle: "Fingerprint sign-in",
+    profileOn: (email: string) => `On for ${email}.`,
+    profileOff:
+      "Off. After you sign in with your password, the app will offer to turn it on.",
+    disable: "Turn off",
+  },
   profile: {
     photoFailed: "Couldn’t upload the photo",
     avatarFailed: "Couldn’t change the avatar",
