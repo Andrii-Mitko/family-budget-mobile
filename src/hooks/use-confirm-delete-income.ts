@@ -12,9 +12,14 @@ export function useConfirmDeleteIncome() {
   const deleteIncome = useDeleteIncome();
 
   return (entry: IncomeEntryRow) => {
+    // Перенос залишку в базі збережено українською, показуємо мовою застосунку
+    const title = entry.carryover
+      ? t.income.carryover[entry.carryover]
+      : entry.title;
+
     Alert.alert(
       t.income.deleteTitle,
-      t.income.deleteMessage(entry.title, formatCurrency(entry.amount)),
+      t.income.deleteMessage(title, formatCurrency(entry.amount)),
       [
         { text: t.common.cancel, style: "cancel" },
         {
