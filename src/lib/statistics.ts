@@ -346,3 +346,11 @@ export const getPeriod = (state: PeriodState): StatisticsPeriod =>
   state.kind === "months"
     ? getMonthsPeriod(state.endMonth, state.months)
     : { from: state.from, to: state.to };
+
+// Зміна у відсотках, округлена до цілого, як на сайті;
+// null — раніше було 0, відсоток не має сенсу
+export const getChangePercent = (
+  current: number,
+  previous: number,
+): number | null =>
+  previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;

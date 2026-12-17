@@ -8,7 +8,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { BreakdownList, type BreakdownRow } from "@/components/breakdown-list";
+import {
+  BreakdownList,
+  type BreakdownRow,
+  type ChangeTone,
+} from "@/components/breakdown-list";
 import { Chip } from "@/components/chip";
 import { ExpenseFilterSheet } from "@/components/expense-filter-sheet";
 import { IncomeFilterSheet } from "@/components/income-filter-sheet";
@@ -26,6 +30,7 @@ import {
   buildStatisticsPath,
   describeExpenseFilter,
   EMPTY_EXPENSE_FILTER,
+  getChangePercent,
   getDefaultPeriodState,
   getPeriod,
   getStatColor,
@@ -149,11 +154,50 @@ export default function StatisticsScreen() {
   const hasNoFilters =
     isExpenseFilterEmpty(expenseFilter) && incomeIds.length === 0;
 
-  const rows = data
-    ? isExpenses
-      ? buildExpenseRows(data.expenses, t.statistics.uncategorized)
-      : buildIncomeRows(data.income)
-    : [];
+  const comparison = stats?.comparison ?? null;
+  // Більше витрат — погано, більше доходів — добре
+  const toneOf = (percent: number): ChangeTone =>
+    percent === 0 ? "neutral" : percent > 0 === isExpenses ? "bad" : "good";
+  const formatChange = (percent: number) =>
+    percent === 0
+      ? t.statistics.compare.same
+      : percent > 0
+        ? t.statistics.compare.up(percent)
+        : t.statistics.compare.down(Math.abs(percent));
+
+  const rows = (
+    data
+      ? isExpenses
+        ? buildExpenseRows(data.expenses, t.statistics.uncategorized)
+        : buildIncomeRows(data.income)
+      : []
+  ).map((row): BreakdownRow => {
+    if (!comparison) {
+      return row;
+    }
+
+    const percent = getChangePercent(row.amount, comparison.rows[row.id] ?? 0);
+
+    // Раніше такого не було — «нове»; без змін — нічого не показуємо
+    if (percent === null) {
+      return {
+        ...row,
+        change: { text: t.statistics.compare.rowNew, tone: "neutral" },
+      };
+    }
+
+    return percent === 0
+      ? row
+      : {
+          ...row,
+          change: { text: formatChange(percent), tone: toneOf(percent) },
+        };
+  });
+
+  const totalChange =
+    stats && comparison
+      ? getChangePercent(stats.total, comparison.total)
+      : null;
 
   const balance = data ? data.income.total - data.expenses.total : 0;
 
@@ -223,6 +267,27 @@ export default function StatisticsScreen() {
               <Text style={styles.summaryText}>
                 {t.statistics.average(formatCurrency(stats.averagePerMonth))}
               </Text>
+            )}
+
+            {comparison && (
+              <View style={styles.comparison}>
+                {totalChange !== null && (
+                  <Text
+                    style={[
+                      styles.changeBadge,
+                      styles[`change_${toneOf(totalChange)}`],
+                    ]}
+                  >
+                    {formatChange(totalChange)}
+                  </Text>
+                )}
+                <Text style={styles.comparisonText}>
+                  {t.statistics.compare.text(
+                    `${formatDate(comparison.from)} – ${formatDate(comparison.to)}`,
+                    formatCurrency(comparison.total),
+                  )}
+                </Text>
+              </View>
             )}
 
             {hasNoFilters && (
@@ -435,6 +500,38 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   summaryMuted: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  comparison: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 4,
+  },
+  changeBadge: {
+    overflow: "hidden",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.md,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  change_good: {
+    color: colors.positive,
+    backgroundColor: "rgba(46, 230, 168, 0.14)",
+  },
+  change_bad: {
+    color: colors.danger,
+    backgroundColor: "rgba(248, 113, 113, 0.14)",
+  },
+  change_neutral: {
+    color: colors.textSecondary,
+    backgroundColor: colors.surfaceSecondary,
+  },
+  comparisonText: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: 13,
   },

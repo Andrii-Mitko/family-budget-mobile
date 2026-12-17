@@ -456,6 +456,14 @@ export const uk = {
     received: "Отримано",
     filtered: " (з фільтром)",
     records: (count: number) => `записів: ${count}`,
+    compare: {
+      up: (percent: number) => `▲ ${percent} %`,
+      down: (percent: number) => `▼ ${percent} %`,
+      same: "без змін",
+      text: (range: string, amount: string) =>
+        `до попереднього періоду: ${range} — ${amount}`,
+      rowNew: "нове",
+    },
     average: (amount: string) => `У середньому ${amount} на місяць`,
     incomeShort: "Доходи",
     expensesShort: "Витрати",

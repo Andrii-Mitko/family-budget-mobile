@@ -262,6 +262,15 @@ type StatisticsRange = {
   to: string;
 };
 
+// Попередній період для «▲ 12 % до попереднього»: ті самі фільтри, такий самий відрізок часу
+export type PeriodComparison = {
+  from: string;
+  to: string;
+  total: number;
+  // Суми за id рядка: розділ (витрати) чи стаття (доходи)
+  rows: Record<string, number>;
+};
+
 export type ExpenseStatistics = {
   query: StatisticsRange;
   total: number;
@@ -274,6 +283,8 @@ export type ExpenseStatistics = {
   groupOptions: StatisticsGroupOption[];
   // Постійні витрати для фільтра
   fixedOptions: StatisticsItemOption[];
+  // null — період ще не почався; старий сервер поля не має
+  comparison?: PeriodComparison | null;
 };
 
 export type IncomeStatistics = {
@@ -287,6 +298,7 @@ export type IncomeStatistics = {
   options: StatisticsItemOption[];
   // Разові доходи за назвою
   monthOptions: StatisticsItemOption[];
+  comparison?: PeriodComparison | null;
 };
 
 // Відповідь GET /api/v1/statistics

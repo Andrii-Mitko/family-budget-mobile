@@ -446,6 +446,14 @@ export const en: Messages = {
     received: "Received",
     filtered: " (filtered)",
     records: (count: number) => `entries: ${count}`,
+    compare: {
+      up: (percent: number) => `▲ ${percent}%`,
+      down: (percent: number) => `▼ ${percent}%`,
+      same: "no change",
+      text: (range: string, amount: string) =>
+        `vs the previous period: ${range} — ${amount}`,
+      rowNew: "new",
+    },
     average: (amount: string) => `On average ${amount} per month`,
     incomeShort: "Income",
     expensesShort: "Expenses",

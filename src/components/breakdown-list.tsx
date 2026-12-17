@@ -11,6 +11,16 @@ export type BreakdownRow = {
   color: string;
   // Категорії розділу; якщо є, рядок розгортається
   children?: StatRow[];
+  // Зміна до попереднього періоду: «▲ 12 %»
+  change?: { text: string; tone: ChangeTone };
+};
+
+export type ChangeTone = "good" | "bad" | "neutral";
+
+const toneColor: Record<ChangeTone, string> = {
+  good: colors.positive,
+  bad: colors.danger,
+  neutral: colors.textMuted,
 };
 
 type BreakdownListProps = {
@@ -53,6 +63,16 @@ export function BreakdownList({ rows, total }: BreakdownListProps) {
                 <Text style={styles.label} numberOfLines={1}>
                   {row.label}
                 </Text>
+                {row.change && (
+                  <Text
+                    style={[
+                      styles.change,
+                      { color: toneColor[row.change.tone] },
+                    ]}
+                  >
+                    {row.change.text}
+                  </Text>
+                )}
                 <Text style={styles.amount}>{formatCurrency(row.amount)}</Text>
               </View>
               <View style={styles.line}>
@@ -127,6 +147,10 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.text,
     fontSize: 15,
+    fontWeight: "600",
+  },
+  change: {
+    fontSize: 12,
     fontWeight: "600",
   },
   amount: {
