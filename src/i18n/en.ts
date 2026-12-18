@@ -64,6 +64,18 @@ export const en: Messages = {
     invalidCredentials: "Wrong email or password",
   },
 
+  errorScreen: {
+    title: "Something went wrong",
+    text: "This screen crashed. Try again, and if that doesn’t help, restart the app.",
+    retry: "Try again",
+  },
+
+  notFound: {
+    title: "Screen not found",
+    text: "The link may be outdated.",
+    home: "Go home",
+  },
+
   screens: {
     profile: "Profile",
     settings: "Members & invitations",

@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { StatusScreen } from "@/components/status-screen";
 import { colors } from "@/constants/theme";
-import { I18nProvider, useI18n } from "@/i18n";
+import { getMessages, I18nProvider, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 
@@ -37,6 +38,29 @@ const editorOptions = {
   headerTintColor: colors.text,
   headerShadowVisible: false,
 } as const;
+
+// Падіння будь-якого екрана. Провайдерів тут немає, тому тексти через getMessages
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const t = getMessages().errorScreen;
+
+  // Якщо збій стався ще під заставкою, без цього вона лишилася б назавжди
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return (
+    <>
+      <StatusBar style="light" />
+      <StatusScreen
+        icon={{ ios: "exclamationmark.triangle", android: "warning" }}
+        title={t.title}
+        text={t.text}
+        actionTitle={t.retry}
+        onAction={() => void retry()}
+      />
+    </>
+  );
+}
 
 // Мова потрібна вже в заголовках екранів, тому провайдери стоять вище навігатора
 export default function RootLayout() {
