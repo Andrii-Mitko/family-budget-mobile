@@ -12,10 +12,6 @@
         "buildType": "apk"
       }
     },
-    "tester": {
-      "extends": "preview",
-      "channel": "tester"
-    },
     "production": {
       "channel": "production",
       "autoIncrement": true,
