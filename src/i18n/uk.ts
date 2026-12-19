@@ -71,6 +71,8 @@ export const uk = {
     unknown: "Щось пішло не так. Спробуйте ще раз",
     network: "Немає зв’язку з сервером. Перевірте інтернет",
     invalidCredentials: "Невірна пошта або пароль",
+    emailNotVerified:
+      "Пошту ще не підтверджено. Ми надіслали новий лист — відкрийте посилання в ньому",
   } as Record<string, string>,
 
   errorScreen: {
@@ -146,6 +148,10 @@ export const uk = {
     privacy: "Політикою конфіденційності",
     haveAccount: "Вже є акаунт? ",
     login: "Увійти",
+    checkEmailTitle: "Перевірте пошту",
+    checkEmailText: (email: string) =>
+      `Ми надіслали лист на ${email}. Відкрийте посилання в ньому, а потім увійдіть. Не бачите листа — перевірте папку «Спам».`,
+    toLogin: "Перейти до входу",
   },
 
   home: {

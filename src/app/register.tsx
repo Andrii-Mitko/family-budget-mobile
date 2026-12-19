@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { LanguageSwitch } from "@/components/language-switch";
+import { StatusScreen } from "@/components/status-screen";
 import { TextField } from "@/components/text-field";
 import { colors, radius } from "@/constants/theme";
 import { useRegister } from "@/hooks/use-register";
@@ -38,6 +39,8 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  // Пошта, на яку пішов лист підтвердження: тоді замість форми підказка
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   // Швидка перевірка до запиту; остаточно все перевіряє сервер
   const validate = (): FieldErrors => {
@@ -87,7 +90,8 @@ export default function RegisterScreen() {
         ? { ...account, mode, familyName: familyName.trim() }
         : { ...account, mode, inviteCode: inviteCode.trim() },
       {
-        // Після успіху сесія збережеться сама, і router відкриє головний екран
+        // Увійти можна лише після посилання з листа
+        onSuccess: () => setSentTo(account.email),
         onError: (error) => {
           if (error instanceof ApiRequestError) {
             if (error.code === "validation") {
@@ -108,6 +112,18 @@ export default function RegisterScreen() {
   };
 
   const fieldError = (name: string) => fieldErrors[name]?.[0];
+
+  if (sentTo) {
+    return (
+      <StatusScreen
+        icon={{ ios: "envelope", android: "mail" }}
+        title={t.register.checkEmailTitle}
+        text={t.register.checkEmailText(sentTo)}
+        actionTitle={t.register.toLogin}
+        onAction={() => router.replace("/login")}
+      />
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>

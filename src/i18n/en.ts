@@ -62,6 +62,8 @@ export const en: Messages = {
     unknown: "Something went wrong. Please try again",
     network: "Can’t reach the server. Check your internet connection",
     invalidCredentials: "Wrong email or password",
+    emailNotVerified:
+      "Your email isn’t confirmed yet. We’ve sent a new email — open the link in it",
   },
 
   errorScreen: {
@@ -136,6 +138,10 @@ export const en: Messages = {
     privacy: "Privacy Policy",
     haveAccount: "Already have an account? ",
     login: "Sign in",
+    checkEmailTitle: "Check your email",
+    checkEmailText: (email: string) =>
+      `We’ve sent an email to ${email}. Open the link in it, then sign in. Can’t find it? Check your Spam folder.`,
+    toLogin: "Go to sign in",
   },
 
   home: {

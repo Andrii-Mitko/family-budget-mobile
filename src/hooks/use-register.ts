@@ -5,8 +5,7 @@ import { getLanguage } from "@/i18n";
 import { API_URL } from "@/lib/config";
 import type { RegisterBody, RegisterResponse } from "@/types/api";
 
-// Через authClient.$fetch, а не звичайний fetch: плагін Better Auth збереже
-// cookie сесії з відповіді, і застосунок одразу відкриє головний екран
+// Сесії у відповіді немає: спершу людина підтверджує пошту за посиланням з листа
 async function register(body: RegisterBody): Promise<RegisterResponse> {
   const { data, error } = await authClient.$fetch<RegisterResponse>(
     `${API_URL}/api/v1/register`,

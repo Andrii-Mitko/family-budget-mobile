@@ -25,12 +25,17 @@ import {
 } from "@/lib/biometric-login";
 import { WEB_LINKS } from "@/lib/config";
 
-// 401 — невірні дані, 429 — ліміт спроб, решта — проблема зі зв'язком чи сервером
+// 401 — невірні дані, 403 — пошту не підтверджено, 429 — ліміт спроб,
+// решта — проблема зі зв'язком чи сервером
 function getSignInErrorText(status: number): string {
   const { errors } = getMessages();
 
   if (status === 401) {
     return errors.invalidCredentials;
+  }
+
+  if (status === 403) {
+    return errors.emailNotVerified;
   }
 
   if (status === 429) {
