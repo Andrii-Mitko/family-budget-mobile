@@ -31,6 +31,34 @@ export function findCategory(
   return null;
 }
 
+export type CategoryPreview = {
+  // Найчастіші категорії розділу, не більше limit
+  names: string[];
+  // Скільки ще категорій не влізло
+  more: number;
+};
+
+// Підпис під плиткою розділу: найчастіші категорії, а за рівної частоти — як у списку.
+// Те саме, що getCategoryPreview на сайті (lib/expense-steps.ts)
+export function getCategoryPreview(
+  group: PickerGroup,
+  uses: Record<string, number>,
+  limit = 3,
+): CategoryPreview {
+  const ranked = group.categories
+    .map((category, index) => ({
+      name: category.name,
+      index,
+      count: uses[category.id] ?? 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.index - b.index);
+
+  return {
+    names: ranked.slice(0, limit).map((item) => item.name),
+    more: Math.max(group.categories.length - limit, 0),
+  };
+}
+
 // [a, b, c, d, e] по 2 → [[a, b], [c, d], [e, null]]: останній ряд добиваємо
 // порожніми клітинками, щоб усі кнопки мали однакову ширину
 export function toRows<T>(items: T[], columns: number): (T | null)[][] {

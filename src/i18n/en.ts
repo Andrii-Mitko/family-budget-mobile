@@ -145,7 +145,7 @@ export const en: Messages = {
   },
 
   home: {
-    greeting: (name: string) => `Hi, ${name} 👋`,
+    greeting: (name: string) => `Hi, ${name}`,
     pendingTitle: "Waiting for approval",
     pendingText:
       "A family manager has to approve your request. Pull down to check again.",
@@ -169,6 +169,7 @@ export const en: Messages = {
 
   expenses: {
     added: "Added",
+    moreCategories: (count: number) => `${count}\u00a0more`,
     addedFor: (day: string) =>
       `Added for ${day}. You’ll see it in the “Month” tab.`,
     submit: "Add expense",
@@ -462,8 +463,8 @@ export const en: Messages = {
   },
 
   statistics: {
-    expenses: "💸 Expenses",
-    income: "💰 Income",
+    expenses: "Expenses",
+    income: "Income",
     spent: "Spent",
     received: "Received",
     filtered: " (filtered)",
@@ -490,7 +491,7 @@ export const en: Messages = {
     tapGroup: "Tap a section to see its categories",
     byMonth: "By month",
     uncategorized: "Uncategorized",
-    fixedExpenses: "🔁 Recurring expenses",
+    fixedExpenses: "Recurring expenses",
     periods: {
       month: "Month",
       quarter: "3 mo.",
@@ -541,11 +542,11 @@ export const en: Messages = {
     expenseHint:
       "Check a whole section or tap ▾ to choose individual categories. Nothing selected — all expenses are counted.",
     selectedOf: (selected: number, total: number) => `${selected} of ${total}`,
-    fixedExpenses: "🔁 Recurring expenses",
+    fixedExpenses: "Recurring expenses",
     incomeTitle: "Which income to count",
     incomeHint: "Nothing selected — all income is counted.",
-    fixedIncome: "🔁 Recurring",
-    oneTimeIncome: "💰 One-time",
+    fixedIncome: "Recurring",
+    oneTimeIncome: "One-time",
   },
 
   exportDialog: "Export data",

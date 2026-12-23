@@ -9,18 +9,24 @@ import {
   View,
 } from "react-native";
 import { ExpenseRow } from "@/components/expense-row";
+import { GroupIcon } from "@/components/group-icon";
 import { colors, radius } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { getErrorMessage } from "@/lib/errors";
-import { getVisibleGroups, toRows } from "@/lib/expense-groups";
+import {
+  getCategoryPreview,
+  getVisibleGroups,
+  toRows,
+} from "@/lib/expense-groups";
 import { formatCurrency } from "@/lib/format";
-import { getStatColor } from "@/lib/statistics";
 import { useI18n } from "@/i18n";
 import type { PickerGroup } from "@/types/api";
 
-// Перший крок: розділи плиткою, під ними сьогоднішні витрати
+const NO_USES: Record<string, number> = {};
+
+// Перший крок: розділи плиткою з найчастішими категоріями, під ними сьогоднішні витрати
 export default function ExpenseGroupsScreen() {
   const { t } = useI18n();
 
@@ -29,6 +35,7 @@ export default function ExpenseGroupsScreen() {
   const { openExpense } = useOpenEditor();
 
   const groups = data ? getVisibleGroups(data.groups) : [];
+  const uses = data?.categoryUses ?? NO_USES;
 
   const openGroup = (group: PickerGroup) => {
     const [onlyCategory] = group.categories;
@@ -83,8 +90,12 @@ export default function ExpenseGroupsScreen() {
                       );
                     }
 
-                    // Той самий порядок кольорів, що в статистиці
-                    const color = getStatColor(rowIndex * 2 + cellIndex);
+                    const preview = getCategoryPreview(group, uses);
+                    const subtitle =
+                      preview.names.join(", ") +
+                      (preview.more > 0
+                        ? `\u00a0· ${t.expenses.moreCategories(preview.more)}`
+                        : "");
 
                     return (
                       <Pressable
@@ -97,18 +108,14 @@ export default function ExpenseGroupsScreen() {
                           pressed && styles.pressed,
                         ]}
                       >
-                        <View
-                          style={[
-                            styles.icon,
-                            { backgroundColor: `${color}26` },
-                          ]}
-                        >
-                          <Text style={styles.iconText}>
-                            {group.icon ?? "📁"}
-                          </Text>
+                        <View style={styles.icon}>
+                          <GroupIcon icon={group.icon} size={20} />
                         </View>
                         <Text style={styles.tileText} numberOfLines={2}>
                           {group.name}
+                        </Text>
+                        <Text style={styles.tileCategories} numberOfLines={3}>
+                          {subtitle}
                         </Text>
                       </Pressable>
                     );
@@ -169,12 +176,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tile: {
-    minHeight: 96,
+    minHeight: 132,
     alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    padding: 12,
-    borderRadius: radius.xl,
+    justifyContent: "flex-start",
+    gap: 6,
+    paddingVertical: 16,
+    paddingHorizontal: 10,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -183,19 +191,26 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: `${colors.accent}8c`,
     alignItems: "center",
     justifyContent: "center",
-  },
-  iconText: {
-    fontSize: 22,
+    marginBottom: 4,
   },
   tileText: {
     color: colors.text,
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  // Найчастіші категорії дрібним сірим текстом
+  tileCategories: {
+    color: colors.textMuted,
+    fontSize: 12,
+    lineHeight: 16,
     textAlign: "center",
   },
   error: {

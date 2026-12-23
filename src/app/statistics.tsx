@@ -48,31 +48,20 @@ import type {
 
 type Zone = "expenses" | "income";
 
-const FIXED_GROUP_ID = "fixed";
-
 // Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
 function buildExpenseRows(
   expenses: ExpenseStatistics,
   uncategorizedLabel: string,
 ): BreakdownRow[] {
-  const icons = new Map(
-    expenses.groupOptions.map((group) => [group.id, group.icon]),
-  );
-
-  const rows: BreakdownRow[] = expenses.groups.map((group, index) => {
-    const icon =
-      group.id === FIXED_GROUP_ID ? "🔁" : (icons.get(group.id) ?? null);
-
-    return {
-      id: group.id,
-      label: `${icon ? `${icon} ` : ""}${group.label}`,
-      amount: group.amount,
-      color: getStatColor(index),
-      children: expenses.categories.filter(
-        (category) => category.meta === group.label,
-      ),
-    };
-  });
+  const rows: BreakdownRow[] = expenses.groups.map((group, index) => ({
+    id: group.id,
+    label: group.label,
+    amount: group.amount,
+    color: getStatColor(index),
+    children: expenses.categories.filter(
+      (category) => category.meta === group.label,
+    ),
+  }));
 
   const uncategorized = expenses.categories.filter(
     (category) => !category.meta,
@@ -520,11 +509,11 @@ const styles = StyleSheet.create({
   },
   change_good: {
     color: colors.positive,
-    backgroundColor: "rgba(46, 230, 168, 0.14)",
+    backgroundColor: "rgba(140, 199, 161, 0.14)",
   },
   change_bad: {
     color: colors.danger,
-    backgroundColor: "rgba(248, 113, 113, 0.14)",
+    backgroundColor: "rgba(227, 141, 136, 0.14)",
   },
   change_neutral: {
     color: colors.textSecondary,

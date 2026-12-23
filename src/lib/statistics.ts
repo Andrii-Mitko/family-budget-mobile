@@ -221,10 +221,8 @@ export function describeExpenseFilter(
   const tags: FilterTag[] = [];
 
   for (const group of groups) {
-    const prefix = group.icon ? `${group.icon} ` : "";
-
     if (filter.groupIds.includes(group.id)) {
-      tags.push({ key: `group:${group.id}`, label: `${prefix}${group.name}` });
+      tags.push({ key: `group:${group.id}`, label: group.name });
       continue;
     }
 
@@ -232,7 +230,7 @@ export function describeExpenseFilter(
       if (filter.categoryIds.includes(category.id)) {
         tags.push({
           key: `category:${category.id}`,
-          label: `${prefix}${category.name}`,
+          label: category.name,
         });
       }
     }
@@ -244,7 +242,7 @@ export function describeExpenseFilter(
 
   for (const option of fixedOptions) {
     if (filter.fixedIds.includes(option.id)) {
-      tags.push({ key: `fixed:${option.id}`, label: `🔁 ${option.title}` });
+      tags.push({ key: `fixed:${option.id}`, label: option.title });
     }
   }
 
@@ -313,19 +311,19 @@ export function buildStatisticsPath(
 
 /* ---------- Кольори ---------- */
 
-// Палітра з tokens.css сайту; решта розділів — сірим
+// Та сама приглушена палітра, що на сайті (lib/group-colors.ts); решта розділів — сірим
 export const STAT_COLORS = [
-  "#9a7bff",
-  "#22d3ee",
-  "#f472b6",
-  "#fb923c",
-  "#fbbf24",
-  "#2ee6a8",
-  "#ff6b8b",
-  "#60a5fa",
+  "#d4c4a0",
+  "#8fa6c1",
+  "#9db89a",
+  "#c9a0a0",
+  "#a79cc0",
+  "#c8a27c",
+  "#86b5b0",
+  "#b5b0a6",
 ];
 
-export const OTHER_COLOR = "#747ea6";
+export const OTHER_COLOR = "#6e6a63";
 
 export const getStatColor = (index: number): string =>
   STAT_COLORS[index] ?? OTHER_COLOR;

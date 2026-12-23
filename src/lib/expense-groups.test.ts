@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findCategory, getVisibleGroups, toRows } from "@/lib/expense-groups";
+import {
+  findCategory,
+  getCategoryPreview,
+  getVisibleGroups,
+  toRows,
+} from "@/lib/expense-groups";
 import type { PickerGroup } from "@/types/api";
 
 const groups: PickerGroup[] = [
@@ -51,5 +56,35 @@ describe("toRows", () => {
       ["c", null],
     ]);
     expect(toRows([], 3)).toEqual([]);
+  });
+});
+
+describe("getCategoryPreview", () => {
+  const many: PickerGroup = {
+    id: "shop",
+    name: "Покупки",
+    icon: null,
+    categories: ["А", "Б", "В", "Г", "Д"].map((name) => ({
+      id: name,
+      name,
+    })),
+  };
+
+  it("спершу найчастіші, далі як у списку, решта — числом", () => {
+    expect(getCategoryPreview(many, { Д: 5, Б: 2, В: 2 })).toEqual({
+      names: ["Д", "Б", "В"],
+      more: 2,
+    });
+  });
+
+  it("без витрат показує перші за списком", () => {
+    expect(getCategoryPreview(many, {})).toEqual({
+      names: ["А", "Б", "В"],
+      more: 2,
+    });
+    expect(getCategoryPreview(groups[1]!, {})).toEqual({
+      names: ["Ринок", "Кафе"],
+      more: 0,
+    });
   });
 });

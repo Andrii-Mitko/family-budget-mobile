@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { GroupIcon } from "@/components/group-icon";
 import { colors, radius } from "@/constants/theme";
 import { useI18n } from "@/i18n";
-import { getStatColor } from "@/lib/statistics";
 import type { PickerGroup } from "@/types/api";
 
 type CategoryPickerProps = {
@@ -33,7 +33,7 @@ function toRows(categories: Category[]): (Category | null)[][] {
   return rows;
 }
 
-// Розділ — картка з кольоровою назвою, категорії — сітка кнопок усередині
+// Розділ — картка з іконкою й назвою, категорії — сітка кнопок усередині
 export function CategoryPicker({
   groups,
   selectedId,
@@ -49,17 +49,14 @@ export function CategoryPicker({
 
   return (
     <View style={styles.list}>
-      {visibleGroups.map((group, groupIndex) => {
-        // Той самий порядок кольорів, що в статистиці
-        const color = getStatColor(groupIndex);
-
+      {visibleGroups.map((group) => {
         return (
           <View key={group.id} style={styles.group}>
             <View style={styles.header}>
-              <View style={[styles.icon, { backgroundColor: `${color}26` }]}>
-                <Text style={styles.iconText}>{group.icon ?? "📁"}</Text>
+              <View style={styles.icon}>
+                <GroupIcon icon={group.icon} size={17} />
               </View>
-              <Text style={[styles.groupTitle, { color }]} numberOfLines={1}>
+              <Text style={styles.groupTitle} numberOfLines={1}>
                 {group.name}
               </Text>
             </View>
@@ -84,10 +81,7 @@ export function CategoryPicker({
                       style={({ pressed }) => [
                         styles.cell,
                         styles.chip,
-                        isSelected && {
-                          borderColor: color,
-                          backgroundColor: `${color}33`,
-                        },
+                        isSelected && styles.chipSelected,
                         pressed && styles.pressed,
                       ]}
                     >
@@ -134,11 +128,10 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: `${colors.accent}8c`,
     alignItems: "center",
     justifyContent: "center",
-  },
-  iconText: {
-    fontSize: 17,
   },
   groupTitle: {
     flex: 1,
@@ -163,6 +156,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     paddingVertical: 8,
     paddingHorizontal: 6,
+  },
+  chipSelected: {
+    borderColor: colors.accent,
+    backgroundColor: `${colors.accent}2e`,
   },
   pressed: {
     opacity: 0.7,

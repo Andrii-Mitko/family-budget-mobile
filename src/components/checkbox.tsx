@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   mark: {
-    color: colors.background,
+    color: colors.onAccent,
     fontSize: 14,
     fontWeight: "800",
     lineHeight: 16,

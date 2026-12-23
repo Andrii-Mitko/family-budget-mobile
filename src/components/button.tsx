@@ -19,6 +19,8 @@ export function Button({
   disabled = false,
 }: ButtonProps) {
   const isInactive = disabled || loading;
+  // На суцільній заливці (шампанське, червоний) текст темний
+  const isFilled = variant === "primary" || variant === "danger";
 
   return (
     <Pressable
@@ -34,11 +36,12 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={isFilled ? colors.onAccent : colors.text} />
       ) : (
         <Text
           style={[
             styles.title,
+            isFilled && styles.titleFilled,
             variant === "dangerOutline" && styles.titleDanger,
           ]}
         >
@@ -83,6 +86,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontWeight: "600",
+  },
+  titleFilled: {
+    color: colors.onAccent,
   },
   titleDanger: {
     color: colors.danger,

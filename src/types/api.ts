@@ -46,6 +46,8 @@ export type ExpenseListItem = {
 
 export type ExpensesTodayResponse = {
   groups: PickerGroup[];
+  // Скільки витрат у кожній категорії за останні 2 місяці; старий сервер не надсилає
+  categoryUses?: Record<string, number>;
   expenses: ExpenseListItem[];
   dayTotal: number;
 };

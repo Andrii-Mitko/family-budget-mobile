@@ -10,7 +10,6 @@ import {
 import { colors, radius } from "@/constants/theme";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { getVisibleGroups, toRows } from "@/lib/expense-groups";
-import { getStatColor } from "@/lib/statistics";
 import { useI18n } from "@/i18n";
 
 // Другий крок: категорії вибраного розділу
@@ -20,17 +19,13 @@ export default function ExpenseCategoriesScreen() {
   const { data, isPending } = useTodayExpenses();
 
   const groups = data ? getVisibleGroups(data.groups) : [];
-  const groupIndex = groups.findIndex((group) => group.id === groupId);
-  const group = groups[groupIndex];
-  const color = getStatColor(Math.max(groupIndex, 0));
+  const group = groups.find((item) => item.id === groupId);
 
   return (
     <>
       <Stack.Screen
         options={{
-          title: group
-            ? [group.icon, group.name].filter(Boolean).join(" ")
-            : "",
+          title: group?.name ?? "",
         }}
       />
 
@@ -64,8 +59,7 @@ export default function ExpenseCategoriesScreen() {
                     style={({ pressed }) => [
                       styles.cell,
                       styles.chip,
-                      { borderColor: `${color}80` },
-                      pressed && { backgroundColor: `${color}33` },
+                      pressed && styles.chipPressed,
                     ]}
                   >
                     <Text style={styles.chipText} numberOfLines={2}>
@@ -102,9 +96,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 8,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  chipPressed: {
+    borderColor: `${colors.accent}73`,
+    backgroundColor: colors.surfaceSecondary,
   },
   chipText: {
     color: colors.text,

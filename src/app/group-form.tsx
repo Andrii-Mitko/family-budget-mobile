@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
+import { GroupIcon } from "@/components/group-icon";
 import { GROUP_ICONS } from "@/constants/group-icons";
 import { colors, radius } from "@/constants/theme";
 import {
@@ -146,11 +147,12 @@ export default function GroupFormScreen() {
             <Pressable
               key={item}
               accessibilityRole="button"
+              accessibilityLabel={item}
               accessibilityState={{ selected: icon === item }}
               onPress={() => setIcon(item)}
               style={[styles.icon, icon === item && styles.iconSelected]}
             >
-              <Text style={styles.iconText}>{item}</Text>
+              <GroupIcon icon={item} size={24} />
             </Pressable>
           ))}
         </View>
@@ -208,9 +210,6 @@ const styles = StyleSheet.create({
   iconSelected: {
     borderColor: colors.accent,
     borderWidth: 2,
-  },
-  iconText: {
-    fontSize: 24,
   },
   noIcon: {
     color: colors.textMuted,

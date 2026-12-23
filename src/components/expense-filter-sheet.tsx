@@ -94,7 +94,7 @@ export function ExpenseFilterSheet({
         return (
           <View key={group.id} style={styles.group}>
             <CheckRow
-              label={`${group.icon ? `${group.icon} ` : ""}${group.name}`}
+              label={group.name}
               state={state}
               muted={group.isHidden}
               hint={

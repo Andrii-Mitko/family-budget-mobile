@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { SymbolView } from "expo-symbols";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { TextField } from "@/components/text-field";
@@ -284,7 +285,14 @@ export default function DeleteAccountScreen() {
         {showSteps && (
           <>
             <View style={styles.warning}>
-              <Text style={styles.warningTitle}>⚠️ {warningTitle}</Text>
+              <View style={styles.warningHeader}>
+                <SymbolView
+                  name={{ ios: "exclamationmark.triangle", android: "warning" }}
+                  tintColor={colors.danger}
+                  size={18}
+                />
+                <Text style={styles.warningTitle}>{warningTitle}</Text>
+              </View>
               {warningItems.map((item) => (
                 <Text key={item} style={styles.warningItem}>
                   • {item}
@@ -459,11 +467,17 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 6,
   },
+  warningHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
   warningTitle: {
+    flexShrink: 1,
     color: colors.danger,
     fontSize: 17,
     fontWeight: "700",
-    marginBottom: 4,
   },
   warningItem: {
     color: colors.text,

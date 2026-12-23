@@ -29,7 +29,12 @@ export function showToast(message: string) {
 }
 
 export function Toast() {
-  const message = useSyncExternalStore(subscribe, () => current);
+  // Третій аргумент — для серверного рендеру веб-версії: там повідомлень немає
+  const message = useSyncExternalStore(
+    subscribe,
+    () => current,
+    () => null,
+  );
 
   if (!message) {
     return null;

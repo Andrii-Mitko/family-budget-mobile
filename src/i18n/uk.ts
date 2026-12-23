@@ -155,7 +155,7 @@ export const uk = {
   },
 
   home: {
-    greeting: (name: string) => `Привіт, ${name} 👋`,
+    greeting: (name: string) => `Привіт, ${name}`,
     pendingTitle: "Очікуємо підтвердження",
     pendingText:
       "Адміністратор сім’ї має підтвердити вашу заявку. Потягніть екран вниз, щоб перевірити ще раз.",
@@ -179,6 +179,7 @@ export const uk = {
 
   expenses: {
     added: "Додано",
+    moreCategories: (count: number) => `ще\u00a0${count}`,
     addedFor: (day: string) => `Додано на ${day}. Її видно у вкладці «Місяць».`,
     submit: "Додати витрату",
     today: "Сьогодні",
@@ -471,8 +472,8 @@ export const uk = {
   },
 
   statistics: {
-    expenses: "💸 Витрати",
-    income: "💰 Доходи",
+    expenses: "Витрати",
+    income: "Доходи",
     spent: "Витрачено",
     received: "Отримано",
     filtered: " (з фільтром)",
@@ -499,7 +500,7 @@ export const uk = {
     tapGroup: "Натисніть на розділ, щоб побачити його категорії",
     byMonth: "По місяцях",
     uncategorized: "Без категорії",
-    fixedExpenses: "🔁 Постійні витрати",
+    fixedExpenses: "Постійні витрати",
     periods: {
       month: "Місяць",
       quarter: "3 міс.",
@@ -551,11 +552,11 @@ export const uk = {
     expenseHint:
       "Позначте розділ цілком або натисніть ▾, щоб обрати окремі категорії. Нічого не обрано — рахуються всі витрати.",
     selectedOf: (selected: number, total: number) => `${selected} з ${total}`,
-    fixedExpenses: "🔁 Постійні витрати",
+    fixedExpenses: "Постійні витрати",
     incomeTitle: "Які доходи рахувати",
     incomeHint: "Нічого не обрано — рахуються всі доходи.",
-    fixedIncome: "🔁 Постійні",
-    oneTimeIncome: "💰 Разові",
+    fixedIncome: "Постійні",
+    oneTimeIncome: "Разові",
   },
 
   exportDialog: "Експорт даних",

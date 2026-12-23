@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { Button } from "@/components/button";
+import { GroupIcon } from "@/components/group-icon";
 import { colors, radius } from "@/constants/theme";
 import { useRestoreCategory, useRestoreGroup } from "@/hooks/use-categories";
 import { useSettings } from "@/hooks/use-settings";
@@ -100,11 +101,15 @@ export default function CategoriesScreen() {
               pressed && styles.pressed,
             ]}
           >
+            <GroupIcon
+              icon={group.icon}
+              size={20}
+              color={group.isHidden ? colors.textMuted : colors.accent}
+            />
             <Text
               style={[styles.groupName, group.isHidden && styles.hiddenText]}
               numberOfLines={1}
             >
-              {group.icon ? `${group.icon} ` : ""}
               {group.name}
             </Text>
             {group.isHidden ? (
