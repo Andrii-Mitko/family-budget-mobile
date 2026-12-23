@@ -169,6 +169,9 @@ export const en: Messages = {
 
   expenses: {
     added: "Added",
+    saved: "Saved",
+    pickGroup: "Choose a section",
+    changeCategory: "Change category",
     moreCategories: (count: number) => `${count}\u00a0more`,
     addedFor: (day: string) =>
       `Added for ${day}. You’ll see it in the “Month” tab.`,

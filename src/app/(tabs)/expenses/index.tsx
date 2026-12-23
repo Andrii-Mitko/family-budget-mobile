@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,17 +8,13 @@ import {
   View,
 } from "react-native";
 import { ExpenseRow } from "@/components/expense-row";
-import { GroupIcon } from "@/components/group-icon";
-import { colors, radius } from "@/constants/theme";
+import { GroupGrid } from "@/components/group-grid";
+import { colors } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { getErrorMessage } from "@/lib/errors";
-import {
-  getCategoryPreview,
-  getVisibleGroups,
-  toRows,
-} from "@/lib/expense-groups";
+import { getVisibleGroups } from "@/lib/expense-groups";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/i18n";
 import type { PickerGroup } from "@/types/api";
@@ -80,49 +75,7 @@ export default function ExpenseGroupsScreen() {
           {groups.length === 0 ? (
             <Text style={styles.empty}>{t.expenses.noCategories}</Text>
           ) : (
-            <View style={styles.grid}>
-              {toRows(groups, 2).map((row, rowIndex) => (
-                <View key={rowIndex} style={styles.row}>
-                  {row.map((group, cellIndex) => {
-                    if (!group) {
-                      return (
-                        <View key={`empty-${cellIndex}`} style={styles.cell} />
-                      );
-                    }
-
-                    const preview = getCategoryPreview(group, uses);
-                    const subtitle =
-                      preview.names.join(", ") +
-                      (preview.more > 0
-                        ? `\u00a0· ${t.expenses.moreCategories(preview.more)}`
-                        : "");
-
-                    return (
-                      <Pressable
-                        key={group.id}
-                        accessibilityRole="button"
-                        onPress={() => openGroup(group)}
-                        style={({ pressed }) => [
-                          styles.cell,
-                          styles.tile,
-                          pressed && styles.pressed,
-                        ]}
-                      >
-                        <View style={styles.icon}>
-                          <GroupIcon icon={group.icon} size={20} />
-                        </View>
-                        <Text style={styles.tileText} numberOfLines={2}>
-                          {group.name}
-                        </Text>
-                        <Text style={styles.tileCategories} numberOfLines={3}>
-                          {subtitle}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              ))}
-            </View>
+            <GroupGrid groups={groups} uses={uses} onSelect={openGroup} />
           )}
 
           <View style={styles.today}>
@@ -164,54 +117,6 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 24,
-  },
-  grid: {
-    gap: 12,
-  },
-  row: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  cell: {
-    flex: 1,
-  },
-  tile: {
-    minHeight: 132,
-    alignItems: "center",
-    justifyContent: "flex-start",
-    gap: 6,
-    paddingVertical: 16,
-    paddingHorizontal: 10,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  icon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: `${colors.accent}8c`,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 4,
-  },
-  tileText: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  // Найчастіші категорії дрібним сірим текстом
-  tileCategories: {
-    color: colors.textMuted,
-    fontSize: 12,
-    lineHeight: 16,
-    textAlign: "center",
   },
   error: {
     color: colors.danger,

@@ -1,15 +1,9 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { colors, radius } from "@/constants/theme";
+import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
+import { CategoryGrid } from "@/components/category-grid";
+import { colors } from "@/constants/theme";
 import { useTodayExpenses } from "@/hooks/use-expenses";
-import { getVisibleGroups, toRows } from "@/lib/expense-groups";
+import { getVisibleGroups } from "@/lib/expense-groups";
 import { useI18n } from "@/i18n";
 
 // Другий крок: категорії вибраного розділу
@@ -36,40 +30,17 @@ export default function ExpenseCategoriesScreen() {
           <Text style={styles.empty}>{t.expenses.groupMissing}</Text>
         )}
 
-        {group &&
-          toRows(group.categories, 3).map((row, rowIndex) => (
-            <View key={rowIndex} style={styles.row}>
-              {row.map((category, cellIndex) => {
-                if (!category) {
-                  return (
-                    <View key={`empty-${cellIndex}`} style={styles.cell} />
-                  );
-                }
-
-                return (
-                  <Pressable
-                    key={category.id}
-                    accessibilityRole="button"
-                    onPress={() =>
-                      router.push({
-                        pathname: "/expenses/add",
-                        params: { categoryId: category.id },
-                      })
-                    }
-                    style={({ pressed }) => [
-                      styles.cell,
-                      styles.chip,
-                      pressed && styles.chipPressed,
-                    ]}
-                  >
-                    <Text style={styles.chipText} numberOfLines={2}>
-                      {category.name}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
+        {group && (
+          <CategoryGrid
+            categories={group.categories}
+            onSelect={(category) =>
+              router.push({
+                pathname: "/expenses/add",
+                params: { categoryId: category.id },
+              })
+            }
+          />
+        )}
       </ScrollView>
     </>
   );
@@ -83,33 +54,6 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     gap: 12,
-  },
-  row: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  cell: {
-    flex: 1,
-  },
-  chip: {
-    minHeight: 72,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  chipPressed: {
-    borderColor: `${colors.accent}73`,
-    backgroundColor: colors.surfaceSecondary,
-  },
-  chipText: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
   },
   empty: {
     color: colors.textMuted,

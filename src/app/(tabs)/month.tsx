@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { ExpenseRow } from "@/components/expense-row";
 import { TabIcon } from "@/components/tab-icon";
+import { Toast } from "@/components/toast";
 import { colors, radius } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useMonthExpenses } from "@/hooks/use-expenses";
@@ -31,112 +32,120 @@ export default function MonthScreen() {
   const isCurrent = month >= currentMonth;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => void refetch()}
-          tintColor={colors.accent}
-        />
-      }
-    >
-      <View style={styles.switcher}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.month.previous}
-          onPress={() => setMonth((value) => shiftMonth(value, -1))}
-          hitSlop={12}
-          style={styles.arrow}
-        >
-          <TabIcon
-            name={{ ios: "chevron.left", android: "chevron_left" }}
-            color={colors.text}
+    <View style={styles.flex}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.accent}
           />
-        </Pressable>
+        }
+      >
+        <View style={styles.switcher}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.month.previous}
+            onPress={() => setMonth((value) => shiftMonth(value, -1))}
+            hitSlop={12}
+            style={styles.arrow}
+          >
+            <TabIcon
+              name={{ ios: "chevron.left", android: "chevron_left" }}
+              color={colors.text}
+            />
+          </Pressable>
 
-        <View style={styles.monthInfo}>
-          <Text style={styles.monthLabel}>{data?.monthLabel ?? " "}</Text>
-          {isFetching && !isRefetching && (
-            <ActivityIndicator size="small" color={colors.accent} />
-          )}
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.month.next}
-          accessibilityState={{ disabled: isCurrent }}
-          disabled={isCurrent}
-          onPress={() => setMonth((value) => shiftMonth(value, 1))}
-          hitSlop={12}
-          style={[styles.arrow, isCurrent && styles.arrowDisabled]}
-        >
-          <TabIcon
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            color={colors.text}
-          />
-        </Pressable>
-      </View>
-
-      {isPending && <ActivityIndicator color={colors.accent} />}
-
-      {error && (
-        <Text style={styles.error}>
-          {t.common.pullToRetry(getErrorMessage(error))}
-        </Text>
-      )}
-
-      {data && (
-        <>
-          <View style={styles.summary}>
-            <Text style={styles.summaryTotal}>
-              {formatCurrency(data.monthTotal)}
-            </Text>
-            <Text style={styles.summaryCount}>
-              {t.common.records(data.count)}
-            </Text>
+          <View style={styles.monthInfo}>
+            <Text style={styles.monthLabel}>{data?.monthLabel ?? " "}</Text>
+            {isFetching && !isRefetching && (
+              <ActivityIndicator size="small" color={colors.accent} />
+            )}
           </View>
 
-          {data.readOnly && (
-            <Text style={styles.notice}>{t.month[data.readOnly]}</Text>
-          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.month.next}
+            accessibilityState={{ disabled: isCurrent }}
+            disabled={isCurrent}
+            onPress={() => setMonth((value) => shiftMonth(value, 1))}
+            hitSlop={12}
+            style={[styles.arrow, isCurrent && styles.arrowDisabled]}
+          >
+            <TabIcon
+              name={{ ios: "chevron.right", android: "chevron_right" }}
+              color={colors.text}
+            />
+          </Pressable>
+        </View>
 
-          {data.days.length === 0 ? (
-            <Text style={styles.empty}>{t.month.empty}</Text>
-          ) : (
-            data.days.map((day) => (
-              <View key={day.date} style={styles.day}>
-                <View style={styles.dayHeader}>
-                  <Text style={styles.dayLabel}>{day.label}</Text>
-                  <Text style={styles.dayTotal}>
-                    {formatCurrency(day.total)}
-                  </Text>
+        {isPending && <ActivityIndicator color={colors.accent} />}
+
+        {error && (
+          <Text style={styles.error}>
+            {t.common.pullToRetry(getErrorMessage(error))}
+          </Text>
+        )}
+
+        {data && (
+          <>
+            <View style={styles.summary}>
+              <Text style={styles.summaryTotal}>
+                {formatCurrency(data.monthTotal)}
+              </Text>
+              <Text style={styles.summaryCount}>
+                {t.common.records(data.count)}
+              </Text>
+            </View>
+
+            {data.readOnly && (
+              <Text style={styles.notice}>{t.month[data.readOnly]}</Text>
+            )}
+
+            {data.days.length === 0 ? (
+              <Text style={styles.empty}>{t.month.empty}</Text>
+            ) : (
+              data.days.map((day) => (
+                <View key={day.date} style={styles.day}>
+                  <View style={styles.dayHeader}>
+                    <Text style={styles.dayLabel}>{day.label}</Text>
+                    <Text style={styles.dayTotal}>
+                      {formatCurrency(day.total)}
+                    </Text>
+                  </View>
+                  {day.expenses.map((expense) => (
+                    <ExpenseRow
+                      key={expense.id}
+                      expense={expense}
+                      onPress={
+                        expense.canEdit ? () => openExpense(expense) : undefined
+                      }
+                      onDelete={
+                        expense.canDelete
+                          ? () => confirmDelete(expense)
+                          : undefined
+                      }
+                    />
+                  ))}
                 </View>
-                {day.expenses.map((expense) => (
-                  <ExpenseRow
-                    key={expense.id}
-                    expense={expense}
-                    onPress={
-                      expense.canEdit ? () => openExpense(expense) : undefined
-                    }
-                    onDelete={
-                      expense.canDelete
-                        ? () => confirmDelete(expense)
-                        : undefined
-                    }
-                  />
-                ))}
-              </View>
-            ))
-          )}
-        </>
-      )}
-    </ScrollView>
+              ))
+            )}
+          </>
+        )}
+      </ScrollView>
+
+      {/* «Збережено» після редагування витрати */}
+      <Toast />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   screen: {
     flex: 1,
     backgroundColor: colors.background,

@@ -10,6 +10,7 @@ import { ExpenseRow } from "@/components/expense-row";
 import { IncomeRow } from "@/components/income-row";
 import { ItemRow } from "@/components/item-row";
 import { Section } from "@/components/section";
+import { Toast } from "@/components/toast";
 import { colors } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
@@ -57,119 +58,131 @@ export default function PreviousMonthScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={refetchAll}
-          tintColor={colors.accent}
-        />
-      }
-    >
-      {isPending && <ActivityIndicator color={colors.accent} />}
+    <View style={styles.flex}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetchAll}
+            tintColor={colors.accent}
+          />
+        }
+      >
+        {isPending && <ActivityIndicator color={colors.accent} />}
 
-      {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
+        {error && <Text style={styles.error}>{getErrorMessage(error)}</Text>}
 
-      <Text style={styles.hint}>
-        {t.previousMonth.hint(formatMonth(`${month}-01`))}
-      </Text>
+        <Text style={styles.hint}>
+          {t.previousMonth.hint(formatMonth(`${month}-01`))}
+        </Text>
 
-      {previous && (
-        <>
-          <Section title={t.previousMonth.income}>
-            {previous.income.length === 0 && (
-              <Text style={styles.emptyRow}>{t.common.none}</Text>
-            )}
-            {previous.income.map((item) => (
-              <ItemRow
-                key={item.id}
-                title={item.title}
-                amount={item.amount}
-                onPress={() => openItem("previous", "income", item)}
-              />
-            ))}
-          </Section>
-
-          <Section title={t.previousMonth.fixed}>
-            {previous.fixed.length === 0 && (
-              <Text style={styles.emptyRow}>{t.common.none}</Text>
-            )}
-            {previous.fixed.map((item) => (
-              <ItemRow
-                key={item.id}
-                title={item.title}
-                amount={item.amount}
-                onPress={() => openItem("previous", "fixed", item)}
-              />
-            ))}
-          </Section>
-        </>
-      )}
-
-      {income.data && (
-        <Section
-          title={t.previousMonth.oneOff}
-          description={t.previousMonth.total(formatCurrency(income.data.total))}
-        >
-          {income.data.entries.length === 0 && (
-            <Text style={styles.emptyRow}>{t.common.none}</Text>
-          )}
-          {income.data.entries.map((entry) => (
-            <IncomeRow
-              key={entry.id}
-              entry={entry}
-              onPress={entry.canEdit ? () => openIncome(entry) : undefined}
-              onDelete={
-                entry.canDelete ? () => confirmDeleteIncome(entry) : undefined
-              }
-            />
-          ))}
-        </Section>
-      )}
-
-      {expenses.data && (
-        <Section
-          title={t.previousMonth.expenses}
-          description={t.previousMonth.total(
-            formatCurrency(expenses.data.monthTotal),
-          )}
-        >
-          {expenses.data.days.length === 0 && (
-            <Text style={styles.emptyRow}>{t.common.none}</Text>
-          )}
-          {expenses.data.days.map((day) => (
-            <View key={day.date}>
-              <View style={styles.dayHeader}>
-                <Text style={styles.dayLabel}>{day.label}</Text>
-                <Text style={styles.dayTotal}>{formatCurrency(day.total)}</Text>
-              </View>
-              {day.expenses.map((expense) => (
-                <ExpenseRow
-                  key={expense.id}
-                  expense={expense}
-                  onPress={
-                    expense.canEdit ? () => openExpense(expense) : undefined
-                  }
-                  onDelete={
-                    expense.canDelete
-                      ? () => confirmDeleteExpense(expense)
-                      : undefined
-                  }
+        {previous && (
+          <>
+            <Section title={t.previousMonth.income}>
+              {previous.income.length === 0 && (
+                <Text style={styles.emptyRow}>{t.common.none}</Text>
+              )}
+              {previous.income.map((item) => (
+                <ItemRow
+                  key={item.id}
+                  title={item.title}
+                  amount={item.amount}
+                  onPress={() => openItem("previous", "income", item)}
                 />
               ))}
-            </View>
-          ))}
-        </Section>
-      )}
+            </Section>
 
-      <Text style={styles.hint}>{t.previousMonth.addHint}</Text>
-    </ScrollView>
+            <Section title={t.previousMonth.fixed}>
+              {previous.fixed.length === 0 && (
+                <Text style={styles.emptyRow}>{t.common.none}</Text>
+              )}
+              {previous.fixed.map((item) => (
+                <ItemRow
+                  key={item.id}
+                  title={item.title}
+                  amount={item.amount}
+                  onPress={() => openItem("previous", "fixed", item)}
+                />
+              ))}
+            </Section>
+          </>
+        )}
+
+        {income.data && (
+          <Section
+            title={t.previousMonth.oneOff}
+            description={t.previousMonth.total(
+              formatCurrency(income.data.total),
+            )}
+          >
+            {income.data.entries.length === 0 && (
+              <Text style={styles.emptyRow}>{t.common.none}</Text>
+            )}
+            {income.data.entries.map((entry) => (
+              <IncomeRow
+                key={entry.id}
+                entry={entry}
+                onPress={entry.canEdit ? () => openIncome(entry) : undefined}
+                onDelete={
+                  entry.canDelete ? () => confirmDeleteIncome(entry) : undefined
+                }
+              />
+            ))}
+          </Section>
+        )}
+
+        {expenses.data && (
+          <Section
+            title={t.previousMonth.expenses}
+            description={t.previousMonth.total(
+              formatCurrency(expenses.data.monthTotal),
+            )}
+          >
+            {expenses.data.days.length === 0 && (
+              <Text style={styles.emptyRow}>{t.common.none}</Text>
+            )}
+            {expenses.data.days.map((day) => (
+              <View key={day.date}>
+                <View style={styles.dayHeader}>
+                  <Text style={styles.dayLabel}>{day.label}</Text>
+                  <Text style={styles.dayTotal}>
+                    {formatCurrency(day.total)}
+                  </Text>
+                </View>
+                {day.expenses.map((expense) => (
+                  <ExpenseRow
+                    key={expense.id}
+                    expense={expense}
+                    onPress={
+                      expense.canEdit ? () => openExpense(expense) : undefined
+                    }
+                    onDelete={
+                      expense.canDelete
+                        ? () => confirmDeleteExpense(expense)
+                        : undefined
+                    }
+                  />
+                ))}
+              </View>
+            ))}
+          </Section>
+        )}
+
+        <Text style={styles.hint}>{t.previousMonth.addHint}</Text>
+      </ScrollView>
+
+      {/* «Збережено» після редагування витрати */}
+      <Toast />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   screen: {
     flex: 1,
     backgroundColor: colors.background,

@@ -1,19 +1,26 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { usePreventRemove } from "expo-router/react-navigation";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
+import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
-import { CategoryPicker } from "@/components/category-picker";
+import { CategoryGrid } from "@/components/category-grid";
 import { DateField } from "@/components/date-field";
-import { TextField } from "@/components/text-field";
-import { colors } from "@/constants/theme";
+import { GroupGrid } from "@/components/group-grid";
+import { GroupIcon } from "@/components/group-icon";
+import { showToast } from "@/components/toast";
+import { colors, radius } from "@/constants/theme";
 import {
   useDeleteExpense,
   useTodayExpenses,
@@ -23,7 +30,9 @@ import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
+import { findCategory, getVisibleGroups } from "@/lib/expense-groups";
 import { getCurrentMonth, getTodayIso, shiftMonth } from "@/lib/format";
+import type { PickerGroup } from "@/types/api";
 
 type Params = {
   id: string;
@@ -34,6 +43,14 @@ type Params = {
   comment: string;
   canDelete: string;
 };
+
+// Як у додаванні: спершу сума, а «Змінити категорію» веде через розділи й категорії
+type Step =
+  | { kind: "form" }
+  | { kind: "groups" }
+  | { kind: "categories"; groupId: string };
+
+const NO_USES: Record<string, number> = {};
 
 export default function EditExpenseScreen() {
   const { t } = useI18n();
@@ -46,6 +63,7 @@ export default function EditExpenseScreen() {
   const updateExpense = useUpdateExpense(params.id);
   const deleteExpense = useDeleteExpense();
 
+  const [step, setStep] = useState<Step>({ kind: "form" });
   const [categoryId, setCategoryId] = useState(params.categoryId);
   const [amountInput, setAmountInput] = useState(params.amount);
   const [date, setDate] = useState(params.date);
@@ -53,13 +71,46 @@ export default function EditExpenseScreen() {
   const [dateError, setDateError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Приховану категорію немає серед чіпів, але сервер дозволяє її залишити
+  const groups = data ? getVisibleGroups(data.groups) : [];
+  const found = data ? findCategory(data.groups, categoryId) : null;
+
+  // Приховану категорію немає серед плиток, але сервер дозволяє її залишити
   const isHiddenCategory =
-    data !== undefined &&
-    categoryId === params.categoryId &&
-    !data.groups.some((group) =>
-      group.categories.some((category) => category.id === categoryId),
-    );
+    data !== undefined && !found && categoryId === params.categoryId;
+
+  const openedGroup =
+    step.kind === "categories"
+      ? groups.find((group) => group.id === step.groupId)
+      : undefined;
+
+  // «Назад» з вибору категорії повертає на крок, а не закриває редагування
+  usePreventRemove(step.kind !== "form", () => {
+    setStep(step.kind === "categories" ? { kind: "groups" } : { kind: "form" });
+  });
+
+  const title =
+    step.kind === "form"
+      ? (found?.category.name ?? params.categoryName)
+      : step.kind === "groups"
+        ? t.expenses.pickGroup
+        : (openedGroup?.name ?? "");
+
+  const pickCategory = (id: string) => {
+    setCategoryId(id);
+    setStep({ kind: "form" });
+  };
+
+  // Розділ з однією категорією: одразу назад до суми з цією категорією
+  const openGroup = (group: PickerGroup) => {
+    const [onlyCategory] = group.categories;
+
+    if (group.categories.length === 1 && onlyCategory) {
+      pickCategory(onlyCategory.id);
+      return;
+    }
+
+    setStep({ kind: "categories", groupId: group.id });
+  };
 
   const handleSave = () => {
     const amount = parseAmount(amountInput);
@@ -75,7 +126,10 @@ export default function EditExpenseScreen() {
     updateExpense.mutate(
       { categoryId, amount, date, comment: comment.trim() || undefined },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => {
+          showToast(t.expenses.saved);
+          router.back();
+        },
         onError: (error) => {
           // Помилки дати показуємо під полем дати
           if (error instanceof ApiRequestError && error.code === "futureDate") {
@@ -109,65 +163,94 @@ export default function EditExpenseScreen() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <Stack.Screen options={{ title }} />
+
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        <TextField
-          style={styles.amount}
-          value={amountInput}
-          onChangeText={setAmountInput}
-          keyboardType="decimal-pad"
-          accessibilityLabel={t.common.amountLabel}
-        />
+        {step.kind === "form" && (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setStep({ kind: "groups" })}
+              style={({ pressed }) => [
+                styles.change,
+                pressed && styles.pressed,
+              ]}
+            >
+              <GroupIcon icon={found?.group.icon ?? null} size={18} />
+              <Text style={styles.changeText}>{t.expenses.changeCategory}</Text>
+            </Pressable>
 
-        <DateField
-          value={date}
-          onChange={setDate}
-          minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
-          maximumDate={getTodayIso()}
-          error={dateError ?? undefined}
-        />
-
-        <TextField
-          placeholder={t.common.commentPlaceholder}
-          value={comment}
-          onChangeText={setComment}
-          maxLength={200}
-        />
-
-        {isHiddenCategory && (
-          <Text style={styles.note}>
-            {t.expenses.hiddenCategory(params.categoryName)}
-          </Text>
-        )}
-
-        {data && (
-          <CategoryPicker
-            groups={data.groups}
-            selectedId={categoryId}
-            onSelect={setCategoryId}
-          />
-        )}
-
-        {formError && <Text style={styles.error}>{formError}</Text>}
-
-        <View style={styles.actions}>
-          <Button
-            title={t.common.save}
-            onPress={handleSave}
-            loading={updateExpense.isPending}
-          />
-          {params.canDelete === "1" && (
-            <Button
-              title={t.common.delete}
-              variant="secondary"
-              onPress={handleDelete}
-              loading={deleteExpense.isPending}
+            <AmountField value={amountInput} onChangeText={setAmountInput} />
+            <TextInput
+              style={styles.input}
+              placeholder={t.common.commentPlaceholder}
+              placeholderTextColor={colors.textMuted}
+              value={comment}
+              onChangeText={setComment}
+              maxLength={200}
             />
-          )}
-        </View>
+            <DateField
+              value={date}
+              onChange={setDate}
+              minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
+              maximumDate={getTodayIso()}
+              error={dateError ?? undefined}
+            />
+
+            {isHiddenCategory && (
+              <Text style={styles.note}>
+                {t.expenses.hiddenCategory(params.categoryName)}
+              </Text>
+            )}
+
+            {formError && <Text style={styles.error}>{formError}</Text>}
+
+            <View style={styles.actions}>
+              <Button
+                title={t.common.save}
+                onPress={handleSave}
+                loading={updateExpense.isPending}
+              />
+              {params.canDelete === "1" && (
+                <Button
+                  title={t.common.delete}
+                  variant="secondary"
+                  onPress={handleDelete}
+                  loading={deleteExpense.isPending}
+                />
+              )}
+            </View>
+          </>
+        )}
+
+        {step.kind !== "form" && !data && (
+          <ActivityIndicator color={colors.accent} />
+        )}
+
+        {step.kind === "groups" && data && (
+          <GroupGrid
+            groups={groups}
+            uses={data.categoryUses ?? NO_USES}
+            selectedId={found?.group.id}
+            onSelect={openGroup}
+          />
+        )}
+
+        {step.kind === "categories" &&
+          data &&
+          (openedGroup ? (
+            <CategoryGrid
+              categories={openedGroup.categories}
+              selectedId={categoryId}
+              onSelect={(category) => pickCategory(category.id)}
+            />
+          ) : (
+            <Text style={styles.note}>{t.expenses.groupMissing}</Text>
+          ))}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -180,13 +263,37 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 20,
-    gap: 16,
+    gap: 12,
   },
-  amount: {
-    fontSize: 32,
-    fontWeight: "700",
-    textAlign: "center",
-    minHeight: 64,
+  change: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  changeText: {
+    color: colors.accent,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  input: {
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 15,
+    paddingHorizontal: 14,
   },
   note: {
     color: colors.textSecondary,
@@ -199,5 +306,6 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: 12,
+    marginTop: 4,
   },
 });

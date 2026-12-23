@@ -179,6 +179,9 @@ export const uk = {
 
   expenses: {
     added: "Додано",
+    saved: "Збережено",
+    pickGroup: "Оберіть розділ",
+    changeCategory: "Змінити категорію",
     moreCategories: (count: number) => `ще\u00a0${count}`,
     addedFor: (day: string) => `Додано на ${day}. Її видно у вкладці «Місяць».`,
     submit: "Додати витрату",
