@@ -1,0 +1,165 @@
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from "react-native";
+import { AmountField } from "@/components/amount-field";
+import { Button } from "@/components/button";
+import { DateField } from "@/components/date-field";
+import { showToast } from "@/components/toast";
+import { colors, radius } from "@/constants/theme";
+import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
+import { parseAmount } from "@/lib/amount";
+import { getErrorMessage } from "@/lib/errors";
+import { findCategory } from "@/lib/expense-groups";
+import {
+  formatDayLabel,
+  getCurrentMonth,
+  getTodayIso,
+  shiftMonth,
+} from "@/lib/format";
+import { useI18n } from "@/i18n";
+
+// Третій крок: сума, коментар і дата для вибраної категорії
+export default function AddExpenseScreen() {
+  const { t } = useI18n();
+  const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
+  const { data, isPending } = useTodayExpenses();
+  const addExpense = useAddExpense();
+
+  const found =
+    data && categoryId ? findCategory(data.groups, categoryId) : null;
+
+  const [amountInput, setAmountInput] = useState("");
+  const [comment, setComment] = useState("");
+  const [date, setDate] = useState(getTodayIso);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const handleAdd = () => {
+    if (!found) {
+      return;
+    }
+
+    const amount = parseAmount(amountInput);
+
+    if (!amount) {
+      setFormError(t.common.amountRequired);
+      return;
+    }
+
+    setFormError(null);
+
+    // Чекаємо відповіді сервера: «Додано» лише тоді, коли витрата справді збережена,
+    // а при збої введене лишається у формі
+    addExpense.mutate(
+      {
+        categoryId: found.category.id,
+        amount,
+        date,
+        comment: comment.trim() || undefined,
+      },
+      {
+        onSuccess: () => {
+          showToast(
+            date === getTodayIso()
+              ? t.expenses.added
+              : t.expenses.addedFor(formatDayLabel(date)),
+          );
+          router.dismissAll();
+        },
+        onError: (mutationError) => {
+          setFormError(t.common.notSaved(getErrorMessage(mutationError)));
+        },
+      },
+    );
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <Stack.Screen options={{ title: found?.category.name ?? "" }} />
+
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        {isPending && <ActivityIndicator color={colors.accent} />}
+
+        {data && !found && (
+          <Text style={styles.empty}>{t.expenses.categoryMissing}</Text>
+        )}
+
+        {found && (
+          <>
+            <AmountField
+              value={amountInput}
+              onChangeText={setAmountInput}
+              autoFocus
+            />
+            <TextInput
+              style={styles.input}
+              placeholder={t.common.commentPlaceholder}
+              placeholderTextColor={colors.textMuted}
+              value={comment}
+              onChangeText={setComment}
+              maxLength={200}
+            />
+            <DateField
+              value={date}
+              onChange={setDate}
+              minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
+              maximumDate={getTodayIso()}
+            />
+
+            {formError && <Text style={styles.error}>{formError}</Text>}
+
+            <Button
+              title={t.expenses.submit}
+              onPress={handleAdd}
+              loading={addExpense.isPending}
+            />
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    padding: 20,
+    gap: 12,
+  },
+  input: {
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 15,
+    paddingHorizontal: 14,
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: 15,
+    paddingVertical: 12,
+  },
+});

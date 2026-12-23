@@ -39,7 +39,8 @@ export default function TabsLayout() {
         name="expenses"
         options={{
           title: t.tabs.expenses,
-          headerTitle: t.tabs.expensesHeader,
+          headerShown: false,
+          popToTopOnBlur: true,
           tabBarIcon: ({ color }) => (
             <TabIcon
               name={{ ios: "plus.circle.fill", android: "add_circle" }}

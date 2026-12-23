@@ -6,10 +6,15 @@ import { useI18n } from "@/i18n";
 type AmountFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
+  autoFocus?: boolean;
 };
 
 // Велике поле суми: видно рамку, а підказка "0 ₴" зникає, щойно поле активне
-export function AmountField({ value, onChangeText }: AmountFieldProps) {
+export function AmountField({
+  value,
+  onChangeText,
+  autoFocus = false,
+}: AmountFieldProps) {
   const { t } = useI18n();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -33,6 +38,7 @@ export function AmountField({ value, onChangeText }: AmountFieldProps) {
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         keyboardType="decimal-pad"
+        autoFocus={autoFocus}
         accessibilityLabel={t.common.amountLabel}
         cursorColor={colors.accent}
         selectionColor={colors.accent}

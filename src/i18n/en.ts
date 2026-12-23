@@ -168,7 +168,7 @@ export const en: Messages = {
   },
 
   expenses: {
-    categoryRequired: "Choose a category",
+    added: "Added",
     addedFor: (day: string) =>
       `Added for ${day}. You’ll see it in the “Month” tab.`,
     submit: "Add expense",
@@ -176,6 +176,10 @@ export const en: Messages = {
     empty: "No expenses yet",
     noCategories:
       "No categories yet. Add them in “Menu” → “Sections & categories”.",
+    groupMissing:
+      "This section no longer exists. Go back and pick another one.",
+    categoryMissing:
+      "This category no longer exists or has been hidden. Go back and pick another one.",
     hiddenCategory: (name: string) =>
       `Current: ${name} (category hidden). Keep it or choose another.`,
     deleteTitle: "Delete expense?",
