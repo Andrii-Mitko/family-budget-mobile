@@ -18,16 +18,16 @@ export const colors = {
   danger: "#f87171",
 } as const;
 
-// Фон екрана з фіолетовими відблисками, як --gradient-page на сайті. Головний
-// відблиск трохи нижче верху, щоб не було різкої межі з шапкою екрана.
+// Фон екрана з фіолетовими відблисками, як --gradient-page на сайті, але яскравіше:
+// на телефоні слабкі відблиски майже не видно. Головний відблиск — у верхній
+// третині екрана, щоб угорі не було різкої межі з шапкою.
 // Градієнти малює сам React Native, тож новий APK для цього не потрібен
 export const screenBackground = {
   backgroundColor: colors.background,
   backgroundImage:
-    "radial-gradient(ellipse 95% 40% at 15% 22%, rgba(154, 123, 255, 0.28) 0%, rgba(154, 123, 255, 0.11) 45%, transparent 75%), " +
-    "radial-gradient(ellipse 70% 35% at 100% 50%, rgba(192, 132, 252, 0.16) 0%, transparent 75%), " +
-    "radial-gradient(ellipse 80% 40% at 0% 100%, rgba(99, 102, 241, 0.20) 0%, transparent 75%), " +
-    "radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.08) 0%, transparent 35%)",
+    "radial-gradient(ellipse 110% 45% at 20% 35%, rgba(154, 123, 255, 0.50) 0%, rgba(154, 123, 255, 0.20) 45%, transparent 80%), " +
+    "radial-gradient(ellipse 85% 35% at 100% 62%, rgba(192, 132, 252, 0.32) 0%, transparent 80%), " +
+    "radial-gradient(ellipse 95% 40% at 0% 100%, rgba(99, 102, 241, 0.40) 0%, transparent 80%)",
 } as const;
 
 export const radius = {
