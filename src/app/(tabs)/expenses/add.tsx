@@ -13,7 +13,7 @@ import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { showToast } from "@/components/toast";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
@@ -137,7 +137,7 @@ export default function AddExpenseScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

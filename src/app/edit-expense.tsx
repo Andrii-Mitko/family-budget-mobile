@@ -20,7 +20,7 @@ import { DateField } from "@/components/date-field";
 import { GroupGrid } from "@/components/group-grid";
 import { GroupIcon } from "@/components/group-icon";
 import { showToast } from "@/components/toast";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import {
   useDeleteExpense,
   useTodayExpenses,
@@ -269,7 +269,7 @@ export default function EditExpenseScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

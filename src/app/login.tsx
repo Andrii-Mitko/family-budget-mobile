@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { LanguageSwitch } from "@/components/language-switch";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { getMessages, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -239,7 +239,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     flex: 1,

@@ -15,7 +15,7 @@ import { Button } from "@/components/button";
 import { LanguageSwitch } from "@/components/language-switch";
 import { StatusScreen } from "@/components/status-screen";
 import { TextField } from "@/components/text-field";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useRegister } from "@/hooks/use-register";
 import { useI18n } from "@/i18n";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
@@ -267,7 +267,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   flex: {
     flex: 1,

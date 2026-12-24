@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { ItemRow } from "@/components/item-row";
 import { Section } from "@/components/section";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
@@ -94,7 +94,7 @@ export default function BudgetScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

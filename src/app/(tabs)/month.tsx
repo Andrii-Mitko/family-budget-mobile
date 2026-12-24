@@ -11,7 +11,7 @@ import {
 import { ExpenseRow } from "@/components/expense-row";
 import { TabIcon } from "@/components/tab-icon";
 import { Toast } from "@/components/toast";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useMonthExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/button";
 import { GroupIcon } from "@/components/group-icon";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useRestoreCategory, useRestoreGroup } from "@/hooks/use-categories";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
@@ -185,7 +185,7 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

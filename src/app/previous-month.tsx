@@ -11,7 +11,7 @@ import { IncomeRow } from "@/components/income-row";
 import { ItemRow } from "@/components/item-row";
 import { Section } from "@/components/section";
 import { Toast } from "@/components/toast";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
 import { useMonthExpenses } from "@/hooks/use-expenses";
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

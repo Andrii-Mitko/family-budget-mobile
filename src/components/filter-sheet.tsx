@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useI18n } from "@/i18n";
 
 type FilterSheetProps = {
@@ -83,7 +83,7 @@ export function FilterSheet({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   header: {
     flexDirection: "row",

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { ExpenseRow } from "@/components/expense-row";
 import { GroupGrid } from "@/components/group-grid";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
@@ -112,7 +112,7 @@ export default function ExpenseGroupsScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

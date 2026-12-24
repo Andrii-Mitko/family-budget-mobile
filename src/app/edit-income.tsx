@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { TextField } from "@/components/text-field";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useDeleteIncome, useUpdateIncome } from "@/hooks/use-income";
 import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
@@ -174,7 +174,7 @@ export default function EditIncomeScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

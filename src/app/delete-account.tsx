@@ -14,7 +14,7 @@ import { SymbolView } from "expo-symbols";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { TextField } from "@/components/text-field";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useRemoveMember } from "@/hooks/use-members";
 import { useDeleteAccount, useMe } from "@/hooks/use-profile";
 import { useSettings } from "@/hooks/use-settings";
@@ -409,7 +409,7 @@ export default function DeleteAccountScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

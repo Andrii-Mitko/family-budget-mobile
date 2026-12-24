@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/button";
 import { Section } from "@/components/section";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useMe } from "@/hooks/use-profile";
 import {
@@ -169,7 +169,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import {
   useAddCategory,
   useRemoveCategory,
@@ -159,7 +159,7 @@ export default function CategoryFormScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

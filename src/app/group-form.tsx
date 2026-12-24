@@ -14,7 +14,7 @@ import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import { GroupIcon } from "@/components/group-icon";
 import { GROUP_ICONS } from "@/constants/group-icons";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import {
   useAddGroup,
   useRemoveGroup,
@@ -182,7 +182,7 @@ export default function GroupFormScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

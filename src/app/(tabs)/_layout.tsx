@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { TabIcon } from "@/components/tab-icon";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useI18n } from "@/i18n";
 
 // Нижня навігація, як BottomNav у вебі
@@ -19,7 +19,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
         headerShadowVisible: false,
-        sceneStyle: { backgroundColor: colors.background },
+        sceneStyle: screenBackground,
       }}
     >
       <Tabs.Screen

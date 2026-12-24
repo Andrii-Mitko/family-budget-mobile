@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Toast } from "@/components/toast";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useI18n } from "@/i18n";
 
 // Додавання витрати по кроках: розділ → категорія → сума
@@ -16,7 +16,7 @@ export default function ExpensesLayout() {
           headerTintColor: colors.text,
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: screenBackground,
         }}
       >
         <Stack.Screen name="index" options={{ title: t.tabs.expensesHeader }} />
@@ -29,6 +29,6 @@ export default function ExpensesLayout() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
 });

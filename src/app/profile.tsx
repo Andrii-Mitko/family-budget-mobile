@@ -15,7 +15,7 @@ import { Button } from "@/components/button";
 import { LanguageSwitch } from "@/components/language-switch";
 import { TextField } from "@/components/text-field";
 import { AVATAR_PRESET_KEYS, parsePreset } from "@/constants/avatars";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import {
   useMe,
   useRemoveAvatar,
@@ -234,13 +234,13 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   loading: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

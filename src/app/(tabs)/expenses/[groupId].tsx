@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { CategoryGrid } from "@/components/category-grid";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { getVisibleGroups, withSectionColors } from "@/lib/expense-groups";
 import { useI18n } from "@/i18n";
@@ -50,7 +50,7 @@ export default function ExpenseCategoriesScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

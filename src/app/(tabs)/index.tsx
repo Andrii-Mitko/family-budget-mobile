@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
 import { TabIcon } from "@/components/tab-icon";
 import { ActionRow } from "@/components/action-row";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useHomeView } from "@/hooks/use-home-view";
 import { useMe } from "@/hooks/use-profile";
@@ -169,7 +169,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     flexGrow: 1,

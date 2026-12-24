@@ -21,7 +21,7 @@ import { PeriodPicker } from "@/components/period-picker";
 import { Section } from "@/components/section";
 import { ShareBar } from "@/components/share-bar";
 import { TabIcon } from "@/components/tab-icon";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useStatistics } from "@/hooks/use-statistics";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
@@ -439,7 +439,7 @@ export default function StatisticsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { Button } from "@/components/button";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { usePendingMembers, useReviewMember } from "@/hooks/use-members";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
@@ -112,7 +112,7 @@ export default function RequestsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

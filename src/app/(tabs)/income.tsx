@@ -15,7 +15,7 @@ import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { IncomeRow } from "@/components/income-row";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
 import { useAddIncome, useIncome } from "@/hooks/use-income";
 import { useOpenEditor } from "@/hooks/use-open-editor";
@@ -256,7 +256,7 @@ export default function IncomeScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   container: {
     padding: 20,

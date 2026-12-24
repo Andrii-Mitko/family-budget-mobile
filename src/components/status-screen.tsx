@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { TabIcon } from "@/components/tab-icon";
-import { colors, radius } from "@/constants/theme";
+import { colors, radius, screenBackground } from "@/constants/theme";
 
 type StatusScreenProps = {
   icon: ComponentProps<typeof TabIcon>["name"];
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 24,
-    backgroundColor: colors.background,
+    ...screenBackground,
   },
   card: {
     alignItems: "center",

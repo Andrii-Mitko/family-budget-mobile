@@ -4,7 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { StatusScreen } from "@/components/status-screen";
-import { colors } from "@/constants/theme";
+import { colors, screenBackground } from "@/constants/theme";
 import { getMessages, I18nProvider, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
@@ -95,7 +95,7 @@ function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: screenBackground,
         }}
       >
         {/* Router сам перекидає на дозволений екран, коли сесія з'являється чи зникає */}
