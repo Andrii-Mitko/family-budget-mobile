@@ -24,6 +24,8 @@ export type PickerGroup = {
   id: string;
   name: string;
   icon: string | null;
+  // Сталий колір розділу, як у статистиці; старий сервер не надсилає
+  color?: string;
   categories: { id: string; name: string }[];
 };
 

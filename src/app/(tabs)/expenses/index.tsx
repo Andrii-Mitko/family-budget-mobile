@@ -14,7 +14,7 @@ import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { getErrorMessage } from "@/lib/errors";
-import { getVisibleGroups } from "@/lib/expense-groups";
+import { getVisibleGroups, withSectionColors } from "@/lib/expense-groups";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/i18n";
 import type { PickerGroup } from "@/types/api";
@@ -29,7 +29,7 @@ export default function ExpenseGroupsScreen() {
   const confirmDelete = useConfirmDeleteExpense();
   const { openExpense } = useOpenEditor();
 
-  const groups = data ? getVisibleGroups(data.groups) : [];
+  const groups = data ? getVisibleGroups(withSectionColors(data.groups)) : [];
   const uses = data?.categoryUses ?? NO_USES;
 
   const openGroup = (group: PickerGroup) => {

@@ -1,23 +1,37 @@
+import { getSectionColors, OTHER_COLOR } from "@/lib/group-colors";
 import type { PickerGroup } from "@/types/api";
 
 type Category = PickerGroup["categories"][number];
 
-export type FoundCategory = {
-  group: PickerGroup;
+export type ColoredGroup = PickerGroup & { color: string };
+
+// Колір кожного розділу: з сервера, а якщо сервер старий — так само за абеткою
+// серед отриманих розділів (сервер надсилає лише видимі)
+export function withSectionColors(groups: PickerGroup[]): ColoredGroup[] {
+  const fallback = getSectionColors(groups);
+
+  return groups.map((group) => ({
+    ...group,
+    color: group.color ?? fallback[group.id] ?? OTHER_COLOR,
+  }));
+}
+
+export type FoundCategory<T extends PickerGroup = PickerGroup> = {
+  group: T;
   category: Category;
   // Порядковий номер серед видимих розділів: від нього залежить колір
   groupIndex: number;
 };
 
 // Розділи без категорій не показуємо: витрату туди не запишеш
-export function getVisibleGroups(groups: PickerGroup[]): PickerGroup[] {
+export function getVisibleGroups<T extends PickerGroup>(groups: T[]): T[] {
   return groups.filter((group) => group.categories.length > 0);
 }
 
-export function findCategory(
-  groups: PickerGroup[],
+export function findCategory<T extends PickerGroup>(
+  groups: T[],
   categoryId: string,
-): FoundCategory | null {
+): FoundCategory<T> | null {
   const visible = getVisibleGroups(groups);
 
   for (const [groupIndex, group] of visible.entries()) {

@@ -311,22 +311,14 @@ export function buildStatisticsPath(
 
 /* ---------- Кольори ---------- */
 
-// Та сама приглушена палітра, що на сайті (lib/group-colors.ts); решта розділів — сірим
-export const STAT_COLORS = [
-  "#d4c4a0",
-  "#8fa6c1",
-  "#9db89a",
-  "#c9a0a0",
-  "#a79cc0",
-  "#c8a27c",
-  "#86b5b0",
-  "#b5b0a6",
-];
-
-export const OTHER_COLOR = "#6e6a63";
-
-export const getStatColor = (index: number): string =>
-  STAT_COLORS[index] ?? OTHER_COLOR;
+// Кольори розділів — в окремому файлі без залежностей, щоб їх брали й плитки
+export {
+  FIXED_COLOR,
+  getSectionColors,
+  getStatColor,
+  OTHER_COLOR,
+  STAT_COLORS,
+} from "@/lib/group-colors";
 
 /* ---------- Вибір періоду ---------- */
 

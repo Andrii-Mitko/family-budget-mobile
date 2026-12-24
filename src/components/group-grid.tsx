@@ -2,20 +2,24 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { GroupIcon } from "@/components/group-icon";
 import { colors, radius } from "@/constants/theme";
 import { useI18n } from "@/i18n";
-import { getCategoryPreview, toRows } from "@/lib/expense-groups";
-import type { PickerGroup } from "@/types/api";
+import {
+  getCategoryPreview,
+  toRows,
+  type ColoredGroup,
+} from "@/lib/expense-groups";
 
 type GroupGridProps = {
-  // Лише розділи з категоріями
-  groups: PickerGroup[];
+  // Лише розділи з категоріями, з кольорами (withSectionColors)
+  groups: ColoredGroup[];
   // Частота категорій для підпису; порожньо — перші за списком
   uses: Record<string, number>;
   // Розділ поточної категорії під час редагування
   selectedId?: string;
-  onSelect: (group: PickerGroup) => void;
+  onSelect: (group: ColoredGroup) => void;
 };
 
-// Розділи плиткою по два: іконка, назва й найчастіші категорії дрібним текстом.
+// Розділи плиткою по два: іконка в обводці кольору розділу (як у статистиці),
+// назва й найчастіші категорії дрібним текстом.
 // Той самий вигляд у додаванні й редагуванні витрати
 export function GroupGrid({
   groups,
@@ -51,12 +55,20 @@ export function GroupGrid({
                 style={({ pressed }) => [
                   styles.cell,
                   styles.tile,
-                  isSelected && styles.selected,
+                  isSelected && { borderColor: group.color },
                   pressed && styles.pressed,
                 ]}
               >
-                <View style={styles.icon}>
-                  <GroupIcon icon={group.icon} size={20} />
+                <View
+                  style={[
+                    styles.icon,
+                    {
+                      borderColor: `${group.color}b3`,
+                      backgroundColor: `${group.color}1f`,
+                    },
+                  ]}
+                >
+                  <GroupIcon icon={group.icon} size={20} color={group.color} />
                 </View>
                 <Text style={styles.name} numberOfLines={2}>
                   {group.name}
@@ -96,9 +108,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  selected: {
-    borderColor: colors.accent,
-  },
   pressed: {
     opacity: 0.7,
   },
@@ -107,7 +116,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: `${colors.accent}8c`,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,

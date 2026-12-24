@@ -6,13 +6,13 @@ export const AVATAR_PRESETS: Record<
   AvatarPreset,
   { emoji: string; color: string }
 > = {
-  cat: { emoji: "🐱", color: "#c8a27c" },
-  dog: { emoji: "🐶", color: "#8fa6c1" },
-  bird: { emoji: "🐦", color: "#9db89a" },
-  fish: { emoji: "🐟", color: "#86b5b0" },
-  rabbit: { emoji: "🐰", color: "#c9a0a0" },
-  squirrel: { emoji: "🐿️", color: "#d4c4a0" },
-  turtle: { emoji: "🐢", color: "#a79cc0" },
+  cat: { emoji: "🐱", color: "#f59e0b" },
+  dog: { emoji: "🐶", color: "#3b82f6" },
+  bird: { emoji: "🐦", color: "#10b981" },
+  fish: { emoji: "🐟", color: "#06b6d4" },
+  rabbit: { emoji: "🐰", color: "#ec4899" },
+  squirrel: { emoji: "🐿️", color: "#f97316" },
+  turtle: { emoji: "🐢", color: "#84cc16" },
 };
 
 export const AVATAR_PRESET_KEYS = Object.keys(AVATAR_PRESETS) as AvatarPreset[];

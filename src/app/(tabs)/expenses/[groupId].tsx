@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { CategoryGrid } from "@/components/category-grid";
 import { colors } from "@/constants/theme";
 import { useTodayExpenses } from "@/hooks/use-expenses";
-import { getVisibleGroups } from "@/lib/expense-groups";
+import { getVisibleGroups, withSectionColors } from "@/lib/expense-groups";
 import { useI18n } from "@/i18n";
 
 // Другий крок: категорії вибраного розділу
@@ -12,7 +12,7 @@ export default function ExpenseCategoriesScreen() {
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { data, isPending } = useTodayExpenses();
 
-  const groups = data ? getVisibleGroups(data.groups) : [];
+  const groups = data ? getVisibleGroups(withSectionColors(data.groups)) : [];
   const group = groups.find((item) => item.id === groupId);
 
   return (
@@ -33,6 +33,7 @@ export default function ExpenseCategoriesScreen() {
         {group && (
           <CategoryGrid
             categories={group.categories}
+            color={group.color}
             onSelect={(category) =>
               router.push({
                 pathname: "/expenses/add",

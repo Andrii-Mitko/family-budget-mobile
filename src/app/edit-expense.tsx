@@ -30,9 +30,13 @@ import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
-import { findCategory, getVisibleGroups } from "@/lib/expense-groups";
+import {
+  findCategory,
+  getVisibleGroups,
+  withSectionColors,
+  type ColoredGroup,
+} from "@/lib/expense-groups";
 import { getCurrentMonth, getTodayIso, shiftMonth } from "@/lib/format";
-import type { PickerGroup } from "@/types/api";
 
 type Params = {
   id: string;
@@ -71,8 +75,9 @@ export default function EditExpenseScreen() {
   const [dateError, setDateError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const groups = data ? getVisibleGroups(data.groups) : [];
-  const found = data ? findCategory(data.groups, categoryId) : null;
+  const colored = data ? withSectionColors(data.groups) : [];
+  const groups = getVisibleGroups(colored);
+  const found = data ? findCategory(colored, categoryId) : null;
 
   // Приховану категорію немає серед плиток, але сервер дозволяє її залишити
   const isHiddenCategory =
@@ -101,7 +106,7 @@ export default function EditExpenseScreen() {
   };
 
   // Розділ з однією категорією: одразу назад до суми з цією категорією
-  const openGroup = (group: PickerGroup) => {
+  const openGroup = (group: ColoredGroup) => {
     const [onlyCategory] = group.categories;
 
     if (group.categories.length === 1 && onlyCategory) {
@@ -180,7 +185,11 @@ export default function EditExpenseScreen() {
                 pressed && styles.pressed,
               ]}
             >
-              <GroupIcon icon={found?.group.icon ?? null} size={18} />
+              <GroupIcon
+                icon={found?.group.icon ?? null}
+                size={18}
+                color={found?.group.color}
+              />
               <Text style={styles.changeText}>{t.expenses.changeCategory}</Text>
             </Pressable>
 
@@ -245,6 +254,7 @@ export default function EditExpenseScreen() {
           (openedGroup ? (
             <CategoryGrid
               categories={openedGroup.categories}
+              color={openedGroup.color}
               selectedId={categoryId}
               onSelect={(category) => pickCategory(category.id)}
             />

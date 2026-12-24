@@ -30,9 +30,11 @@ import {
   buildStatisticsPath,
   describeExpenseFilter,
   EMPTY_EXPENSE_FILTER,
+  FIXED_COLOR,
   getChangePercent,
   getDefaultPeriodState,
   getPeriod,
+  getSectionColors,
   getStatColor,
   isExpenseFilterEmpty,
   OTHER_COLOR,
@@ -48,16 +50,24 @@ import type {
 
 type Zone = "expenses" | "income";
 
-// Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
+const FIXED_GROUP_ID = "fixed";
+
+// Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком.
+// Колір розділу сталий — той самий, що на плитках «Додати витрату»
 function buildExpenseRows(
   expenses: ExpenseStatistics,
   uncategorizedLabel: string,
 ): BreakdownRow[] {
-  const rows: BreakdownRow[] = expenses.groups.map((group, index) => ({
+  const colors = getSectionColors(expenses.groupOptions);
+
+  const rows: BreakdownRow[] = expenses.groups.map((group) => ({
     id: group.id,
     label: group.label,
     amount: group.amount,
-    color: getStatColor(index),
+    color:
+      group.id === FIXED_GROUP_ID
+        ? FIXED_COLOR
+        : (colors[group.id] ?? OTHER_COLOR),
     children: expenses.categories.filter(
       (category) => category.meta === group.label,
     ),
@@ -509,11 +519,11 @@ const styles = StyleSheet.create({
   },
   change_good: {
     color: colors.positive,
-    backgroundColor: "rgba(140, 199, 161, 0.14)",
+    backgroundColor: "rgba(46, 230, 168, 0.14)",
   },
   change_bad: {
     color: colors.danger,
-    backgroundColor: "rgba(227, 141, 136, 0.14)",
+    backgroundColor: "rgba(248, 113, 113, 0.14)",
   },
   change_neutral: {
     color: colors.textSecondary,

@@ -4,7 +4,9 @@ import {
   getCategoryPreview,
   getVisibleGroups,
   toRows,
+  withSectionColors,
 } from "@/lib/expense-groups";
+import { STAT_COLORS } from "@/lib/group-colors";
 import type { PickerGroup } from "@/types/api";
 
 const groups: PickerGroup[] = [
@@ -86,5 +88,17 @@ describe("getCategoryPreview", () => {
       names: ["Ринок", "Кафе"],
       more: 0,
     });
+  });
+});
+
+describe("withSectionColors", () => {
+  it("лишає колір із сервера, а без нього бере палітру за порядком", () => {
+    const colored = withSectionColors([
+      { id: "a", name: "А", icon: null, color: "#123456", categories: [] },
+      { id: "b", name: "Б", icon: null, categories: [] },
+    ]);
+
+    expect(colored[0]?.color).toBe("#123456");
+    expect(colored[1]?.color).toBe(STAT_COLORS[1]);
   });
 });

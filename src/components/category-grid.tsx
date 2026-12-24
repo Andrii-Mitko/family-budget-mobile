@@ -7,6 +7,8 @@ type Category = PickerGroup["categories"][number];
 
 type CategoryGridProps = {
   categories: Category[];
+  // Колір розділу для рамок, як у статистиці
+  color: string;
   // Поточна категорія під час редагування
   selectedId?: string;
   onSelect: (category: Category) => void;
@@ -15,6 +17,7 @@ type CategoryGridProps = {
 // Категорії рівною сіткою по три; той самий вигляд у додаванні й редагуванні
 export function CategoryGrid({
   categories,
+  color,
   selectedId,
   onSelect,
 }: CategoryGridProps) {
@@ -38,8 +41,12 @@ export function CategoryGrid({
                 style={({ pressed }) => [
                   styles.cell,
                   styles.chip,
-                  isSelected && styles.selected,
-                  pressed && styles.pressed,
+                  { borderColor: `${color}80` },
+                  isSelected && {
+                    borderColor: color,
+                    backgroundColor: `${color}33`,
+                  },
+                  pressed && { backgroundColor: `${color}33` },
                 ]}
               >
                 <Text style={styles.text} numberOfLines={2}>
@@ -72,16 +79,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
-  },
-  selected: {
-    borderColor: colors.accent,
-    backgroundColor: `${colors.accent}2e`,
-  },
-  pressed: {
-    borderColor: `${colors.accent}73`,
-    backgroundColor: colors.surfaceSecondary,
   },
   text: {
     color: colors.text,
