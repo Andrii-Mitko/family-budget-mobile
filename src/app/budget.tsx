@@ -5,7 +5,7 @@ import {
   StyleSheet,
   Text,
 } from "react-native";
-import { ItemRow } from "@/components/item-row";
+import { BudgetRowItem } from "@/components/budget-row-item";
 import { Section } from "@/components/section";
 import { colors, screenBackground } from "@/constants/theme";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
@@ -49,10 +49,10 @@ export default function BudgetScreen() {
             description={t.budget.incomeHint(formatCurrency(sum(data.income)))}
           >
             {data.income.map((item) => (
-              <ItemRow
+              <BudgetRowItem
                 key={item.id}
-                title={item.title}
-                amount={item.amount}
+                item={item}
+                type="income"
                 onPress={() => openItem("edit", "income", item)}
               />
             ))}
@@ -70,10 +70,10 @@ export default function BudgetScreen() {
             description={t.budget.fixedHint(formatCurrency(sum(data.fixed)))}
           >
             {data.fixed.map((item) => (
-              <ItemRow
+              <BudgetRowItem
                 key={item.id}
-                title={item.title}
-                amount={item.amount}
+                item={item}
+                type="fixed"
                 onPress={() => openItem("edit", "fixed", item)}
               />
             ))}

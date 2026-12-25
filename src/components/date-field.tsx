@@ -17,6 +17,8 @@ type DateFieldProps = {
   // Межі вибору, YYYY-MM-DD
   minimumDate?: string;
   maximumDate?: string;
+  // Як показати дату; за замовчуванням "понеділок, 7 грудня"
+  formatValue?: (isoDate: string) => string;
   error?: string;
 };
 
@@ -27,6 +29,7 @@ export function DateField({
   label,
   minimumDate,
   maximumDate,
+  formatValue = formatDayLabel,
   error,
 }: DateFieldProps) {
   const { t } = useI18n();
@@ -63,12 +66,20 @@ export function DateField({
     <View style={styles.field}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${fieldLabel}: ${formatDayLabel(value)}. ${t.common.change}`}
+        accessibilityLabel={`${fieldLabel}: ${formatValue(value)}. ${t.common.change}`}
         onPress={handlePress}
         style={[styles.button, error && styles.buttonError]}
       >
         <Text style={styles.label}>{fieldLabel}</Text>
-        <Text style={styles.value}>{formatDayLabel(value)}</Text>
+        <Text
+          style={[
+            styles.value,
+            formatValue === formatDayLabel && styles.capitalized,
+          ]}
+          numberOfLines={1}
+        >
+          {formatValue(value)}
+        </Text>
       </Pressable>
 
       {Platform.OS === "ios" && isIosPickerOpen && (
@@ -113,6 +124,9 @@ const styles = StyleSheet.create({
   value: {
     color: colors.text,
     fontSize: 16,
+    flexShrink: 1,
+  },
+  capitalized: {
     textTransform: "capitalize",
   },
   error: {

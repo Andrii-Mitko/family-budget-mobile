@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import type { BudgetItemType, SettingsItem } from "@/types/api";
+import type { BudgetItemType, BudgetRow, SettingsItem } from "@/types/api";
 
 export type BudgetItemMode = "add" | "edit" | "previous";
 
@@ -7,7 +7,12 @@ export type BudgetItemMode = "add" | "edit" | "previous";
 export function useOpenBudgetItem() {
   const router = useRouter();
 
-  return (mode: BudgetItemMode, type: BudgetItemType, item?: SettingsItem) =>
+  // Стаття минулого місяця дати й нагадувань не має
+  return (
+    mode: BudgetItemMode,
+    type: BudgetItemType,
+    item?: SettingsItem & Partial<BudgetRow>,
+  ) =>
     router.push({
       pathname: "/budget-item",
       params: {
@@ -16,6 +21,9 @@ export function useOpenBudgetItem() {
         id: item?.id ?? "",
         title: item?.title ?? "",
         amount: item ? String(item.amount) : "",
+        day: item?.day ? String(item.day) : "",
+        remindApp: item?.remindApp ? "1" : "",
+        remindEmail: item?.remindEmail ? "1" : "",
       },
     });
 }

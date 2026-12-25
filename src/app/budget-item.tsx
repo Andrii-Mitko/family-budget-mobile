@@ -9,7 +9,9 @@ import {
   Text,
   View,
 } from "react-native";
+import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
+import { ScheduleFields, type Schedule } from "@/components/schedule-fields";
 import { TextField } from "@/components/text-field";
 import { colors, screenBackground } from "@/constants/theme";
 import {
@@ -22,6 +24,7 @@ import { useI18n } from "@/i18n";
 import { parseAmount } from "@/lib/amount";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
+import { FIXED_COLOR, INCOME_COLOR } from "@/lib/group-colors";
 import type { BudgetItemType } from "@/types/api";
 
 type Params = {
@@ -31,6 +34,10 @@ type Params = {
   id: string;
   title: string;
   amount: string;
+  // Порожньо — дату вимкнено; "1" — нагадування ввімкнено
+  day: string;
+  remindApp: string;
+  remindEmail: string;
 };
 
 export default function BudgetItemScreen() {
@@ -47,6 +54,11 @@ export default function BudgetItemScreen() {
 
   const [title, setTitle] = useState(params.title);
   const [amountInput, setAmountInput] = useState(params.amount);
+  const [schedule, setSchedule] = useState<Schedule>({
+    day: params.day ? Number(params.day) : null,
+    remindApp: params.remindApp === "1",
+    remindEmail: params.remindEmail === "1",
+  });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -89,11 +101,11 @@ export default function BudgetItemScreen() {
     const options = { onSuccess: () => router.back(), onError };
 
     if (params.mode === "add") {
-      addItem.mutate({ ...item, type: params.type }, options);
+      addItem.mutate({ ...item, ...schedule, type: params.type }, options);
     } else if (params.mode === "previous") {
       updatePrevious.mutate({ ...item, id: params.id }, options);
     } else {
-      updateItem.mutate({ ...item, id: params.id }, options);
+      updateItem.mutate({ ...item, ...schedule, id: params.id }, options);
     }
   };
 
@@ -111,6 +123,7 @@ export default function BudgetItemScreen() {
       },
     ]);
 
+  const tone = params.type === "income" ? INCOME_COLOR : FIXED_COLOR;
   const isSaving =
     addItem.isPending || updateItem.isPending || updatePrevious.isPending;
 
@@ -128,23 +141,30 @@ export default function BudgetItemScreen() {
           <Text style={styles.hint}>{t.budgetItem.previousHint}</Text>
         )}
 
-        <TextField
-          style={styles.amount}
-          placeholder="0 ₴"
+        <AmountField
           value={amountInput}
           onChangeText={setAmountInput}
-          keyboardType="decimal-pad"
-          accessibilityLabel={t.common.amountLabel}
+          tone={tone}
           error={fieldErrors.amount?.[0]}
         />
 
         <TextField
+          tone={tone}
           placeholder={t.budgetItem.placeholders[params.type]}
           value={title}
           onChangeText={setTitle}
           maxLength={100}
           error={fieldErrors.title?.[0]}
         />
+
+        {params.mode !== "previous" && (
+          <ScheduleFields
+            type={params.type}
+            value={schedule}
+            onChange={setSchedule}
+            error={fieldErrors.day?.[0]}
+          />
+        )}
 
         {formError && <Text style={styles.error}>{formError}</Text>}
 
@@ -181,12 +201,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
-  },
-  amount: {
-    fontSize: 32,
-    fontWeight: "700",
-    textAlign: "center",
-    minHeight: 64,
   },
   error: {
     color: colors.danger,

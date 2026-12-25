@@ -249,22 +249,22 @@ export const en: Messages = {
     enablePrompt: "Confirm your fingerprint to turn this on",
     offerTitle: "Sign in with fingerprint?",
     offerText:
-      "Next time you can sign in with your fingerprint, without a password. The password is stored only on this phone, in secure storage.",
+      "Next time you can sign in with your fingerprint. The password is not stored on the phone.",
     offerYes: "Turn on",
     offerNo: "Not now",
     enabled: "Fingerprint sign-in is on",
     enableFailed:
-      "Couldn’t turn on fingerprint sign-in. Try again next time you sign in.",
+      "Couldn’t turn on fingerprint sign-in. Try again in your profile.",
     failed:
       "Couldn’t check your fingerprint. Try again or sign in with your password.",
     invalidated:
       "The fingerprints on this phone have changed. Sign in with your password, then you can turn fingerprint sign-in on again.",
-    passwordChanged:
-      "Your password has changed. Sign in with the new password, then you can turn fingerprint sign-in on again.",
+    revoked:
+      "Fingerprint sign-in no longer works: the password was changed or it expired. Sign in with your password, then you can turn it on again.",
     profileTitle: "Fingerprint sign-in",
     profileOn: (email: string) => `On for ${email}.`,
-    profileOff:
-      "Off. After you sign in with your password, the app will offer to turn it on.",
+    profileOff: "Off. The password is not stored on the phone.",
+    enable: "Turn on",
     disable: "Turn off",
   },
   profile: {
@@ -394,6 +394,33 @@ export const en: Messages = {
     fixed: "Recurring expenses",
     fixedHint: (total: string) => `Total: ${total}. For example: rent, loan.`,
     addFixed: "+ Add expense",
+    paid: { income: "Received", fixed: "Paid" },
+    markPaid: {
+      income: (title: string) => `Mark as received: ${title}`,
+      fixed: (title: string) => `Mark as paid: ${title}`,
+    },
+    reminderOn: "Reminder is on",
+  },
+
+  schedule: {
+    day: "Day of the month",
+    remindTitle: "Remind at 12:00",
+    remindApp: "In the app",
+    remindEmail: "By email",
+    hint: (paid: string) =>
+      `The date repeats every month. In a shorter month it falls on the last day. No reminder is sent once it is marked “${paid}”.`,
+    deniedTitle: "Notifications are off",
+    deniedText:
+      "To get reminders, allow notifications for Family Budget in your phone settings.",
+    openSettings: "Settings",
+  },
+
+  reminders: {
+    channel: "Payment reminders",
+    fixed: "Due today",
+    income: "Expected today",
+    many: (count: number) => `Payments and income today: ${count}`,
+    single: "Tap to open recurring income and expenses",
   },
 
   budgetItem: {
@@ -613,6 +640,7 @@ export const en: Messages = {
           "The owner manages this data. The budget period always starts on the 1st of the month.",
         steps: [
           "“Menu” → “Recurring income & expenses”: add salary, advance, rent, loan.",
+          "In an item you can turn on Date and a 12:00 reminder: in the app, by email, or both. The round mark on the left means Paid or Received this month.",
           "They carry over to each new month automatically and can be changed.",
           "“Menu” → “Previous month”: fix last month’s amounts, the balance is recalculated automatically.",
           "The home screen shows today’s limit, and the ⇄ button shows what’s left until the end of the month.",

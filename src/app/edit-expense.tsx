@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { AmountField } from "@/components/amount-field";
@@ -19,6 +18,7 @@ import { CategoryGrid } from "@/components/category-grid";
 import { DateField } from "@/components/date-field";
 import { GroupGrid } from "@/components/group-grid";
 import { GroupIcon } from "@/components/group-icon";
+import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import {
@@ -193,11 +193,15 @@ export default function EditExpenseScreen() {
               <Text style={styles.changeText}>{t.expenses.changeCategory}</Text>
             </Pressable>
 
-            <AmountField value={amountInput} onChangeText={setAmountInput} />
-            <TextInput
+            <AmountField
+              value={amountInput}
+              onChangeText={setAmountInput}
+              tone={found?.group.color}
+            />
+            <TextField
               style={styles.input}
+              tone={found?.group.color}
               placeholder={t.common.commentPlaceholder}
-              placeholderTextColor={colors.textMuted}
               value={comment}
               onChangeText={setComment}
               maxLength={200}

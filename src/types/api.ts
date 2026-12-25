@@ -189,6 +189,16 @@ export type SettingsItem = {
   amount: number;
 };
 
+// Стаття поточного місяця: ще й дата, нагадування та позначка «Сплачено»
+export type BudgetRow = SettingsItem & {
+  // Число місяця 1–31; null — дату вимкнено
+  day: number | null;
+  remindApp: boolean;
+  remindEmail: boolean;
+  // YYYY-MM, за який статтю позначено сплаченою
+  paidMonth: string | null;
+};
+
 export type SettingsMember = {
   id: string;
   displayName: string;
@@ -216,8 +226,8 @@ export type SettingsGroup = {
 // Відповідь GET /api/v1/settings; розділи порожні, якщо роль їх не бачить
 export type SettingsData = {
   inviteCode: string | null;
-  income: SettingsItem[];
-  fixed: SettingsItem[];
+  income: BudgetRow[];
+  fixed: BudgetRow[];
   groups: SettingsGroup[];
   members: SettingsMember[];
   // Лише для глави сім'ї; null, якщо попередній місяць ще не закрито

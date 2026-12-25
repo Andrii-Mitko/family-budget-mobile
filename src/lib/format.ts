@@ -52,6 +52,27 @@ export const formatDate = (isoDate: string): string =>
     timeZone: "UTC",
   }).format(new Date(`${isoDate}T12:00:00Z`));
 
+// "10 січня 2027 року" / "January 10, 2027" — дата платежу, як на сайті
+export const formatLongDate = (isoDate: string): string =>
+  getDateFormat("long", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${isoDate}T12:00:00Z`))
+    // Intl скорочує до "2027 р."
+    .replace(/ р\.$/, " року");
+
+// "10.01.2027" / "01/10/2027"
+export const formatShortDate = (isoDate: string): string =>
+  getDateFormat("short", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T12:00:00Z`));
+
 // Поточний місяць YYYY-MM за київським часом, як на сервері
 export function getCurrentMonth(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {

@@ -28,6 +28,7 @@ import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import {
   disableBiometricLogin,
+  enableBiometricLogin,
   getBiometricEmail,
   isBiometricAvailable,
 } from "@/lib/biometric-login";
@@ -52,6 +53,30 @@ export default function ProfileScreen() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameSaved, setNameSaved] = useState(false);
   const [biometricEmail, setBiometricEmail] = useState(getBiometricEmail);
+  const [isBiometricBusy, setIsBiometricBusy] = useState(false);
+
+  const toggleBiometric = async () => {
+    setIsBiometricBusy(true);
+
+    if (biometricEmail) {
+      await disableBiometricLogin();
+      setBiometricEmail(null);
+    } else if (session) {
+      const { email } = session.user;
+      const isEnabled = await enableBiometricLogin(
+        email,
+        t.biometric.enablePrompt,
+      );
+
+      if (isEnabled) {
+        setBiometricEmail(email);
+      } else {
+        Alert.alert(t.biometric.enableFailed);
+      }
+    }
+
+    setIsBiometricBusy(false);
+  };
 
   const showError = (title: string) => (error: unknown) =>
     Alert.alert(title, getErrorMessage(error));
@@ -206,15 +231,12 @@ export default function ProfileScreen() {
               ? t.biometric.profileOn(biometricEmail)
               : t.biometric.profileOff}
           </Text>
-          {biometricEmail && (
-            <Button
-              title={t.biometric.disable}
-              variant="secondary"
-              onPress={() =>
-                void disableBiometricLogin().then(() => setBiometricEmail(null))
-              }
-            />
-          )}
+          <Button
+            title={biometricEmail ? t.biometric.disable : t.biometric.enable}
+            variant="secondary"
+            onPress={() => void toggleBiometric()}
+            loading={isBiometricBusy}
+          />
         </View>
       )}
 

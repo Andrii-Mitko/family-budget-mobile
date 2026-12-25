@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 import { colors, radius } from "@/constants/theme";
@@ -5,15 +6,41 @@ import { colors, radius } from "@/constants/theme";
 type TextFieldProps = TextInputProps & {
   // Текст помилки під полем
   error?: string;
+  // Колір рамки активного поля: розділу чи доходів, як у статистиці
+  tone?: string;
 };
 
 // Поле вводу у стилі застосунку з місцем для помилки
-export function TextField({ error, style, ...inputProps }: TextFieldProps) {
+export function TextField({
+  error,
+  tone = colors.accent,
+  style,
+  onFocus,
+  onBlur,
+  ...inputProps
+}: TextFieldProps) {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
     <View style={styles.field}>
       <TextInput
-        style={[styles.input, error && styles.inputError, style]}
+        style={[
+          styles.input,
+          style,
+          isFocused && { borderColor: tone },
+          error && styles.inputError,
+        ]}
         placeholderTextColor={colors.textMuted}
+        cursorColor={tone}
+        selectionColor={tone}
+        onFocus={(event) => {
+          setIsFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setIsFocused(false);
+          onBlur?.(event);
+        }}
         {...inputProps}
       />
       {error && <Text style={styles.error}>{error}</Text>}

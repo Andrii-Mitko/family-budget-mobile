@@ -8,13 +8,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
 import { IncomeRow } from "@/components/income-row";
+import { TextField } from "@/components/text-field";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
 import { useAddIncome, useIncome } from "@/hooks/use-income";
@@ -28,6 +28,7 @@ import {
   getTodayIso,
   shiftMonth,
 } from "@/lib/format";
+import { INCOME_COLOR } from "@/lib/group-colors";
 import type { IncomeEntryRow } from "@/types/api";
 import { useI18n } from "@/i18n";
 
@@ -165,11 +166,15 @@ export default function IncomeScreen() {
         {data && (
           <>
             <View style={styles.card}>
-              <AmountField value={amountInput} onChangeText={setAmountInput} />
-              <TextInput
+              <AmountField
+                value={amountInput}
+                onChangeText={setAmountInput}
+                tone={INCOME_COLOR}
+              />
+              <TextField
                 style={styles.input}
+                tone={INCOME_COLOR}
                 placeholder={t.income.titlePlaceholder}
-                placeholderTextColor={colors.textMuted}
                 value={title}
                 onChangeText={setTitle}
                 maxLength={100}
@@ -190,10 +195,10 @@ export default function IncomeScreen() {
                 </View>
               )}
 
-              <TextInput
+              <TextField
                 style={styles.input}
+                tone={INCOME_COLOR}
                 placeholder={t.common.commentPlaceholder}
-                placeholderTextColor={colors.textMuted}
                 value={comment}
                 onChangeText={setComment}
                 maxLength={200}

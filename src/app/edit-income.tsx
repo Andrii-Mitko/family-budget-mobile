@@ -19,6 +19,7 @@ import { parseAmount } from "@/lib/amount";
 import { ApiRequestError, type FieldErrors } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { getCurrentMonth, getTodayIso, shiftMonth } from "@/lib/format";
+import { INCOME_COLOR } from "@/lib/group-colors";
 
 type Params = {
   id: string;
@@ -117,6 +118,7 @@ export default function EditIncomeScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <TextField
+          tone={INCOME_COLOR}
           style={styles.amount}
           value={amountInput}
           onChangeText={setAmountInput}
@@ -126,6 +128,7 @@ export default function EditIncomeScreen() {
         />
 
         <TextField
+          tone={INCOME_COLOR}
           placeholder={t.income.titleShort}
           value={title}
           onChangeText={setTitle}
@@ -142,6 +145,7 @@ export default function EditIncomeScreen() {
         />
 
         <TextField
+          tone={INCOME_COLOR}
           placeholder={t.common.commentPlaceholder}
           value={comment}
           onChangeText={setComment}

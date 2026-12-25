@@ -7,17 +7,17 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
 } from "react-native";
 import { AmountField } from "@/components/amount-field";
 import { Button } from "@/components/button";
 import { DateField } from "@/components/date-field";
+import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
-import { findCategory } from "@/lib/expense-groups";
+import { findCategory, withSectionColors } from "@/lib/expense-groups";
 import {
   formatDayLabel,
   getCurrentMonth,
@@ -34,7 +34,9 @@ export default function AddExpenseScreen() {
   const addExpense = useAddExpense();
 
   const found =
-    data && categoryId ? findCategory(data.groups, categoryId) : null;
+    data && categoryId
+      ? findCategory(withSectionColors(data.groups), categoryId)
+      : null;
 
   const [amountInput, setAmountInput] = useState("");
   const [comment, setComment] = useState("");
@@ -103,12 +105,13 @@ export default function AddExpenseScreen() {
             <AmountField
               value={amountInput}
               onChangeText={setAmountInput}
+              tone={found.group.color}
               autoFocus
             />
-            <TextInput
+            <TextField
               style={styles.input}
+              tone={found.group.color}
               placeholder={t.common.commentPlaceholder}
-              placeholderTextColor={colors.textMuted}
               value={comment}
               onChangeText={setComment}
               maxLength={200}

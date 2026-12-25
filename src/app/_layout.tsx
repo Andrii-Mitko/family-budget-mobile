@@ -3,13 +3,19 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { ReminderSync } from "@/components/reminder-sync";
 import { StatusScreen } from "@/components/status-screen";
 import { colors, screenBackground } from "@/constants/theme";
 import { getMessages, I18nProvider, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
+import { removeStoredPassword } from "@/lib/biometric-login";
+import { clearReminders } from "@/lib/reminders";
+import { initSentry, reportError } from "@/lib/sentry";
 
+initSentry();
 SplashScreen.preventAutoHideAsync();
+void removeStoredPassword();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,8 +46,13 @@ const editorOptions = {
 } as const;
 
 // Падіння будь-якого екрана. Провайдерів тут немає, тому тексти через getMessages
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const t = getMessages().errorScreen;
+
+  // Збої, які показує цей екран, самі до Sentry не потрапляють
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
 
   // Якщо збій стався ще під заставкою, без цього вона лишилася б назавжди
   useEffect(() => {
@@ -85,6 +96,13 @@ function RootNavigator() {
     }
   }, [isPending]);
 
+  // Після виходу нагадування про платежі більше не приходять
+  useEffect(() => {
+    if (!isPending && !isSignedIn) {
+      void clearReminders();
+    }
+  }, [isPending, isSignedIn]);
+
   if (isPending) {
     return null;
   }
@@ -92,6 +110,7 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style="light" />
+      {isSignedIn && <ReminderSync />}
       <Stack
         screenOptions={{
           headerShown: false,

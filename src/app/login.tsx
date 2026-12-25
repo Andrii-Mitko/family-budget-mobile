@@ -17,11 +17,10 @@ import { colors, radius, screenBackground } from "@/constants/theme";
 import { getMessages, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
 import {
-  disableBiometricLogin,
   enableBiometricLogin,
   getBiometricEmail,
   isBiometricAvailable,
-  readBiometricLogin,
+  signInWithBiometrics,
 } from "@/lib/biometric-login";
 import { WEB_LINKS } from "@/lib/config";
 
@@ -46,7 +45,7 @@ function getSignInErrorText(status: number): string {
 }
 
 // Після входу паролем пропонуємо вхід за відбитком; вікно лишається й після переходу на головну
-function offerBiometricLogin(email: string, password: string) {
+function offerBiometricLogin(email: string) {
   const { biometric } = getMessages();
 
   Alert.alert(biometric.offerTitle, biometric.offerText, [
@@ -54,11 +53,9 @@ function offerBiometricLogin(email: string, password: string) {
     {
       text: biometric.offerYes,
       onPress: () =>
-        void enableBiometricLogin(
-          { email, password },
-          biometric.enablePrompt,
-        ).then((isEnabled) =>
-          Alert.alert(isEnabled ? biometric.enabled : biometric.enableFailed),
+        void enableBiometricLogin(email, biometric.enablePrompt).then(
+          (isEnabled) =>
+            Alert.alert(isEnabled ? biometric.enabled : biometric.enableFailed),
         ),
     },
   ]);
@@ -76,13 +73,6 @@ export default function LoginScreen() {
     isBiometricAvailable() ? getBiometricEmail() : null,
   );
 
-  // Вхід пошта+пароль: спільний для форми й відбитка
-  const signIn = async (credentials: { email: string; password: string }) => {
-    const { error: signInError } = await authClient.signIn.email(credentials);
-
-    return signInError ? signInError.status : null;
-  };
-
   const handleSubmit = async () => {
     if (!email.trim() || !password) {
       setError(t.login.required);
@@ -95,16 +85,16 @@ export default function LoginScreen() {
     const credentials = { email: email.trim().toLowerCase(), password };
 
     try {
-      const status = await signIn(credentials);
+      const { error: signInError } = await authClient.signIn.email(credentials);
 
       // Після успіху useSession оновиться сам, і router відкриє головний екран
-      if (status !== null) {
-        setError(getSignInErrorText(status));
+      if (signInError) {
+        setError(getSignInErrorText(signInError.status));
         return;
       }
 
       if (isBiometricAvailable() && biometricEmail !== credentials.email) {
-        offerBiometricLogin(credentials.email, credentials.password);
+        offerBiometricLogin(credentials.email);
       }
     } catch {
       // Мережа недоступна або вийшов тайм-аут
@@ -116,46 +106,26 @@ export default function LoginScreen() {
 
   const handleBiometric = async () => {
     setError(null);
-
-    const result = await readBiometricLogin(t.biometric.loginPrompt);
-
-    if (result.status === "canceled") {
-      return;
-    }
-
-    if (result.status !== "ok") {
-      if (result.status === "invalidated") {
-        await disableBiometricLogin();
-        setBiometricEmail(null);
-      }
-
-      setError(
-        result.status === "invalidated"
-          ? t.biometric.invalidated
-          : t.biometric.failed,
-      );
-      return;
-    }
-
-    setEmail(result.credentials.email);
     setLoading(true);
 
-    try {
-      const status = await signIn(result.credentials);
+    const result = await signInWithBiometrics(t.biometric.loginPrompt);
 
-      // Пароль змінили на сайті: старий більше не підходить
-      if (status === 401) {
-        await disableBiometricLogin();
-        setBiometricEmail(null);
-        setError(t.biometric.passwordChanged);
-      } else if (status !== null) {
-        setError(getSignInErrorText(status));
-      }
-    } catch {
-      setError(getSignInErrorText(0));
-    } finally {
-      setLoading(false);
+    setLoading(false);
+
+    // Ключ стерто: кнопка входу за відбитком більше не потрібна
+    if (result === "invalidated" || result === "revoked") {
+      setBiometricEmail(null);
     }
+
+    const messages: Partial<Record<typeof result, string>> = {
+      invalidated: t.biometric.invalidated,
+      revoked: t.biometric.revoked,
+      failed: t.biometric.failed,
+      tooManyRequests: t.errors.tooManyRequests,
+      network: t.errors.network,
+    };
+
+    setError(messages[result] ?? null);
   };
 
   return (

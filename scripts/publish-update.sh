@@ -12,3 +12,11 @@ npx expo lint
 npx vitest run
 
 npx eas-cli@latest update --channel preview --environment preview --message "$message"
+
+# Без цих файлів звіт про збій показує лише стиснений код, без рядків.
+# Токен беремо з .env.local, він не потрапляє в git
+if grep -qs '^SENTRY_AUTH_TOKEN=' .env.local; then
+  npx sentry-expo-upload-sourcemaps dist
+else
+  echo "Немає SENTRY_AUTH_TOKEN у .env.local: звіти про збої будуть без назв рядків"
+fi

@@ -1,14 +1,24 @@
 import * as SecureStore from "expo-secure-store";
+import { authClient } from "@/lib/auth-client";
 
-// Вхід за відбитком: пошта й пароль лежать у захищеному сховищі телефона,
-// і прочитати їх можна лише після відбитка (ключ Android Keystore прив'язаний до біометрії)
+// Вхід за відбитком без пароля на телефоні. Сервер видає ключ пристрою, і він
+// лежить у захищеному сховищі: прочитати його можна лише після відбитка (ключ
+// Android Keystore прив'язаний до біометрії). Ключ міняється на нову сесію,
+// а зміна пароля чи вимкнення в профілі робить його недійсним
 
-const CREDENTIALS_KEY = "biometric-login";
-// Пошта окремо й без відбитка: щоб знати, що вхід увімкнено, і показати для кого
-const EMAIL_KEY = "biometric-login-email";
+const TOKEN_KEY = "biometric-device-token";
+// Пошта й номер ключа — без відбитка: щоб показати, для кого вхід увімкнено,
+// і щоб відкликати ключ. Увійти з ними не можна
+const INFO_KEY = "biometric-device-info";
 
 // Окреме сховище, щоб ключ із відбитком не зачіпав сесію й налаштування
 const KEYCHAIN_SERVICE = "family-budget-biometric";
+
+// До цієї версії тут лежали пошта й пароль
+const LEGACY_PASSWORD_KEY = "biometric-login";
+const LEGACY_EMAIL_KEY = "biometric-login-email";
+
+type DeviceInfo = { id: string; email: string };
 
 const protectedOptions = (prompt: string): SecureStore.SecureStoreOptions => ({
   requireAuthentication: true,
@@ -16,18 +26,28 @@ const protectedOptions = (prompt: string): SecureStore.SecureStoreOptions => ({
   keychainService: KEYCHAIN_SERVICE,
 });
 
-type Credentials = { email: string; password: string };
+const deleteProtected = (key: string): Promise<void> =>
+  SecureStore.deleteItemAsync(key, { keychainService: KEYCHAIN_SERVICE }).catch(
+    () => undefined,
+  );
 
-// Результат спроби прочитати пароль за відбитком
-export type BiometricReadResult =
-  | { status: "ok"; credentials: Credentials }
+const deletePlain = (key: string): Promise<void> =>
+  SecureStore.deleteItemAsync(key).catch(() => undefined);
+
+// Результат спроби увійти за відбитком
+export type BiometricSignInResult =
+  | "ok"
   // Людина закрила вікно відбитка
-  | { status: "canceled" }
-  // Відбитки на телефоні змінилися: збережений пароль більше не прочитати
-  | { status: "invalidated" }
-  | { status: "failed" };
+  | "canceled"
+  // Відбитки на телефоні змінилися: ключ більше не прочитати
+  | "invalidated"
+  // Сервер більше не приймає ключ: змінили пароль або минув строк
+  | "revoked"
+  | "tooManyRequests"
+  | "network"
+  | "failed";
 
-// Чи є на телефоні відбиток, яким можна захистити пароль
+// Чи є на телефоні відбиток, яким можна захистити ключ
 export function isBiometricAvailable(): boolean {
   try {
     return SecureStore.canUseBiometricAuthentication();
@@ -36,80 +56,132 @@ export function isBiometricAvailable(): boolean {
   }
 }
 
-// Для кого ввімкнено вхід за відбитком; null — не ввімкнено
-export function getBiometricEmail(): string | null {
+function readInfo(): DeviceInfo | null {
   try {
-    return SecureStore.getItem(EMAIL_KEY);
+    const parsed: unknown = JSON.parse(SecureStore.getItem(INFO_KEY) ?? "null");
+
+    return typeof parsed === "object" &&
+      parsed !== null &&
+      "id" in parsed &&
+      "email" in parsed &&
+      typeof parsed.id === "string" &&
+      typeof parsed.email === "string"
+      ? { id: parsed.id, email: parsed.email }
+      : null;
   } catch {
     return null;
   }
 }
 
-// Зберегти пошту й пароль; Android одразу попросить відбиток
+// Для кого ввімкнено вхід за відбитком; null — не ввімкнено
+export const getBiometricEmail = (): string | null => readInfo()?.email ?? null;
+
+// Стерти пароль, збережений старою версією застосунку
+export async function removeStoredPassword(): Promise<void> {
+  await Promise.all([
+    deleteProtected(LEGACY_PASSWORD_KEY),
+    deletePlain(LEGACY_EMAIL_KEY),
+  ]);
+}
+
+const revoke = async (id: string): Promise<void> => {
+  await authClient
+    .$fetch("/device-login/revoke", { method: "POST", body: { id } })
+    .catch(() => undefined);
+};
+
+// Увімкнути для того, хто вже увійшов; Android одразу попросить відбиток
 export async function enableBiometricLogin(
-  credentials: Credentials,
+  email: string,
   prompt: string,
 ): Promise<boolean> {
   try {
-    await SecureStore.setItemAsync(
-      CREDENTIALS_KEY,
-      JSON.stringify(credentials),
-      protectedOptions(prompt),
+    const { data } = await authClient.$fetch<{ id: string; token: string }>(
+      "/device-login/create",
+      { method: "POST", body: {} },
     );
-    await SecureStore.setItemAsync(EMAIL_KEY, credentials.email);
 
-    return true;
+    if (!data) {
+      return false;
+    }
+
+    try {
+      await SecureStore.setItemAsync(
+        TOKEN_KEY,
+        data.token,
+        protectedOptions(prompt),
+      );
+      await SecureStore.setItemAsync(
+        INFO_KEY,
+        JSON.stringify({ id: data.id, email } satisfies DeviceInfo),
+      );
+
+      return true;
+    } catch {
+      // Відбиток не приклали: ключ, якого немає на телефоні, серверу не потрібен
+      await revoke(data.id);
+
+      return false;
+    }
   } catch {
     return false;
   }
 }
 
-export async function readBiometricLogin(
+// Відбиток → ключ пристрою → нова сесія. Після успіху useSession оновиться сам
+export async function signInWithBiometrics(
   prompt: string,
-): Promise<BiometricReadResult> {
+): Promise<BiometricSignInResult> {
+  let token: string | null;
+
   try {
-    const value = await SecureStore.getItemAsync(
-      CREDENTIALS_KEY,
-      protectedOptions(prompt),
-    );
-
-    // Сховище повертає null, якщо ключ анульовано новим відбитком
-    if (!value) {
-      return { status: "invalidated" };
-    }
-
-    const parsed: unknown = JSON.parse(value);
-
-    if (
-      typeof parsed === "object" &&
-      parsed !== null &&
-      "email" in parsed &&
-      "password" in parsed &&
-      typeof parsed.email === "string" &&
-      typeof parsed.password === "string"
-    ) {
-      return {
-        status: "ok",
-        credentials: { email: parsed.email, password: parsed.password },
-      };
-    }
-
-    return { status: "invalidated" };
+    token = await SecureStore.getItemAsync(TOKEN_KEY, protectedOptions(prompt));
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
 
-    return message.includes("canceled")
-      ? { status: "canceled" }
-      : { status: "failed" };
+    return message.includes("canceled") ? "canceled" : "failed";
+  }
+
+  // Сховище повертає null, якщо ключ анульовано новим відбитком
+  if (!token) {
+    await forgetDevice();
+
+    return "invalidated";
+  }
+
+  try {
+    const { error } = await authClient.$fetch("/device-login/sign-in", {
+      method: "POST",
+      body: { token },
+    });
+
+    if (!error) {
+      return "ok";
+    }
+
+    if (error.status === 401) {
+      await forgetDevice();
+
+      return "revoked";
+    }
+
+    return error.status === 429 ? "tooManyRequests" : "network";
+  } catch {
+    return "network";
   }
 }
 
-// Вимкнути вхід за відбитком і стерти збережений пароль
+const forgetDevice = async (): Promise<void> => {
+  await Promise.all([deleteProtected(TOKEN_KEY), deletePlain(INFO_KEY)]);
+};
+
+// Вимкнути в профілі: ключ стирається на телефоні й більше не діє на сервері
 export async function disableBiometricLogin(): Promise<void> {
-  await Promise.all([
-    SecureStore.deleteItemAsync(CREDENTIALS_KEY, {
-      keychainService: KEYCHAIN_SERVICE,
-    }).catch(() => undefined),
-    SecureStore.deleteItemAsync(EMAIL_KEY).catch(() => undefined),
-  ]);
+  const info = readInfo();
+
+  await forgetDevice();
+
+  if (info) {
+    await revoke(info.id);
+  }
 }

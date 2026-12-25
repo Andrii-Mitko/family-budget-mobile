@@ -7,6 +7,9 @@ type AmountFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
   autoFocus?: boolean;
+  // Колір рамки активного поля: розділу чи доходів, як у статистиці
+  tone?: string;
+  error?: string;
 };
 
 // Велике поле суми: видно рамку, а підказка "0 ₴" зникає, щойно поле активне
@@ -14,6 +17,8 @@ export function AmountField({
   value,
   onChangeText,
   autoFocus = false,
+  tone = colors.accent,
+  error,
 }: AmountFieldProps) {
   const { t } = useI18n();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -23,9 +28,13 @@ export function AmountField({
     <Pressable
       accessible={false}
       onPress={() => inputRef.current?.focus()}
-      style={[styles.box, isFocused && styles.boxFocused]}
+      style={[
+        styles.box,
+        isFocused && { borderColor: tone },
+        error && styles.boxError,
+      ]}
     >
-      <Text style={[styles.label, isFocused && styles.labelFocused]}>
+      <Text style={[styles.label, isFocused && { color: tone }]}>
         {t.common.amountLabel}
       </Text>
       <TextInput
@@ -40,9 +49,10 @@ export function AmountField({
         keyboardType="decimal-pad"
         autoFocus={autoFocus}
         accessibilityLabel={t.common.amountLabel}
-        cursorColor={colors.accent}
-        selectionColor={colors.accent}
+        cursorColor={tone}
+        selectionColor={tone}
       />
+      {error && <Text style={styles.error}>{error}</Text>}
     </Pressable>
   );
 }
@@ -56,15 +66,17 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 14,
   },
-  boxFocused: {
-    borderColor: colors.accent,
+  boxError: {
+    borderColor: colors.danger,
   },
   label: {
     color: colors.textMuted,
     fontSize: 13,
   },
-  labelFocused: {
-    color: colors.accent,
+  error: {
+    color: colors.danger,
+    fontSize: 13,
+    paddingBottom: 8,
   },
   input: {
     color: colors.text,

@@ -15,7 +15,7 @@
     "android": {
       "package": "com.andriimitko.familybudget",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#0B0B0C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,14 +31,30 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#0c0f1d",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 240
         }
       ],
       "expo-secure-store",
       "@react-native-community/datetimepicker",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#d4c4a0",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "family-budget",
+          "project": "family-budget-mobile"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
