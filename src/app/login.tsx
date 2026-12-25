@@ -72,6 +72,10 @@ export default function LoginScreen() {
   const [biometricEmail, setBiometricEmail] = useState(() =>
     isBiometricAvailable() ? getBiometricEmail() : null,
   );
+  // З увімкненим відбитком полів спершу немає: від Android 14 Samsung Pass
+  // відкривається поверх них, навіть коли автозаповнення для полів вимкнено
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+  const isBiometricFirst = biometricEmail !== null && !isPasswordOpen;
 
   const handleSubmit = async () => {
     if (!email.trim() || !password) {
@@ -104,7 +108,13 @@ export default function LoginScreen() {
     }
   };
 
+  const openPassword = () => {
+    setError(null);
+    setIsPasswordOpen(true);
+  };
+
   const handleBiometric = async () => {
+    setIsPasswordOpen(false);
     setError(null);
     setLoading(true);
 
@@ -137,59 +147,82 @@ export default function LoginScreen() {
         <Text style={styles.title}>Family Budget</Text>
         <Text style={styles.subtitle}>{t.login.title}</Text>
 
-        <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            placeholder={t.login.email}
-            placeholderTextColor={colors.textMuted}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            // Без підказок Samsung Pass та інших менеджерів: є свій вхід за відбитком
-            importantForAutofill="no"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder={t.login.password}
-            placeholderTextColor={colors.textMuted}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="password"
-            textContentType="password"
-            importantForAutofill="no"
-            onSubmitEditing={handleSubmit}
-          />
+        {isBiometricFirst ? (
+          <View style={styles.form}>
+            <Text style={styles.account}>{biometricEmail}</Text>
 
-          {error && <Text style={styles.error}>{error}</Text>}
+            {error && <Text style={styles.error}>{error}</Text>}
 
-          <Button
-            title={t.login.submit}
-            onPress={handleSubmit}
-            loading={loading}
-          />
-
-          {biometricEmail && (
             <Button
               title={t.biometric.loginButton}
-              variant="secondary"
               onPress={handleBiometric}
-              disabled={loading}
+              loading={loading}
             />
-          )}
 
-          {/* Відновлення пароля поки працює через сайт: посилання з листа відкриває веб */}
-          <Text
-            style={styles.forgot}
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(WEB_LINKS.forgotPassword)}
-          >
-            {t.login.forgot}
-          </Text>
-        </View>
+            <Text
+              style={styles.formLink}
+              accessibilityRole="button"
+              onPress={openPassword}
+            >
+              {t.login.withPassword}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.form}>
+            <TextInput
+              style={styles.input}
+              placeholder={t.login.email}
+              placeholderTextColor={colors.textMuted}
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              // Без підказок Samsung Pass та інших менеджерів: є свій вхід за відбитком
+              autoComplete="off"
+              importantForAutofill="no"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+            />
+            <TextInput
+              style={styles.input}
+              placeholder={t.login.password}
+              placeholderTextColor={colors.textMuted}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete="off"
+              importantForAutofill="no"
+              textContentType="password"
+              onSubmitEditing={handleSubmit}
+            />
+
+            {error && <Text style={styles.error}>{error}</Text>}
+
+            <Button
+              title={t.login.submit}
+              onPress={handleSubmit}
+              loading={loading}
+            />
+
+            {biometricEmail && (
+              <Button
+                title={t.biometric.loginButton}
+                variant="secondary"
+                onPress={handleBiometric}
+                disabled={loading}
+              />
+            )}
+
+            {/* Відновлення пароля поки працює через сайт: посилання з листа відкриває веб */}
+            <Text
+              style={styles.formLink}
+              accessibilityRole="link"
+              onPress={() => void Linking.openURL(WEB_LINKS.forgotPassword)}
+            >
+              {t.login.forgot}
+            </Text>
+          </View>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>{t.login.noAccount}</Text>
@@ -246,7 +279,13 @@ const styles = StyleSheet.create({
     color: colors.danger,
     fontSize: 14,
   },
-  forgot: {
+  account: {
+    color: colors.text,
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 4,
+  },
+  formLink: {
     color: colors.accent,
     fontSize: 15,
     textAlign: "center",

@@ -118,6 +118,7 @@ export const uk = {
     password: "Пароль",
     required: "Введіть пошту й пароль",
     submit: "Увійти",
+    withPassword: "Увійти паролем",
     forgot: "Забули пароль?",
     noAccount: "Немає акаунта? ",
     register: "Зареєструватися",

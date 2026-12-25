@@ -109,6 +109,7 @@ export const en: Messages = {
     password: "Password",
     required: "Enter your email and password",
     submit: "Sign in",
+    withPassword: "Sign in with password",
     forgot: "Forgot password?",
     noAccount: "No account? ",
     register: "Sign up",
