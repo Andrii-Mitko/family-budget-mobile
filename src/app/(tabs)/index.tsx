@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -12,13 +12,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
 import { TabIcon } from "@/components/tab-icon";
 import { ActionRow } from "@/components/action-row";
+import { NewYearCard } from "@/components/new-year-card";
+import { Snowfall } from "@/components/snowfall";
 import { colors, radius, screenBackground } from "@/constants/theme";
+import { useCurrentMinute } from "@/hooks/use-current-minute";
 import { useHome } from "@/hooks/use-home";
 import { useHomeView } from "@/hooks/use-home-view";
 import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { getNewYear } from "@/lib/new-year";
 import { useI18n } from "@/i18n";
 
 export default function HomeScreen() {
@@ -32,6 +36,11 @@ export default function HomeScreen() {
   // Великими цифрами: ліміт на сьогодні або залишок до кінця місяця
   const { view, toggle: toggleView } = useHomeView();
   const isLimitView = view === "limit";
+
+  // Грудень — відлік, 1–7 січня — привітання; решту року null
+  const newYear = getNewYear(useCurrentMinute());
+  // На інших вкладках сніг зупиняється, щоб не витрачати батарею
+  const isFocused = useIsFocused();
 
   const isPendingMember =
     error instanceof ApiRequestError && error.code === "pending";
@@ -58,6 +67,8 @@ export default function HomeScreen() {
             {t.home.greeting(me?.displayName ?? session?.user.name ?? "")}
           </Text>
         </View>
+
+        {newYear && <NewYearCard newYear={newYear} />}
 
         {isPending && (
           <ActivityIndicator color={colors.accent} style={styles.loader} />
@@ -162,6 +173,8 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      {newYear && isFocused && <Snowfall />}
     </SafeAreaView>
   );
 }

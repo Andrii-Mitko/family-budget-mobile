@@ -166,6 +166,14 @@ export const en: Messages = {
     addIncomeHint: "Side job, bonus, gift",
     statistics: "Statistics",
     statisticsHint: "Where the money goes over a month, half a year, a year",
+    newYear: {
+      title: (year: number) => `Until New Year ${year}`,
+      days: (count: number) => (count === 1 ? "day" : "days"),
+      hours: (count: number) => (count === 1 ? "hour" : "hours"),
+      minutes: (count: number) => (count === 1 ? "minute" : "minutes"),
+      greeting: (year: number) => `Happy New Year ${year}!`,
+      wish: "Peace, health and prosperity to your family",
+    },
   },
 
   expenses: {

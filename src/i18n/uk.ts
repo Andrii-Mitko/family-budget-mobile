@@ -7,6 +7,23 @@ export type GuideSection = {
   steps: string[];
 };
 
+// Форма слова за числом: 1 день, 2 дні, 5 днів, 11 днів, 21 день
+const plural = (
+  count: number,
+  one: string,
+  few: string,
+  many: string,
+): string => {
+  const tens = count % 100;
+  const units = count % 10;
+
+  if (units === 1 && tens !== 11) {
+    return one;
+  }
+
+  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
+};
+
 export const uk = {
   common: {
     cancel: "Скасувати",
@@ -176,6 +193,14 @@ export const uk = {
     addIncomeHint: "Підробіток, премія, подарунок",
     statistics: "Статистика",
     statisticsHint: "Куди йдуть гроші за місяць, пів року, рік",
+    newYear: {
+      title: (year: number) => `До Нового ${year} року`,
+      days: (count: number) => plural(count, "день", "дні", "днів"),
+      hours: (count: number) => plural(count, "година", "години", "годин"),
+      minutes: (count: number) => plural(count, "хвилина", "хвилини", "хвилин"),
+      greeting: (year: number) => `З Новим ${year} роком!`,
+      wish: "Миру, здоров’я й достатку вашій родині",
+    },
   },
 
   expenses: {
