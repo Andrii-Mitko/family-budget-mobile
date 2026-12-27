@@ -405,6 +405,7 @@ export const uk = {
       `Разом: ${total}. Наприклад: квартплата, кредит.`,
     addFixed: "+ Додати витрату",
     paid: { income: "Отримано", fixed: "Сплачено" },
+    unpaid: { income: "Ще не отримано", fixed: "Ще не сплачено" },
     markPaid: {
       income: (title: string) => `Позначити отриманим: ${title}`,
       fixed: (title: string) => `Позначити сплаченою: ${title}`,

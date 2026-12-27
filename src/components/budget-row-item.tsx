@@ -4,7 +4,7 @@ import { useSetBudgetItemPaid } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
 import { getItemDate, isPaid } from "@/lib/budget-schedule";
 import { getErrorMessage } from "@/lib/errors";
-import { formatLongDate, formatShortDate, getCurrentMonth } from "@/lib/format";
+import { formatShortDate, getCurrentMonth } from "@/lib/format";
 import type { BudgetItemType, BudgetRow } from "@/types/api";
 
 type BudgetRowItemProps = {
@@ -21,19 +21,14 @@ export function BudgetRowItem({ item, type, onPress }: BudgetRowItemProps) {
   const month = getCurrentMonth();
   const isDone = isPaid(item, month);
   const date = item.day ? getItemDate(item.day, month) : null;
-  // "10 січня 2027 року", а після позначки коротше: "Сплачено · 10.01.2027"
-  const note = isDone
-    ? [t.budget.paid[type], date && formatShortDate(date)]
-        .filter(Boolean)
-        .join(" · ")
-    : date && formatLongDate(date);
 
   return (
     <ItemRow
       title={item.title}
       amount={item.amount}
       onPress={onPress}
-      note={note ?? undefined}
+      status={t.budget[isDone ? "paid" : "unpaid"][type]}
+      note={date ? formatShortDate(date) : undefined}
       // Сплачена стаття вже не нагадає, тож і дзвіночка немає
       hasReminder={!isDone && (item.remindApp || item.remindEmail)}
       paid={{

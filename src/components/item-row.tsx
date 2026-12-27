@@ -8,7 +8,9 @@ type ItemRowProps = {
   title: string;
   amount: number;
   onPress: () => void;
-  // Дрібний рядок під назвою: дата платежу
+  // Стан під назвою: «Сплачено» чи «Ще не сплачено»
+  status?: string;
+  // Поруч зі станом: дата платежу
   note?: string;
   hasReminder?: boolean;
   // Кругла позначка «Сплачено» ліворуч; без неї — звичайний рядок
@@ -20,6 +22,7 @@ export function ItemRow({
   title,
   amount,
   onPress,
+  status,
   note,
   hasReminder = false,
   paid,
@@ -51,21 +54,37 @@ export function ItemRow({
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
-          {note && (
+          {(status || note) && (
             <View style={styles.noteRow}>
-              <Text
-                style={[styles.note, paid?.isPaid && styles.noteDone]}
-                numberOfLines={1}
-              >
-                {note}
-              </Text>
-              {hasReminder && (
-                <View accessible accessibilityLabel={t.budget.reminderOn}>
-                  <TabIcon
-                    name={{ ios: "bell", android: "notifications" }}
-                    color={colors.textSecondary}
-                    size={14}
-                  />
+              {status && (
+                <Text
+                  style={[
+                    styles.note,
+                    styles.status,
+                    paid?.isPaid && styles.noteDone,
+                  ]}
+                >
+                  {status}
+                </Text>
+              )}
+              {(note || hasReminder) && (
+                <View style={styles.date}>
+                  {note && (
+                    <Text
+                      style={[styles.note, paid?.isPaid && styles.noteDone]}
+                    >
+                      {note}
+                    </Text>
+                  )}
+                  {hasReminder && (
+                    <View accessible accessibilityLabel={t.budget.reminderOn}>
+                      <TabIcon
+                        name={{ ios: "bell", android: "notifications" }}
+                        color={colors.textSecondary}
+                        size={14}
+                      />
+                    </View>
+                  )}
                 </View>
               )}
             </View>
@@ -124,13 +143,22 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
   },
+  // На вузькому екрані дата разом із дзвіночком переходить під стан
   noteRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 10,
+  },
+  date: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
+  status: {
+    fontWeight: "600",
+  },
   note: {
-    flexShrink: 1,
     color: colors.textSecondary,
     fontSize: 14,
   },

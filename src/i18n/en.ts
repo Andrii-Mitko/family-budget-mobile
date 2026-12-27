@@ -396,6 +396,7 @@ export const en: Messages = {
     fixedHint: (total: string) => `Total: ${total}. For example: rent, loan.`,
     addFixed: "+ Add expense",
     paid: { income: "Received", fixed: "Paid" },
+    unpaid: { income: "Not received yet", fixed: "Not paid yet" },
     markPaid: {
       income: (title: string) => `Mark as received: ${title}`,
       fixed: (title: string) => `Mark as paid: ${title}`,
