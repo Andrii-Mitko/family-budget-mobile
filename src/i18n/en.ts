@@ -242,6 +242,8 @@ export const en: Messages = {
     guide: "Guide",
     guideHint: "How to use the app",
     logout: "Sign out",
+    testReportSent: "Test crash report sent",
+    testReportOff: "Crash reports are off",
   },
 
   biometric: {

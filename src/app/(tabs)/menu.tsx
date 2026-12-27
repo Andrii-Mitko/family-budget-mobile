@@ -20,6 +20,7 @@ import { useMe } from "@/hooks/use-profile";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
 import { exportCsv } from "@/lib/export";
+import { sendTestReport } from "@/lib/sentry";
 import { getIntlLocale, getMessages, useI18n } from "@/i18n";
 
 // Яка версія JS-коду зараз працює: вбудована в APK чи завантажене оновлення
@@ -74,6 +75,12 @@ export default function MenuScreen() {
     await authClient.signOut();
     // Дані попереднього акаунта не повинні з'явитися в наступного
     queryClient.clear();
+  };
+
+  const handleTestReport = async () => {
+    const isSent = await sendTestReport();
+
+    Alert.alert(isSent ? t.menu.testReportSent : t.menu.testReportOff);
   };
 
   if (isPending || !me) {
@@ -166,7 +173,10 @@ export default function MenuScreen() {
         onPress={handleLogout}
       />
 
-      <Text style={styles.version}>{getVersionLabel()}</Text>
+      {/* Довге натискання надсилає тестовий звіт у Sentry */}
+      <Pressable onLongPress={handleTestReport}>
+        <Text style={styles.version}>{getVersionLabel()}</Text>
+      </Pressable>
     </ScrollView>
   );
 }

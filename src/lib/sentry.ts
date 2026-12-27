@@ -4,9 +4,11 @@ import * as Sentry from "@sentry/react-native";
 // без неї застосунок працює як завжди, просто не надсилає звітів
 const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
+const isEnabled = Boolean(dsn) && !__DEV__;
+
 // Лише збої: без записів екрана, швидкодії й персональних даних
 export function initSentry(): void {
-  if (!dsn || __DEV__) {
+  if (!isEnabled) {
     return;
   }
 
@@ -25,3 +27,15 @@ export function initSentry(): void {
 export const reportError = (error: unknown): void => {
   Sentry.captureException(error);
 };
+
+// Перевірка, що звіти доходять; false — їх вимкнено. Без інтернету телефон
+// збереже звіт і надішле його пізніше
+export async function sendTestReport(): Promise<boolean> {
+  if (!isEnabled) {
+    return false;
+  }
+
+  reportError(new Error("Перевірка звітів про збої"));
+
+  return Sentry.flush();
+}

@@ -250,6 +250,8 @@ export const uk = {
     guide: "Інструкція",
     guideHint: "Як користуватися застосунком",
     logout: "Вийти",
+    testReportSent: "Тестовий звіт про збій надіслано",
+    testReportOff: "Звіти про збої вимкнено",
   },
 
   biometric: {
