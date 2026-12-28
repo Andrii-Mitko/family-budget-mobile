@@ -1,15 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { apiGet, apiSend, jsonRequest } from "@/lib/api";
+import { currentMemberSchema } from "@/lib/api-schema";
 import { uploadFile } from "@/lib/upload";
-import type { AvatarPreset, CurrentMember } from "@/types/api";
-
-type AvatarResponse = { avatar: string | null };
+import type { AvatarPreset } from "@/types/api";
 
 // Поточний учасник: ім'я в сім'ї, аватар, роль, статус
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
-    queryFn: () => apiFetch<CurrentMember>("/me"),
+    queryFn: () => apiGet("/me", currentMemberSchema),
   });
 }
 
@@ -30,11 +29,7 @@ export function useUpdateDisplayName() {
 
   return useMutation({
     mutationFn: (displayName: string) =>
-      apiFetch<{ displayName: string }>("/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ displayName }),
-      }),
+      apiSend("/profile", jsonRequest("PATCH", { displayName })),
     onSuccess: invalidate,
   });
 }
@@ -44,11 +39,7 @@ export function useSetPresetAvatar() {
 
   return useMutation({
     mutationFn: (preset: AvatarPreset) =>
-      apiFetch<AvatarResponse>("/profile/avatar", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preset }),
-      }),
+      apiSend("/profile/avatar", jsonRequest("PATCH", { preset })),
     onSuccess: invalidate,
   });
 }
@@ -63,7 +54,7 @@ export function useUploadAvatar() {
 
   return useMutation({
     mutationFn: (photo: PickedPhoto) =>
-      uploadFile<AvatarResponse>({
+      uploadFile({
         path: "/profile/avatar",
         fileUri: photo.uri,
         fieldName: "avatar",
@@ -77,8 +68,7 @@ export function useRemoveAvatar() {
   const invalidate = useInvalidateProfile();
 
   return useMutation({
-    mutationFn: () =>
-      apiFetch<AvatarResponse>("/profile/avatar", { method: "DELETE" }),
+    mutationFn: () => apiSend("/profile/avatar", { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -86,10 +76,6 @@ export function useRemoveAvatar() {
 export function useDeleteAccount() {
   return useMutation({
     mutationFn: (password: string) =>
-      apiFetch<{ deleted: true }>("/account/delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      }),
+      apiSend("/account/delete", jsonRequest("POST", { password })),
   });
 }

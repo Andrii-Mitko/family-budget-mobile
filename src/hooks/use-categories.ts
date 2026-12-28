@@ -1,9 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, jsonRequest } from "@/lib/api";
-
-type IdResponse = { id: string };
-// hidden: true, якщо за розділом чи категорією були витрати і їх лише приховано
-type RemoveResponse = { id: string; hidden?: boolean };
+import { apiSend, jsonRequest } from "@/lib/api";
 
 export type GroupInput = {
   name: string;
@@ -36,7 +32,7 @@ export function useAddGroup() {
 
   return useMutation({
     mutationFn: (group: GroupInput) =>
-      apiFetch<IdResponse>("/groups", jsonRequest("POST", toGroupBody(group))),
+      apiSend("/groups", jsonRequest("POST", toGroupBody(group))),
     onSuccess: invalidate,
   });
 }
@@ -46,10 +42,7 @@ export function useUpdateGroup() {
 
   return useMutation({
     mutationFn: ({ id, ...group }: GroupInput & { id: string }) =>
-      apiFetch<IdResponse>(
-        `/groups/${id}`,
-        jsonRequest("PATCH", toGroupBody(group)),
-      ),
+      apiSend(`/groups/${id}`, jsonRequest("PATCH", toGroupBody(group))),
     onSuccess: invalidate,
   });
 }
@@ -58,8 +51,7 @@ export function useRemoveGroup() {
   const invalidate = useInvalidateCategories();
 
   return useMutation({
-    mutationFn: (id: string) =>
-      apiFetch<RemoveResponse>(`/groups/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => apiSend(`/groups/${id}`, { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -69,7 +61,7 @@ export function useRestoreGroup() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<IdResponse>(`/groups/${id}/restore`, { method: "POST" }),
+      apiSend(`/groups/${id}/restore`, { method: "POST" }),
     onSuccess: invalidate,
   });
 }
@@ -81,7 +73,7 @@ export function useAddCategory() {
 
   return useMutation({
     mutationFn: (category: { groupId: string; name: string }) =>
-      apiFetch<IdResponse>("/categories", jsonRequest("POST", category)),
+      apiSend("/categories", jsonRequest("POST", category)),
     onSuccess: invalidate,
   });
 }
@@ -91,7 +83,7 @@ export function useRenameCategory() {
 
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) =>
-      apiFetch<IdResponse>(`/categories/${id}`, jsonRequest("PATCH", { name })),
+      apiSend(`/categories/${id}`, jsonRequest("PATCH", { name })),
     onSuccess: invalidate,
   });
 }
@@ -101,7 +93,7 @@ export function useRemoveCategory() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<RemoveResponse>(`/categories/${id}`, { method: "DELETE" }),
+      apiSend(`/categories/${id}`, { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -111,7 +103,7 @@ export function useRestoreCategory() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<IdResponse>(`/categories/${id}/restore`, { method: "POST" }),
+      apiSend(`/categories/${id}/restore`, { method: "POST" }),
     onSuccess: invalidate,
   });
 }

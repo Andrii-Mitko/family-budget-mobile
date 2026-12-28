@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -8,7 +12,7 @@ import { StatusScreen } from "@/components/status-screen";
 import { colors, screenBackground } from "@/constants/theme";
 import { getMessages, I18nProvider, useI18n } from "@/i18n";
 import { authClient } from "@/lib/auth-client";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, ApiResponseError } from "@/lib/api";
 import { removeStoredPassword } from "@/lib/biometric-login";
 import { clearReminders } from "@/lib/reminders";
 import { initSentry, reportError } from "@/lib/sentry";
@@ -17,13 +21,25 @@ initSentry();
 SplashScreen.preventAutoHideAsync();
 void removeStoredPassword();
 
+// 401/403: сесії немає або заявку ще не прийняли. Незнайома форма відповіді теж
+// не зміниться від повтору
+const isPermanentError = (error: Error): boolean =>
+  error instanceof ApiResponseError ||
+  (error instanceof ApiRequestError && error.status < 500);
+
 const queryClient = new QueryClient({
+  // Екран покаже повідомлення, а ми дізнаємося, яке саме поле розійшлося
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error instanceof ApiResponseError) {
+        reportError(error);
+      }
+    },
+  }),
   defaultOptions: {
     queries: {
-      // 401/403 повторювати немає сенсу: сесії немає або заявку ще не прийняли
       retry: (failureCount, error) =>
-        !(error instanceof ApiRequestError && error.status < 500) &&
-        failureCount < 2,
+        !isPermanentError(error) && failureCount < 2,
     },
   },
 });

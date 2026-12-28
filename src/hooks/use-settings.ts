@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, jsonRequest } from "@/lib/api";
+import { apiGet, apiSend, jsonRequest } from "@/lib/api";
+import { settingsSchema } from "@/lib/api-schema";
 import { getCurrentMonth } from "@/lib/format";
 import type {
   BudgetItemType,
@@ -11,13 +12,12 @@ import type {
 type ItemInput = { title: string; amount: number };
 // day: null вимикає дату разом із нагадуваннями
 type ScheduleInput = Pick<BudgetRow, "day" | "remindApp" | "remindEmail">;
-type IdResponse = { id: string };
 
 export function useSettings({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     enabled,
     queryKey: ["settings"],
-    queryFn: () => apiFetch<SettingsData>("/settings"),
+    queryFn: () => apiGet("/settings", settingsSchema),
   });
 }
 
@@ -38,7 +38,7 @@ export function useRegenerateInviteCode() {
 
   return useMutation({
     mutationFn: () =>
-      apiFetch<{ inviteCode: string }>("/settings/invite-code", {
+      apiSend("/settings/invite-code", {
         method: "POST",
       }),
     onSuccess: invalidate,
@@ -55,11 +55,7 @@ export function useSetMemberRole() {
     }: {
       id: string;
       role: Exclude<MemberRole, "owner">;
-    }) =>
-      apiFetch<IdResponse>(
-        `/members/${id}/role`,
-        jsonRequest("PATCH", { role }),
-      ),
+    }) => apiSend(`/members/${id}/role`, jsonRequest("PATCH", { role })),
     onSuccess: invalidate,
   });
 }
@@ -69,7 +65,7 @@ export function useAddBudgetItem() {
 
   return useMutation({
     mutationFn: (item: ItemInput & ScheduleInput & { type: BudgetItemType }) =>
-      apiFetch<IdResponse>("/budget-items", jsonRequest("POST", item)),
+      apiSend("/budget-items", jsonRequest("POST", item)),
     onSuccess: invalidate,
   });
 }
@@ -79,7 +75,7 @@ export function useUpdateBudgetItem() {
 
   return useMutation({
     mutationFn: ({ id, ...item }: ItemInput & ScheduleInput & { id: string }) =>
-      apiFetch<IdResponse>(`/budget-items/${id}`, jsonRequest("PATCH", item)),
+      apiSend(`/budget-items/${id}`, jsonRequest("PATCH", item)),
     onSuccess: invalidate,
   });
 }
@@ -92,10 +88,7 @@ export function useSetBudgetItemPaid() {
 
   return useMutation({
     mutationFn: ({ id, paid }: { id: string; paid: boolean }) =>
-      apiFetch<IdResponse>(
-        `/budget-items/${id}/paid`,
-        jsonRequest("PATCH", { paid }),
-      ),
+      apiSend(`/budget-items/${id}/paid`, jsonRequest("PATCH", { paid })),
     onMutate: async ({ id, paid }) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<SettingsData>(queryKey);
@@ -125,7 +118,7 @@ export function useDeleteBudgetItem() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<IdResponse>(`/budget-items/${id}`, { method: "DELETE" }),
+      apiSend(`/budget-items/${id}`, { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -136,10 +129,7 @@ export function useUpdatePreviousItem() {
 
   return useMutation({
     mutationFn: ({ id, ...item }: ItemInput & { id: string }) =>
-      apiFetch<IdResponse>(
-        `/budget-items/previous/${id}`,
-        jsonRequest("PATCH", item),
-      ),
+      apiSend(`/budget-items/previous/${id}`, jsonRequest("PATCH", item)),
     onSuccess: invalidate,
   });
 }

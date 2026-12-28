@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
-import type { HomeResponse } from "@/types/api";
+import { apiGet } from "@/lib/api";
+import { homeSchema } from "@/lib/api-schema";
 
 // Дані головного екрана; кеш і повторні запити бере на себе TanStack Query
 export function useHome() {
   return useQuery({
     queryKey: ["home"],
-    queryFn: () => apiFetch<HomeResponse>("/home"),
+    queryFn: () => apiGet("/home", homeSchema),
   });
 }

@@ -3,7 +3,6 @@ import { useRouter, type Href } from "expo-router";
 import * as Updates from "expo-updates";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 import { ActionRow } from "@/components/action-row";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
+import { LoadingScreen } from "@/components/loading-screen";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useMe } from "@/hooks/use-profile";
@@ -48,7 +48,7 @@ export default function MenuScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
-  const { data: me, isPending } = useMe();
+  const { data: me, error, isFetching, refetch } = useMe();
   // Кількість нових заявок уже є в даних головного екрана
   const { data: home } = useHome();
 
@@ -83,11 +83,13 @@ export default function MenuScreen() {
     Alert.alert(isSent ? t.menu.testReportSent : t.menu.testReportOff);
   };
 
-  if (isPending || !me) {
+  if (!me) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
+      <LoadingScreen
+        error={error}
+        isFetching={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
   }
 
@@ -184,12 +186,6 @@ export default function MenuScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    ...screenBackground,
-  },
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     ...screenBackground,
   },
   container: {

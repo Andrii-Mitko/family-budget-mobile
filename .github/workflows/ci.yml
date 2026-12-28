@@ -28,3 +28,6 @@ jobs:
         run: npx expo lint
       - name: Тести
         run: npx vitest run
+      # Схеми відповідей сервера ті самі, що на сайті
+      - name: Договір із сервером
+        run: bash scripts/api-schema.sh check

@@ -4,14 +4,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { apiGet, apiSend, jsonRequest } from "@/lib/api";
+import { expensesTodaySchema, monthExpensesSchema } from "@/lib/api-schema";
 import { formatTimeNow, getTodayIso } from "@/lib/format";
 import type {
   CurrentMember,
   ExpenseListItem,
   ExpenseUpdate,
   ExpensesTodayResponse,
-  MonthExpensesResponse,
   NewExpense,
 } from "@/types/api";
 
@@ -25,7 +25,8 @@ type OptimisticExpense = { tempId: string; amount: number } | undefined;
 export function useTodayExpenses() {
   return useQuery({
     queryKey: TODAY_KEY,
-    queryFn: () => apiFetch<ExpensesTodayResponse>("/expenses/today"),
+    queryFn: (): Promise<ExpensesTodayResponse> =>
+      apiGet("/expenses/today", expensesTodaySchema),
   });
 }
 
@@ -33,8 +34,7 @@ export function useTodayExpenses() {
 export function useMonthExpenses(month: string) {
   return useQuery({
     queryKey: ["expenses", "month", month],
-    queryFn: () =>
-      apiFetch<MonthExpensesResponse>(`/expenses/month?m=${month}`),
+    queryFn: () => apiGet(`/expenses/month?m=${month}`, monthExpensesSchema),
     // Поки вантажиться новий місяць, лишаємо на екрані попередній
     placeholderData: keepPreviousData,
   });
@@ -60,11 +60,7 @@ export function useAddExpense() {
   return useMutation({
     mutationKey: ADD_EXPENSE_KEY,
     mutationFn: (expense: NewExpense) =>
-      apiFetch<{ id: string }>("/expenses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(expense),
-      }),
+      apiSend("/expenses", jsonRequest("POST", expense)),
     onMutate: async (expense): Promise<OptimisticExpense> => {
       const today = getTodayIso();
 
@@ -143,7 +139,7 @@ export function useDeleteExpense() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch<{ id: string }>(`/expenses/${id}`, { method: "DELETE" }),
+      apiSend(`/expenses/${id}`, { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -153,11 +149,7 @@ export function useUpdateExpense(id: string) {
 
   return useMutation({
     mutationFn: (expense: ExpenseUpdate) =>
-      apiFetch<{ id: string }>(`/expenses/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(expense),
-      }),
+      apiSend(`/expenses/${id}`, jsonRequest("PATCH", expense)),
     onSuccess: invalidate,
   });
 }

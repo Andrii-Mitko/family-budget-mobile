@@ -61,6 +61,8 @@ export const en: Messages = {
     groupNotFound: "Section not found. It may have been hidden",
     unknown: "Something went wrong. Please try again",
     network: "Can’t reach the server. Check your internet connection",
+    invalidResponse:
+      "The server has been updated, but the app hasn’t yet. Close it completely and open it again",
     invalidCredentials: "Wrong email or password",
     emailNotVerified:
       "Your email isn’t confirmed yet. We’ve sent a new email — open the link in it",

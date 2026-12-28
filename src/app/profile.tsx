@@ -2,7 +2,6 @@ import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -13,6 +12,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { LanguageSwitch } from "@/components/language-switch";
+import { LoadingScreen } from "@/components/loading-screen";
 import { TextField } from "@/components/text-field";
 import { AVATAR_PRESET_KEYS, parsePreset } from "@/constants/avatars";
 import { colors, radius, screenBackground } from "@/constants/theme";
@@ -41,7 +41,7 @@ export default function ProfileScreen() {
 
   const router = useRouter();
   const { data: session } = authClient.useSession();
-  const { data: me, isPending } = useMe();
+  const { data: me, error, isFetching, refetch } = useMe();
 
   const updateName = useUpdateDisplayName();
   const setPreset = useSetPresetAvatar();
@@ -130,11 +130,13 @@ export default function ProfileScreen() {
     setPreset.isPending || uploadAvatar.isPending || removeAvatar.isPending;
   const currentPreset = parsePreset(me?.avatar);
 
-  if (isPending || !me) {
+  if (!me) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
+      <LoadingScreen
+        error={error}
+        isFetching={isFetching}
+        onRetry={() => void refetch()}
+      />
     );
   }
 
@@ -256,12 +258,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    ...screenBackground,
-  },
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     ...screenBackground,
   },
   container: {

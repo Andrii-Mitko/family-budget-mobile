@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { apiGet, apiSend, jsonRequest } from "@/lib/api";
+import { incomeOverviewSchema } from "@/lib/api-schema";
 import { getCurrentMonth, getTodayIso } from "@/lib/format";
 import type {
   CurrentMember,
@@ -19,7 +20,8 @@ type OptimisticIncome = { tempId: string; amount: number } | undefined;
 export function useIncome() {
   return useQuery({
     queryKey: ["income"],
-    queryFn: () => apiFetch<IncomeOverview>("/income"),
+    queryFn: (): Promise<IncomeOverview> =>
+      apiGet("/income", incomeOverviewSchema),
   });
 }
 
@@ -28,7 +30,8 @@ export function useIncome() {
 export function useMonthIncome(month: string) {
   return useQuery({
     queryKey: ["income", "month", month],
-    queryFn: () => apiFetch<IncomeOverview>(`/income?m=${month}`),
+    queryFn: (): Promise<IncomeOverview> =>
+      apiGet(`/income?m=${month}`, incomeOverviewSchema),
   });
 }
 
@@ -52,11 +55,7 @@ export function useAddIncome() {
   return useMutation({
     mutationKey: ADD_INCOME_KEY,
     mutationFn: (income: NewIncome) =>
-      apiFetch<{ id: string }>("/income", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(income),
-      }),
+      apiSend("/income", jsonRequest("POST", income)),
     onMutate: async (income): Promise<OptimisticIncome> => {
       const date = income.date ?? getTodayIso();
 
@@ -136,8 +135,7 @@ export function useDeleteIncome() {
   const invalidate = useInvalidateIncome();
 
   return useMutation({
-    mutationFn: (id: string) =>
-      apiFetch<{ id: string }>(`/income/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => apiSend(`/income/${id}`, { method: "DELETE" }),
     onSuccess: invalidate,
   });
 }
@@ -147,11 +145,7 @@ export function useUpdateIncome(id: string) {
 
   return useMutation({
     mutationFn: (income: IncomeUpdate) =>
-      apiFetch<{ id: string }>(`/income/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(income),
-      }),
+      apiSend(`/income/${id}`, jsonRequest("PATCH", income)),
     onSuccess: invalidate,
   });
 }

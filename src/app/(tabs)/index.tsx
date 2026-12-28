@@ -19,8 +19,9 @@ import { useCurrentMinute } from "@/hooks/use-current-minute";
 import { useHome } from "@/hooks/use-home";
 import { useHomeView } from "@/hooks/use-home-view";
 import { useMe } from "@/hooks/use-profile";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, ApiResponseError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getNewYear } from "@/lib/new-year";
 import { useI18n } from "@/i18n";
@@ -84,7 +85,11 @@ export default function HomeScreen() {
         {error && !isPendingMember && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t.home.loadFailedTitle}</Text>
-            <Text style={styles.cardText}>{t.home.loadFailedText}</Text>
+            <Text style={styles.cardText}>
+              {error instanceof ApiResponseError
+                ? getErrorMessage(error)
+                : t.home.loadFailedText}
+            </Text>
           </View>
         )}
 
