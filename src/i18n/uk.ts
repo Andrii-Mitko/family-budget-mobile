@@ -200,6 +200,7 @@ export const uk = {
       days: (count: number) => plural(count, "день", "дні", "днів"),
       hours: (count: number) => plural(count, "година", "години", "годин"),
       minutes: (count: number) => plural(count, "хвилина", "хвилини", "хвилин"),
+      seconds: (count: number) => plural(count, "секунда", "секунди", "секунд"),
       greeting: (year: number) => `З Новим ${year} роком!`,
       wish: "Миру, здоров’я й достатку вашій родині",
     },

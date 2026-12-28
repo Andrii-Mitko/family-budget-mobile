@@ -1,16 +1,23 @@
 import { StyleSheet, Text, View } from "react-native";
 import { TabIcon } from "@/components/tab-icon";
 import { colors, radius } from "@/constants/theme";
+import { useCurrentSecond } from "@/hooks/use-new-year";
 import { useI18n } from "@/i18n";
-import type { NewYear } from "@/lib/new-year";
+import { getNewYear } from "@/lib/new-year";
 
 type NewYearCardProps = {
-  newYear: NewYear;
+  // На інших вкладках відлік зупиняється, щоб не витрачати батарею
+  isActive: boolean;
 };
 
 // Відлік до Нового року, а з 1 січня — привітання, як на головній сайту
-export function NewYearCard({ newYear }: NewYearCardProps) {
+export function NewYearCard({ isActive }: NewYearCardProps) {
   const { t } = useI18n();
+  const newYear = getNewYear(useCurrentSecond(isActive));
+
+  if (!newYear) {
+    return null;
+  }
 
   const icon = (
     <TabIcon
@@ -34,21 +41,24 @@ export function NewYearCard({ newYear }: NewYearCardProps) {
     );
   }
 
-  const { days, hours, minutes } = newYear;
+  const { days, hours, minutes, seconds } = newYear;
   const units = [
     { id: "days", value: days, label: t.home.newYear.days(days) },
     { id: "hours", value: hours, label: t.home.newYear.hours(hours) },
     { id: "minutes", value: minutes, label: t.home.newYear.minutes(minutes) },
+    { id: "seconds", value: seconds, label: t.home.newYear.seconds(seconds) },
   ];
   const title = t.home.newYear.title(newYear.year);
 
   return (
-    // Читач екрана промовляє відлік одним реченням
+    // Читач екрана промовляє відлік одним реченням, без секунд: інакше
+    // текст мінявся б швидше, ніж його встигають прочитати
     <View
       style={styles.card}
       accessible
       accessibilityRole="timer"
       accessibilityLabel={`${title}: ${units
+        .slice(0, 3)
         .map(({ value, label }) => `${value} ${label}`)
         .join(", ")}`}
     >
@@ -59,7 +69,7 @@ export function NewYearCard({ newYear }: NewYearCardProps) {
         {units.map(({ id, value, label }, index) => (
           <View key={id} style={[styles.unit, index > 0 && styles.divider]}>
             <Text style={styles.value}>{value}</Text>
-            <Text style={styles.label} numberOfLines={1}>
+            <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>
               {label}
             </Text>
           </View>
@@ -85,11 +95,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(212, 196, 160, 0.35)",
   },
-  // Росте майже сам; коли цифри переходять у свій рядок, вони займають його весь
   title: {
-    flexGrow: 999,
-    flexShrink: 1,
-    flexBasis: 76,
+    flex: 1,
     color: colors.text,
     fontSize: 15,
     fontWeight: "600",
@@ -99,14 +106,15 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  // Завжди окремим рядком і рівними частинами: слова «секунда» й «секунд»
+  // різної довжини, а картка не має стрибати щосекунди
   units: {
     flexDirection: "row",
-    flexGrow: 1,
+    flexBasis: "100%",
   },
   unit: {
-    flexGrow: 1,
-    minWidth: 56,
-    paddingHorizontal: 5,
+    flex: 1,
+    paddingHorizontal: 3,
     alignItems: "center",
   },
   divider: {

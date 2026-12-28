@@ -15,15 +15,14 @@ import { ActionRow } from "@/components/action-row";
 import { NewYearCard } from "@/components/new-year-card";
 import { Snowfall } from "@/components/snowfall";
 import { colors, radius, screenBackground } from "@/constants/theme";
-import { useCurrentMinute } from "@/hooks/use-current-minute";
 import { useHome } from "@/hooks/use-home";
 import { useHomeView } from "@/hooks/use-home-view";
+import { useNewYearSeason } from "@/hooks/use-new-year";
 import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError, ApiResponseError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { getNewYear } from "@/lib/new-year";
 import { useI18n } from "@/i18n";
 
 export default function HomeScreen() {
@@ -38,9 +37,9 @@ export default function HomeScreen() {
   const { view, toggle: toggleView } = useHomeView();
   const isLimitView = view === "limit";
 
-  // Грудень — відлік, 1–7 січня — привітання; решту року null
-  const newYear = getNewYear(useCurrentMinute());
-  // На інших вкладках сніг зупиняється, щоб не витрачати батарею
+  // З 5 грудня до 7 січня: сніг і картка з відліком, потім із привітанням
+  const isNewYearSeason = useNewYearSeason();
+  // На інших вкладках сніг і секунди зупиняються, щоб не витрачати батарею
   const isFocused = useIsFocused();
 
   const isPendingMember =
@@ -69,7 +68,7 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {newYear && <NewYearCard newYear={newYear} />}
+        {isNewYearSeason && <NewYearCard isActive={isFocused} />}
 
         {isPending && (
           <ActivityIndicator color={colors.accent} style={styles.loader} />
@@ -179,7 +178,7 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      {newYear && isFocused && <Snowfall />}
+      {isNewYearSeason && isFocused && <Snowfall />}
     </SafeAreaView>
   );
 }

@@ -173,6 +173,7 @@ export const en: Messages = {
       days: (count: number) => (count === 1 ? "day" : "days"),
       hours: (count: number) => (count === 1 ? "hour" : "hours"),
       minutes: (count: number) => (count === 1 ? "minute" : "minutes"),
+      seconds: (count: number) => (count === 1 ? "second" : "seconds"),
       greeting: (year: number) => `Happy New Year ${year}!`,
       wish: "Peace, health and prosperity to your family",
     },
