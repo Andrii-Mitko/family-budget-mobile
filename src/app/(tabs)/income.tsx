@@ -19,7 +19,9 @@ import { colors, radius, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
 import { useAddIncome, useIncome } from "@/hooks/use-income";
 import { useOpenEditor } from "@/hooks/use-open-editor";
+import { useMe } from "@/hooks/use-profile";
 import { parseAmount } from "@/lib/amount";
+import { isCarryover } from "@/lib/carryover";
 import { getErrorMessage } from "@/lib/errors";
 import {
   formatCurrency,
@@ -54,7 +56,7 @@ function groupByDay(entries: IncomeEntryRow[]): IncomeDay[] {
 
     day.entries.push(entry);
 
-    if (!entry.carryover) {
+    if (!isCarryover(entry)) {
       day.total += entry.amount;
     }
 
@@ -68,6 +70,7 @@ export default function IncomeScreen() {
   const { t } = useI18n();
 
   const { data, error, isPending, isRefetching, refetch } = useIncome();
+  const { data: me } = useMe();
   const addIncome = useAddIncome();
   const confirmDelete = useConfirmDeleteIncome();
   const { openIncome } = useOpenEditor();
@@ -78,6 +81,11 @@ export default function IncomeScreen() {
   const [date, setDate] = useState(getTodayIso);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Власник бачить залишок серед постійних доходів, решті той екран недоступний
+  const entries = (data?.entries ?? []).filter(
+    (entry) => me?.role !== "owner" || !isCarryover(entry),
+  );
 
   const query = title.trim().toLowerCase();
   const suggestions = (data?.suggestions ?? [])
@@ -223,10 +231,10 @@ export default function IncomeScreen() {
               </Text>
             </View>
 
-            {data.entries.length === 0 ? (
+            {entries.length === 0 ? (
               <Text style={styles.empty}>{t.income.empty}</Text>
             ) : (
-              groupByDay(data.entries).map((day) => (
+              groupByDay(entries).map((day) => (
                 <View key={day.date} style={styles.day}>
                   <View style={styles.dayHeader}>
                     <Text style={styles.dayLabel}>

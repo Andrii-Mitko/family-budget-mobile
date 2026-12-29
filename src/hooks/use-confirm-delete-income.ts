@@ -5,21 +5,17 @@ import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
 import type { IncomeEntryRow } from "@/types/api";
 
-// Питає підтвердження і видаляє дохід; спільне для "Доходів" і "Минулого місяця"
+// Питає підтвердження і видаляє дохід; спільне для "Доходів", "Минулого місяця"
+// і залишку серед постійних доходів
 export function useConfirmDeleteIncome() {
   const { t } = useI18n();
 
   const deleteIncome = useDeleteIncome();
 
   return (entry: IncomeEntryRow) => {
-    // Перенос залишку в базі збережено українською, показуємо мовою застосунку
-    const title = entry.carryover
-      ? t.income.carryover[entry.carryover]
-      : entry.title;
-
     Alert.alert(
       t.income.deleteTitle,
-      t.income.deleteMessage(title, formatCurrency(entry.amount)),
+      t.income.deleteMessage(entry.title, formatCurrency(entry.amount)),
       [
         { text: t.common.cancel, style: "cancel" },
         {

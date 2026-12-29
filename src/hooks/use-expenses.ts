@@ -48,6 +48,8 @@ function useInvalidateBudget() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["expenses"] }),
       queryClient.invalidateQueries({ queryKey: ["home"] }),
+      // Витрата минулого місяця змінює залишок, що перейшов у поточний
+      queryClient.invalidateQueries({ queryKey: ["income"] }),
     ]);
 }
 

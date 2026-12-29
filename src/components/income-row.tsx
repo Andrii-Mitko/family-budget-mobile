@@ -14,10 +14,8 @@ type IncomeRowProps = {
 export function IncomeRow({ entry, onDelete, onPress }: IncomeRowProps) {
   const { t } = useI18n();
 
-  // Перенос створює система, тому замість назви й автора — пояснення
-  const title = entry.carryover
-    ? t.income.carryover[entry.carryover]
-    : entry.title;
+  const { title } = entry;
+  // Перенос створює система, тому замість автора — пояснення
   const author = entry.carryover
     ? t.income.automatic
     : entry.pending

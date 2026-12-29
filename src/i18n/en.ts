@@ -218,10 +218,6 @@ export const en: Messages = {
     summary: (count: number, total: string) =>
       `Entries: ${count} · Total: ${total}`,
     empty: "No income this month yet",
-    carryover: {
-      surplus: "Balance from last month",
-      deficit: "Overspend from last month",
-    },
     automatic: "Automatic",
   },
 
@@ -627,7 +623,7 @@ export const en: Messages = {
         steps: [
           "Open the “Income” tab and enter the amount and a name. Suggestions offer names you’ve used before.",
           "Income can be recorded for any day of the current or previous month.",
-          "Tap an income entry to change it. The balance carried over from last month is calculated automatically.",
+          "Tap an income entry to change it.",
         ],
       },
       {
@@ -657,6 +653,7 @@ export const en: Messages = {
           "“Menu” → “Recurring income & expenses”: add salary, advance, rent, loan.",
           "In an item you can turn on Date and a 12:00 reminder: in the app, by email, or both. The round mark on the left means Paid or Received this month.",
           "They carry over to each new month automatically and can be changed.",
+          "The money left over carries over too: a “Balance from …” row with the name of the previous month appears among fixed income. Each month it is replaced with a new one.",
           "“Menu” → “Previous month”: fix last month’s amounts, the balance is recalculated automatically.",
           "The home screen shows today’s limit, and the ⇄ button shows what’s left until the end of the month.",
         ],

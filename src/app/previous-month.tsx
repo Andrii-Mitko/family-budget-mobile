@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { CarryoverRow } from "@/components/carryover-row";
 import { ExpenseRow } from "@/components/expense-row";
 import { IncomeRow } from "@/components/income-row";
 import { ItemRow } from "@/components/item-row";
@@ -20,6 +21,7 @@ import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
+import { isCarryover } from "@/lib/carryover";
 import { getErrorMessage } from "@/lib/errors";
 import {
   formatCurrency,
@@ -51,6 +53,11 @@ export default function PreviousMonthScreen() {
 
   const previous = settings.data?.previous;
 
+  // Залишок із позаминулого місяця стоїть серед постійних доходів
+  const entries = income.data?.entries ?? [];
+  const carryovers = entries.filter(isCarryover);
+  const oneOffIncome = entries.filter((entry) => !isCarryover(entry));
+
   const refetchAll = () => {
     void settings.refetch();
     void income.refetch();
@@ -81,7 +88,7 @@ export default function PreviousMonthScreen() {
         {previous && (
           <>
             <Section title={t.previousMonth.income}>
-              {previous.income.length === 0 && (
+              {previous.income.length + carryovers.length === 0 && (
                 <Text style={styles.emptyRow}>{t.common.none}</Text>
               )}
               {previous.income.map((item) => (
@@ -91,6 +98,9 @@ export default function PreviousMonthScreen() {
                   amount={item.amount}
                   onPress={() => openItem("previous", "income", item)}
                 />
+              ))}
+              {carryovers.map((entry) => (
+                <CarryoverRow key={entry.id} entry={entry} />
               ))}
             </Section>
 
@@ -117,10 +127,10 @@ export default function PreviousMonthScreen() {
               formatCurrency(income.data.total),
             )}
           >
-            {income.data.entries.length === 0 && (
+            {oneOffIncome.length === 0 && (
               <Text style={styles.emptyRow}>{t.common.none}</Text>
             )}
-            {income.data.entries.map((entry) => (
+            {oneOffIncome.map((entry) => (
               <IncomeRow
                 key={entry.id}
                 entry={entry}

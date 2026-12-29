@@ -6,16 +6,18 @@ import {
   Text,
 } from "react-native";
 import { BudgetRowItem } from "@/components/budget-row-item";
+import { CarryoverRow } from "@/components/carryover-row";
 import { Section } from "@/components/section";
 import { colors, screenBackground } from "@/constants/theme";
+import { useIncome } from "@/hooks/use-income";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
+import { isCarryover } from "@/lib/carryover";
 import { getErrorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
-import type { SettingsItem } from "@/types/api";
 
-const sum = (items: SettingsItem[]): number =>
+const sum = (items: { amount: number }[]): number =>
   items.reduce((total, item) => total + item.amount, 0);
 
 // Постійні доходи й витрати; доступно лише власнику, як на сайті
@@ -23,8 +25,17 @@ export default function BudgetScreen() {
   const { t } = useI18n();
 
   const { data, error, isPending, isRefetching, refetch } = useSettings();
+  const income = useIncome();
 
   const openItem = useOpenBudgetItem();
+
+  // «Залишок з листопада»: рахує сервер, щомісяця він замінюється новим
+  const carryovers = (income.data?.entries ?? []).filter(isCarryover);
+
+  const refetchAll = () => {
+    void refetch();
+    void income.refetch();
+  };
 
   return (
     <ScrollView
@@ -33,7 +44,7 @@ export default function BudgetScreen() {
       refreshControl={
         <RefreshControl
           refreshing={isRefetching}
-          onRefresh={() => void refetch()}
+          onRefresh={refetchAll}
           tintColor={colors.accent}
         />
       }
@@ -46,7 +57,9 @@ export default function BudgetScreen() {
         <>
           <Section
             title={t.budget.income}
-            description={t.budget.incomeHint(formatCurrency(sum(data.income)))}
+            description={t.budget.incomeHint(
+              formatCurrency(sum([...data.income, ...carryovers])),
+            )}
           >
             {data.income.map((item) => (
               <BudgetRowItem
@@ -55,6 +68,9 @@ export default function BudgetScreen() {
                 type="income"
                 onPress={() => openItem("edit", "income", item)}
               />
+            ))}
+            {carryovers.map((entry) => (
+              <CarryoverRow key={entry.id} entry={entry} hasIcon />
             ))}
             <Text
               style={styles.link}
