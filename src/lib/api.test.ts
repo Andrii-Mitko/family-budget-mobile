@@ -22,8 +22,12 @@ const home = {
   overview: {
     remaining: 15_858,
     daysLeft: 4,
-    dailyLimit: 3_964,
     spent: 9_142,
+    spentToday: 0,
+    dailyNorm: 3_964,
+    leftToday: 3_964,
+    tomorrowNorm: null,
+    dailyLimit: 3_964,
     startDate: "2026-12-01",
     endDate: "2026-12-31",
   },

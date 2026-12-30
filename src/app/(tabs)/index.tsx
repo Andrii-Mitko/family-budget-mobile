@@ -10,19 +10,17 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
-import { TabIcon } from "@/components/tab-icon";
 import { ActionRow } from "@/components/action-row";
+import { BalanceCard } from "@/components/balance-card";
 import { NewYearCard } from "@/components/new-year-card";
 import { Snowfall } from "@/components/snowfall";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
-import { useHomeView } from "@/hooks/use-home-view";
 import { useNewYearSeason } from "@/hooks/use-new-year";
 import { useMe } from "@/hooks/use-profile";
 import { ApiRequestError, ApiResponseError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
-import { formatCurrency, formatDate } from "@/lib/format";
 import { useI18n } from "@/i18n";
 
 export default function HomeScreen() {
@@ -33,9 +31,6 @@ export default function HomeScreen() {
   const { data, error, isPending, isRefetching, refetch } = useHome();
   // Ім'я в сім'ї й аватар; pending-учасник їх теж бачить
   const { data: me } = useMe();
-  // Великими цифрами: ліміт на сьогодні або залишок до кінця місяця
-  const { view, toggle: toggleView } = useHomeView();
-  const isLimitView = view === "limit";
 
   // З 5 грудня до 7 січня: сніг і картка з відліком, потім із привітанням
   const isNewYearSeason = useNewYearSeason();
@@ -92,47 +87,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {data && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={t.home.switchHint}
-            onPress={toggleView}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-          >
-            <View style={styles.cardTop}>
-              <Text style={styles.label}>
-                {isLimitView
-                  ? t.home.dailyLimit
-                  : t.home.remainingUntil(formatDate(data.overview.endDate))}
-              </Text>
-              <View style={styles.switch}>
-                <TabIcon
-                  name={{
-                    ios: "arrow.left.arrow.right",
-                    android: "swap_horiz",
-                  }}
-                  color={colors.text}
-                  size={18}
-                />
-              </View>
-            </View>
-            <Text style={styles.amount}>
-              {formatCurrency(
-                isLimitView
-                  ? data.overview.dailyLimit
-                  : data.overview.remaining,
-              )}
-            </Text>
-            <Text style={styles.cardText}>
-              {isLimitView
-                ? t.home.remainingText(
-                    formatCurrency(data.overview.remaining),
-                    formatDate(data.overview.endDate),
-                  )
-                : t.home.limitText(formatCurrency(data.overview.dailyLimit))}
-            </Text>
-          </Pressable>
-        )}
+        {data && <BalanceCard overview={data.overview} />}
 
         {data && data.pendingCount > 0 && (
           <Pressable
@@ -214,30 +169,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 24,
     gap: 8,
-  },
-  cardTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  label: {
-    flexShrink: 1,
-    color: colors.textSecondary,
-    fontSize: 15,
-  },
-  switch: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.surfaceSecondary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  amount: {
-    color: colors.text,
-    fontSize: 44,
-    fontWeight: "700",
   },
   cardTitle: {
     color: colors.text,
