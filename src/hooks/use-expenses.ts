@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useSafeRetry } from "@/hooks/use-safe-retry";
 import { apiGet, apiSend, jsonRequest } from "@/lib/api";
 import { expensesTodaySchema, monthExpensesSchema } from "@/lib/api-schema";
 import { formatTimeNow, getTodayIso } from "@/lib/format";
@@ -58,11 +59,13 @@ function useInvalidateBudget() {
 export function useAddExpense() {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateBudget();
+  const send = useSafeRetry((body) =>
+    apiSend("/expenses", jsonRequest("POST", body)),
+  );
 
   return useMutation({
     mutationKey: ADD_EXPENSE_KEY,
-    mutationFn: (expense: NewExpense) =>
-      apiSend("/expenses", jsonRequest("POST", expense)),
+    mutationFn: (expense: NewExpense) => send(expense),
     onMutate: async (expense): Promise<OptimisticExpense> => {
       const today = getTodayIso();
 

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSafeRetry } from "@/hooks/use-safe-retry";
 import { apiGet, apiSend, jsonRequest } from "@/lib/api";
 import { incomeOverviewSchema } from "@/lib/api-schema";
 import { getCurrentMonth, getTodayIso } from "@/lib/format";
@@ -51,11 +52,13 @@ function useInvalidateIncome() {
 export function useAddIncome() {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateIncome();
+  const send = useSafeRetry((body) =>
+    apiSend("/income", jsonRequest("POST", body)),
+  );
 
   return useMutation({
     mutationKey: ADD_INCOME_KEY,
-    mutationFn: (income: NewIncome) =>
-      apiSend("/income", jsonRequest("POST", income)),
+    mutationFn: (income: NewIncome) => send(income),
     onMutate: async (income): Promise<OptimisticIncome> => {
       const date = income.date ?? getTodayIso();
 
