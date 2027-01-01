@@ -1,4 +1,5 @@
 import {
+  focusManager,
   QueryCache,
   QueryClient,
   QueryClientProvider,
@@ -7,6 +8,7 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { AppState } from "react-native";
 import { ReminderSync } from "@/components/reminder-sync";
 import { StatusScreen } from "@/components/status-screen";
 import { colors, screenBackground } from "@/constants/theme";
@@ -21,11 +23,22 @@ initSentry();
 SplashScreen.preventAutoHideAsync();
 void removeStoredPassword();
 
+// Застосунок знову на екрані: TanStack Query оновлює дані всіх відкритих екранів
+focusManager.setEventListener((setFocused) => {
+  const subscription = AppState.addEventListener("change", (state) =>
+    setFocused(state === "active"),
+  );
+
+  return () => subscription.remove();
+});
+
 // 401/403: сесії немає або заявку ще не прийняли. Незнайома форма відповіді теж
 // не зміниться від повтору
 const isPermanentError = (error: Error): boolean =>
   error instanceof ApiResponseError ||
   (error instanceof ApiRequestError && error.status < 500);
+
+const RETRY_AFTER_ERROR_MS = 5_000;
 
 const queryClient = new QueryClient({
   // Екран покаже повідомлення, а ми дізнаємося, яке саме поле розійшлося
@@ -40,6 +53,14 @@ const queryClient = new QueryClient({
     queries: {
       retry: (failureCount, error) =>
         !isPermanentError(error) && failureCount < 2,
+      // Телефон після розблокування буває ще без мережі. Поки на екрані старі
+      // дані й помилка, пробуємо знову самі, без жесту
+      refetchInterval: ({ state }) =>
+        state.data !== undefined &&
+        state.error &&
+        !isPermanentError(state.error)
+          ? RETRY_AFTER_ERROR_MS
+          : false,
     },
   },
 });

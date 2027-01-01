@@ -13,6 +13,7 @@ import { Button } from "@/components/button";
 import { GroupIcon } from "@/components/group-icon";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useRestoreCategory, useRestoreGroup } from "@/hooks/use-categories";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
@@ -23,7 +24,8 @@ export default function CategoriesScreen() {
   const { t } = useI18n();
 
   const router = useRouter();
-  const { data, error, isPending, isRefetching, refetch } = useSettings();
+  const { data, error, isPending, refetch } = useSettings();
+  const pullRefresh = usePullRefresh(refetch);
   const restoreGroup = useRestoreGroup();
   const restoreCategory = useRestoreCategory();
 
@@ -64,11 +66,7 @@ export default function CategoriesScreen() {
       style={styles.screen}
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => void refetch()}
-          tintColor={colors.accent}
-        />
+        <RefreshControl {...pullRefresh} tintColor={colors.accent} />
       }
     >
       {isPending && <ActivityIndicator color={colors.accent} />}

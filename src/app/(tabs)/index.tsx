@@ -18,6 +18,7 @@ import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useNewYearSeason } from "@/hooks/use-new-year";
 import { useMe } from "@/hooks/use-profile";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { ApiRequestError, ApiResponseError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/errors";
@@ -28,7 +29,8 @@ export default function HomeScreen() {
 
   const router = useRouter();
   const { data: session } = authClient.useSession();
-  const { data, error, isPending, isRefetching, refetch } = useHome();
+  const { data, error, isPending, refetch } = useHome();
+  const pullRefresh = usePullRefresh(refetch);
   // Ім'я в сім'ї й аватар; pending-учасник їх теж бачить
   const { data: me } = useMe();
 
@@ -45,11 +47,7 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.accent}
-          />
+          <RefreshControl {...pullRefresh} tintColor={colors.accent} />
         }
       >
         <View style={styles.greetingRow}>

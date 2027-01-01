@@ -1,10 +1,11 @@
 import { ItemRow } from "@/components/item-row";
 import { showToast } from "@/components/toast";
 import { useSetBudgetItemPaid } from "@/hooks/use-settings";
+import { useToday } from "@/hooks/use-today";
 import { useI18n } from "@/i18n";
 import { getItemDate, isPaid } from "@/lib/budget-schedule";
 import { getErrorMessage } from "@/lib/errors";
-import { formatShortDate, getCurrentMonth } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import type { BudgetItemType, BudgetRow } from "@/types/api";
 
 type BudgetRowItemProps = {
@@ -18,7 +19,7 @@ export function BudgetRowItem({ item, type, onPress }: BudgetRowItemProps) {
   const { t } = useI18n();
   const setPaid = useSetBudgetItemPaid();
 
-  const month = getCurrentMonth();
+  const month = useToday().slice(0, 7);
   const isDone = isPaid(item, month);
   const date = item.day ? getItemDate(item.day, month) : null;
 

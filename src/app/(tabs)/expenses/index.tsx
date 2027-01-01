@@ -13,6 +13,7 @@ import { colors, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useTodayExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { getErrorMessage } from "@/lib/errors";
 import { getVisibleGroups, withSectionColors } from "@/lib/expense-groups";
 import { formatCurrency } from "@/lib/format";
@@ -25,7 +26,8 @@ const NO_USES: Record<string, number> = {};
 export default function ExpenseGroupsScreen() {
   const { t } = useI18n();
 
-  const { data, error, isPending, isRefetching, refetch } = useTodayExpenses();
+  const { data, error, isPending, refetch } = useTodayExpenses();
+  const pullRefresh = usePullRefresh(refetch);
   const confirmDelete = useConfirmDeleteExpense();
   const { openExpense } = useOpenEditor();
 
@@ -55,11 +57,7 @@ export default function ExpenseGroupsScreen() {
       style={styles.flex}
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => void refetch()}
-          tintColor={colors.accent}
-        />
+        <RefreshControl {...pullRefresh} tintColor={colors.accent} />
       }
     >
       {isPending && <ActivityIndicator color={colors.accent} />}

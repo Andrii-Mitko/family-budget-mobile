@@ -22,6 +22,7 @@ import { Section } from "@/components/section";
 import { ShareBar } from "@/components/share-bar";
 import { TabIcon } from "@/components/tab-icon";
 import { colors, radius, screenBackground } from "@/constants/theme";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useStatistics } from "@/hooks/use-statistics";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
@@ -125,8 +126,9 @@ export default function StatisticsScreen() {
     expenseFilter,
     incomeIds,
   );
-  const { data, error, isPending, isFetching, isRefetching, refetch } =
+  const { data, error, isPending, isPlaceholderData, refetch } =
     useStatistics(path);
+  const pullRefresh = usePullRefresh(refetch);
 
   const isExpenses = zone === "expenses";
   const stats = data ? (isExpenses ? data.expenses : data.income) : undefined;
@@ -206,11 +208,7 @@ export default function StatisticsScreen() {
         style={styles.screen}
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.accent}
-          />
+          <RefreshControl {...pullRefresh} tintColor={colors.accent} />
         }
       >
         <View style={styles.segment}>
@@ -254,7 +252,9 @@ export default function StatisticsScreen() {
                 {isExpenses ? t.statistics.spent : t.statistics.received}
                 {filterCount > 0 ? t.statistics.filtered : ""}
               </Text>
-              {isFetching && <ActivityIndicator size="small" color={color} />}
+              {isPlaceholderData && (
+                <ActivityIndicator size="small" color={color} />
+              )}
             </View>
             <Text style={[styles.total, { color }]}>
               {formatCurrency(stats.total)}

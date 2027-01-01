@@ -15,15 +15,11 @@ import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useAddExpense, useTodayExpenses } from "@/hooks/use-expenses";
+import { useToday } from "@/hooks/use-today";
 import { parseAmount } from "@/lib/amount";
 import { getErrorMessage } from "@/lib/errors";
 import { findCategory, withSectionColors } from "@/lib/expense-groups";
-import {
-  formatDayLabel,
-  getCurrentMonth,
-  getTodayIso,
-  shiftMonth,
-} from "@/lib/format";
+import { formatDayLabel, shiftMonth } from "@/lib/format";
 import { useI18n } from "@/i18n";
 
 // Третій крок: сума, коментар і дата для вибраної категорії
@@ -40,7 +36,10 @@ export default function AddExpenseScreen() {
 
   const [amountInput, setAmountInput] = useState("");
   const [comment, setComment] = useState("");
-  const [date, setDate] = useState(getTodayIso);
+  const today = useToday();
+  // null — сьогодні, навіть якщо форму відкрито ще вчора
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const date = pickedDate ?? today;
   const [formError, setFormError] = useState<string | null>(null);
 
   const handleAdd = () => {
@@ -69,7 +68,7 @@ export default function AddExpenseScreen() {
       {
         onSuccess: () => {
           showToast(
-            date === getTodayIso()
+            date === today
               ? t.expenses.added
               : t.expenses.addedFor(formatDayLabel(date)),
           );
@@ -118,9 +117,9 @@ export default function AddExpenseScreen() {
             />
             <DateField
               value={date}
-              onChange={setDate}
-              minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
-              maximumDate={getTodayIso()}
+              onChange={setPickedDate}
+              minimumDate={`${shiftMonth(today.slice(0, 7), -1)}-01`}
+              maximumDate={today}
             />
 
             {formError && <Text style={styles.error}>{formError}</Text>}

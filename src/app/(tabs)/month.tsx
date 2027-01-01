@@ -15,21 +15,29 @@ import { colors, radius, screenBackground } from "@/constants/theme";
 import { useConfirmDeleteExpense } from "@/hooks/use-confirm-delete-expense";
 import { useMonthExpenses } from "@/hooks/use-expenses";
 import { useOpenEditor } from "@/hooks/use-open-editor";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
+import { useToday } from "@/hooks/use-today";
 import { getErrorMessage } from "@/lib/errors";
-import { formatCurrency, getCurrentMonth, shiftMonth } from "@/lib/format";
+import { formatCurrency, shiftMonth } from "@/lib/format";
 import { useI18n } from "@/i18n";
 
 export default function MonthScreen() {
   const { t } = useI18n();
 
-  const currentMonth = getCurrentMonth();
-  const [month, setMonth] = useState(currentMonth);
+  const currentMonth = useToday().slice(0, 7);
+  // null — поточний місяць: першого числа екран сам перейде на новий
+  const [pickedMonth, setPickedMonth] = useState<string | null>(null);
+  const month = pickedMonth ?? currentMonth;
   const { data, error, isPending, isFetching, isRefetching, refetch } =
     useMonthExpenses(month);
+  const pullRefresh = usePullRefresh(refetch);
   const confirmDelete = useConfirmDeleteExpense();
   const { openExpense } = useOpenEditor();
 
   const isCurrent = month >= currentMonth;
+
+  const openMonth = (next: string) =>
+    setPickedMonth(next === currentMonth ? null : next);
 
   return (
     <View style={styles.flex}>
@@ -37,18 +45,14 @@ export default function MonthScreen() {
         style={styles.screen}
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.accent}
-          />
+          <RefreshControl {...pullRefresh} tintColor={colors.accent} />
         }
       >
         <View style={styles.switcher}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.month.previous}
-            onPress={() => setMonth((value) => shiftMonth(value, -1))}
+            onPress={() => openMonth(shiftMonth(month, -1))}
             hitSlop={12}
             style={styles.arrow}
           >
@@ -70,7 +74,7 @@ export default function MonthScreen() {
             accessibilityLabel={t.month.next}
             accessibilityState={{ disabled: isCurrent }}
             disabled={isCurrent}
-            onPress={() => setMonth((value) => shiftMonth(value, 1))}
+            onPress={() => openMonth(shiftMonth(month, 1))}
             hitSlop={12}
             style={[styles.arrow, isCurrent && styles.arrowDisabled]}
           >

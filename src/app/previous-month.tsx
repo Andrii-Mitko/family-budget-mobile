@@ -19,23 +19,20 @@ import { useMonthExpenses } from "@/hooks/use-expenses";
 import { useMonthIncome } from "@/hooks/use-income";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
 import { useOpenEditor } from "@/hooks/use-open-editor";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useSettings } from "@/hooks/use-settings";
+import { useToday } from "@/hooks/use-today";
 import { useI18n } from "@/i18n";
 import { isCarryover } from "@/lib/carryover";
 import { getErrorMessage } from "@/lib/errors";
-import {
-  formatCurrency,
-  formatMonth,
-  getCurrentMonth,
-  shiftMonth,
-} from "@/lib/format";
+import { formatCurrency, formatMonth, shiftMonth } from "@/lib/format";
 
 // Усе за минулий місяць: постійні статті, разові доходи й витрати.
 // Змінює лише власник, як на сайті; залишок у поточному місяці перераховується сам
 export default function PreviousMonthScreen() {
   const { t } = useI18n();
 
-  const month = shiftMonth(getCurrentMonth(), -1);
+  const month = shiftMonth(useToday().slice(0, 7), -1);
 
   const settings = useSettings();
   const income = useMonthIncome(month);
@@ -48,7 +45,6 @@ export default function PreviousMonthScreen() {
 
   const queries = [settings, income, expenses];
   const isPending = queries.some((query) => query.isPending);
-  const isRefetching = queries.some((query) => query.isRefetching);
   const error = queries.find((query) => query.error)?.error;
 
   const previous = settings.data?.previous;
@@ -58,11 +54,9 @@ export default function PreviousMonthScreen() {
   const carryovers = entries.filter(isCarryover);
   const oneOffIncome = entries.filter((entry) => !isCarryover(entry));
 
-  const refetchAll = () => {
-    void settings.refetch();
-    void income.refetch();
-    void expenses.refetch();
-  };
+  const pullRefresh = usePullRefresh(() =>
+    Promise.all(queries.map((query) => query.refetch())),
+  );
 
   return (
     <View style={styles.flex}>
@@ -70,11 +64,7 @@ export default function PreviousMonthScreen() {
         style={styles.screen}
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={refetchAll}
-            tintColor={colors.accent}
-          />
+          <RefreshControl {...pullRefresh} tintColor={colors.accent} />
         }
       >
         {isPending && <ActivityIndicator color={colors.accent} />}

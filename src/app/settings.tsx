@@ -15,6 +15,7 @@ import { Section } from "@/components/section";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useMe } from "@/hooks/use-profile";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import {
   useRegenerateInviteCode,
   useSetMemberRole,
@@ -31,7 +32,8 @@ export default function SettingsScreen() {
 
   const router = useRouter();
   const { data: me } = useMe();
-  const { data, error, isPending, isRefetching, refetch } = useSettings();
+  const { data, error, isPending, refetch } = useSettings();
+  const pullRefresh = usePullRefresh(refetch);
   // Кількість нових заявок уже є в даних головного екрана
   const { data: home } = useHome();
   const pendingCount = home?.pendingCount ?? 0;
@@ -77,11 +79,7 @@ export default function SettingsScreen() {
       style={styles.screen}
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => void refetch()}
-          tintColor={colors.accent}
-        />
+        <RefreshControl {...pullRefresh} tintColor={colors.accent} />
       }
     >
       {isPending && <ActivityIndicator color={colors.accent} />}

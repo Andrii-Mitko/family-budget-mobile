@@ -11,6 +11,7 @@ import { Section } from "@/components/section";
 import { colors, screenBackground } from "@/constants/theme";
 import { useIncome } from "@/hooks/use-income";
 import { useOpenBudgetItem } from "@/hooks/use-open-budget-item";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useSettings } from "@/hooks/use-settings";
 import { useI18n } from "@/i18n";
 import { isCarryover } from "@/lib/carryover";
@@ -24,7 +25,7 @@ const sum = (items: { amount: number }[]): number =>
 export default function BudgetScreen() {
   const { t } = useI18n();
 
-  const { data, error, isPending, isRefetching, refetch } = useSettings();
+  const { data, error, isPending, refetch } = useSettings();
   const income = useIncome();
 
   const openItem = useOpenBudgetItem();
@@ -32,21 +33,16 @@ export default function BudgetScreen() {
   // «Залишок з листопада»: рахує сервер, щомісяця він замінюється новим
   const carryovers = (income.data?.entries ?? []).filter(isCarryover);
 
-  const refetchAll = () => {
-    void refetch();
-    void income.refetch();
-  };
+  const pullRefresh = usePullRefresh(() =>
+    Promise.all([refetch(), income.refetch()]),
+  );
 
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={refetchAll}
-          tintColor={colors.accent}
-        />
+        <RefreshControl {...pullRefresh} tintColor={colors.accent} />
       }
     >
       {isPending && <ActivityIndicator color={colors.accent} />}

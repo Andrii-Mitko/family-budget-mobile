@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/button";
 import { colors, radius, screenBackground } from "@/constants/theme";
 import { usePendingMembers, useReviewMember } from "@/hooks/use-members";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useI18n } from "@/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import type { PendingMember } from "@/types/api";
@@ -17,7 +18,8 @@ import type { PendingMember } from "@/types/api";
 export default function RequestsScreen() {
   const { t } = useI18n();
 
-  const { data, error, isPending, isRefetching, refetch } = usePendingMembers();
+  const { data, error, isPending, refetch } = usePendingMembers();
+  const pullRefresh = usePullRefresh(refetch);
   const reviewMember = useReviewMember();
 
   const approve = (member: PendingMember) =>
@@ -55,11 +57,7 @@ export default function RequestsScreen() {
       style={styles.screen}
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => void refetch()}
-          tintColor={colors.accent}
-        />
+        <RefreshControl {...pullRefresh} tintColor={colors.accent} />
       }
     >
       <Text style={styles.hint}>{t.requests.hint}</Text>

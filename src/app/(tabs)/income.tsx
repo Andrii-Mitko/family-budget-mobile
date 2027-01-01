@@ -20,16 +20,12 @@ import { useConfirmDeleteIncome } from "@/hooks/use-confirm-delete-income";
 import { useAddIncome, useIncome } from "@/hooks/use-income";
 import { useOpenEditor } from "@/hooks/use-open-editor";
 import { useMe } from "@/hooks/use-profile";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
+import { useToday } from "@/hooks/use-today";
 import { parseAmount } from "@/lib/amount";
 import { isCarryover } from "@/lib/carryover";
 import { getErrorMessage } from "@/lib/errors";
-import {
-  formatCurrency,
-  formatDayLabel,
-  getCurrentMonth,
-  getTodayIso,
-  shiftMonth,
-} from "@/lib/format";
+import { formatCurrency, formatDayLabel, shiftMonth } from "@/lib/format";
 import { INCOME_COLOR } from "@/lib/group-colors";
 import type { IncomeEntryRow } from "@/types/api";
 import { useI18n } from "@/i18n";
@@ -69,7 +65,8 @@ function groupByDay(entries: IncomeEntryRow[]): IncomeDay[] {
 export default function IncomeScreen() {
   const { t } = useI18n();
 
-  const { data, error, isPending, isRefetching, refetch } = useIncome();
+  const { data, error, isPending, refetch } = useIncome();
+  const pullRefresh = usePullRefresh(refetch);
   const { data: me } = useMe();
   const addIncome = useAddIncome();
   const confirmDelete = useConfirmDeleteIncome();
@@ -78,7 +75,10 @@ export default function IncomeScreen() {
   const [title, setTitle] = useState("");
   const [amountInput, setAmountInput] = useState("");
   const [comment, setComment] = useState("");
-  const [date, setDate] = useState(getTodayIso);
+  const today = useToday();
+  // null — сьогодні, навіть якщо форму відкрито ще вчора
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const date = pickedDate ?? today;
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -126,7 +126,7 @@ export default function IncomeScreen() {
           setTitle(draft.title);
           setAmountInput(draft.amountInput);
           setComment(draft.comment);
-          setDate(draft.date);
+          setPickedDate(draft.date);
           setNotice(null);
           setFormError(t.common.notSaved(getErrorMessage(mutationError)));
         },
@@ -136,14 +136,14 @@ export default function IncomeScreen() {
     // Не чекаємо сервера: дохід уже в списку, форма готова до наступного.
     // Список показує лише поточний місяць, тож про минулий підказуємо окремо
     setNotice(
-      date.startsWith(getCurrentMonth())
+      date.startsWith(today.slice(0, 7))
         ? null
         : t.income.addedForPrevious(formatDayLabel(date)),
     );
     setTitle("");
     setAmountInput("");
     setComment("");
-    setDate(getTodayIso());
+    setPickedDate(null);
   };
 
   return (
@@ -156,11 +156,7 @@ export default function IncomeScreen() {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.accent}
-          />
+          <RefreshControl {...pullRefresh} tintColor={colors.accent} />
         }
       >
         {isPending && <ActivityIndicator color={colors.accent} />}
@@ -213,9 +209,9 @@ export default function IncomeScreen() {
               />
               <DateField
                 value={date}
-                onChange={setDate}
-                minimumDate={`${shiftMonth(getCurrentMonth(), -1)}-01`}
-                maximumDate={getTodayIso()}
+                onChange={setPickedDate}
+                minimumDate={`${shiftMonth(today.slice(0, 7), -1)}-01`}
+                maximumDate={today}
               />
             </View>
 
